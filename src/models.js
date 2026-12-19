@@ -1,0 +1,170 @@
+// Modelli 3D esterni (glTF): caricamento, normalizzazione, animazione deterministica, fallback procedurale.
+// Un modello sostituisce il segnaposto procedurale prendendone ingombro e posizione:
+// le scene non cambiano regia, posa e scala.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
+
+const LIB = {};
+const AXES = { '+x': [1, 0, 0], '-x': [-1, 0, 0], '+y': [0, 1, 0], '-y': [0, -1, 0], '+z': [0, 0, 1], '-z': [0, 0, -1] };
+
+export async function loadModels(data, base = 'assets/models/') {
+  const list = Object.entries(data.models || {}).filter(([, m]) => m.available);
+  if (!list.length) return [];
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  const ok = [];
+  await Promise.all(list.map(async ([id, cfg]) => {
+    try {
+      const g = await loader.loadAsync(`${base}${id}.glb?v=${data.meta.version}`);
+      LIB[id] = prepare(g, cfg);
+      ok.push(id);
+    } catch (e) { console.warn(`[models] ${id} non caricato, uso il segnaposto`, e); }
+  }));
+  return ok;
+}
+
+export const hasModel = (id) => !!LIB[id];
+
+// matrice che porta l'asse "forward" del modello su +z e "up" su +y, più una rotazione extra
+function axisMatrix(cfg) {
+  const f = new THREE.Vector3(...AXES[cfg.forward || '+z']);
+  const u = new THREE.Vector3(...AXES[cfg.up || '+y']);
+  const x = new THREE.Vector3().crossVectors(u, f);
+  const basis = new THREE.Matrix4().makeBasis(x, u, f).transpose(); // righe = assi del modello
+  return new THREE.Matrix4().makeRotationY(THREE.MathUtils.degToRad(cfg.yaw_deg || 0)).multiply(basis);
+}
+
+function fixMaterial(mat, cfg) {
+  const m = mat.isMeshStandardMaterial ? mat : new THREE.MeshStandardMaterial({ map: mat.map || null, color: mat.color || 0xffffff });
+  const o = cfg.material || {};
+  if (!o.keep_metal) { m.metalness = 0; m.metalnessMap = null; }
+  if (o.rough != null) { m.roughness = o.rough; m.roughnessMap = null; }
+  if (o.keep_map === false) m.map = null;
+  m.side = THREE.DoubleSide;
+  m.needsUpdate = true;
+  return m;
+}
+
+function prepare(gltf, cfg) {
+  const root = gltf.scene;
+  root.updateMatrixWorld(true);
+  const A = axisMatrix(cfg);
+  let skinned = false;
+  root.traverse((o) => { if (o.isSkinnedMesh) skinned = true; });
+  const L = { cfg, clips: gltf.animations || [], skinned };
+  if (skinned) {
+    const holder = new THREE.Group();
+    holder.matrixAutoUpdate = false; holder.matrix.copy(A);
+    holder.add(root);
+    root.traverse((o) => { if (o.isMesh) { o.material = fixMaterial(o.material, cfg); o.frustumCulled = false; } });
+    holder.updateMatrixWorld(true);
+    L.template = holder;
+    L.box = new THREE.Box3().setFromObject(holder);
+  } else {
+    // geometrie "cotte" nello spazio normalizzato: asse del corpo = z, testa verso +z
+    L.parts = [];
+    root.traverse((o) => {
+      if (!o.isMesh) return;
+      const g = o.geometry.clone();
+      g.applyMatrix4(o.matrixWorld).applyMatrix4(A);
+      if (!g.attributes.normal) g.computeVertexNormals();
+      const mats = Array.isArray(o.material) ? o.material.map((m) => fixMaterial(m, cfg)) : fixMaterial(o.material, cfg);
+      L.parts.push({ g, m: mats });
+    });
+    L.box = new THREE.Box3();
+    L.parts.forEach(({ g }) => { g.computeBoundingBox(); L.box.union(g.boundingBox); });
+  }
+  L.size = L.box.getSize(new THREE.Vector3());
+  L.center = L.box.getCenter(new THREE.Vector3());
+  return L;
+}
+
+// deformazione nel vertex shader: ondulazione laterale (nuoto/andatura) o oscillazione dalla base (fronde)
+function deformable(mat, U) {
+  const m = mat.clone();
+  m.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, U);
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', `#include <common>
+        uniform float uDfPh, uDfAmp, uDfWaves, uDfHead, uDfZ0, uDfLen, uDfY0, uDfH, uDfMode;`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        if (uDfMode < 1.5) {
+          float sN = clamp((uDfZ0 - transformed.z) / uDfLen, 0.0, 1.0);
+          float env = uDfHead + (1.0 - uDfHead) * sN * sN;
+          transformed.x += uDfAmp * uDfLen * env * sin(uDfPh - sN * uDfWaves * 6.28318);
+        } else {
+          float hN = clamp((transformed.y - uDfY0) / uDfH, 0.0, 1.0);
+          transformed.x += uDfAmp * uDfH * hN * hN * sin(uDfPh + hN * uDfWaves * 3.14159);
+          transformed.z += uDfAmp * 0.4 * uDfH * hN * hN * sin(uDfPh * 0.7 + 1.3);
+        }`);
+  };
+  m.customProgramCacheKey = () => 'origins-deform';
+  return m;
+}
+
+// tinta "da animale vivo" per le scansioni di fossili (moltiplica la texture del rilievo)
+function tintMaterial(m, color) {
+  if (color && m.isMeshStandardMaterial) m.color = new THREE.Color(color).multiplyScalar(1.6);
+  return m;
+}
+
+// istanza di un modello, adattata all'ingombro di un riferimento (Box3) e animata da animate(t, k)
+function instance(id, ref, opts = {}) {
+  const L = LIB[id], cfg = L.cfg, sw = cfg.swim || {};
+  const W = new THREE.Group();
+  let inner, animate;
+  if (L.skinned) {
+    inner = SkeletonUtils.clone(L.template);
+    const mixer = new THREE.AnimationMixer(inner);
+    const clip = (cfg.clip && L.clips.find((c) => c.name === cfg.clip)) || L.clips[0];
+    const act = clip ? mixer.clipAction(clip) : null;
+    act?.play();
+    const ph = opts.phase || 0;
+    animate = (t, k = 1) => { if (act) mixer.setTime(((t * k * (sw.freq || 1) + ph) % clip.duration + clip.duration) % clip.duration); };
+  } else {
+    inner = new THREE.Group();
+    const mode = cfg.anim === 'sway' ? 2 : 1;
+    const amp = cfg.anim === 'static' ? 0 : (sw.amp ?? 0.05);
+    const U = {
+      uDfPh: { value: 0 }, uDfAmp: { value: amp }, uDfWaves: { value: sw.waves ?? 1 }, uDfHead: { value: sw.head ?? 0.1 },
+      uDfZ0: { value: L.box.max.z }, uDfLen: { value: Math.max(1e-6, L.size.z) },
+      uDfY0: { value: L.box.min.y }, uDfH: { value: Math.max(1e-6, L.size.y) }, uDfMode: { value: mode },
+    };
+    L.parts.forEach(({ g, m }) => {
+      const mm = Array.isArray(m) ? m.map((x) => tintMaterial(deformable(x, U), cfg.material?.tint && opts.tint))
+        : tintMaterial(deformable(m, U), cfg.material?.tint && opts.tint);
+      inner.add(new THREE.Mesh(g, mm));
+    });
+    const ph = (opts.phase || 0) * 6.28318, f = (sw.freq ?? 1) * 6.28318;
+    animate = (t, k = 1) => { U.uDfPh.value = t * f * k + ph; };
+  }
+  // adattamento: stessa lunghezza (asse z) del riferimento, appoggiato alla sua base, centrato
+  const ax = opts.fitAxis || 'z';
+  const s = ((ref.max[ax] - ref.min[ax]) / Math.max(1e-6, L.size[ax])) * (cfg.fit_scale || 1);
+  const rc = ref.getCenter(new THREE.Vector3());
+  inner.scale.setScalar(s);
+  inner.position.set(rc.x - L.center.x * s, ref.min.y - L.box.min.y * s, rc.z - L.center.z * s);
+  W.add(inner);
+  W.userData.animate = animate;
+  W.userData.isModel = id;
+  return W;
+}
+
+// creatura: modello reale se disponibile, altrimenti il segnaposto procedurale restituito da fallback()
+export function creature(id, fallback, opts = {}) {
+  const fb = fallback();
+  if (!LIB[id]) return fb;
+  fb.updateMatrixWorld(true);
+  const ref = new THREE.Box3().setFromObject(fb);
+  return instance(id, ref, opts);
+}
+
+// pianta/organismo sessile: modello alto h con la base nell'origine
+export function sessile(id, h, opts = {}) {
+  if (!LIB[id]) return null;
+  const L = LIB[id];
+  const k = h / Math.max(1e-6, L.size.y);
+  const ref = new THREE.Box3(new THREE.Vector3(-L.size.x * k / 2, 0, -L.size.z * k / 2), new THREE.Vector3(L.size.x * k / 2, h, L.size.z * k / 2));
+  return instance(id, ref, { ...opts, fitAxis: 'y' });
+}

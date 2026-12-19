@@ -1,11 +1,12 @@
 {
   "name": "origins",
   "version": "0.1.0",
-  "description": "ORIGINS \u2014 Dal Big Bang all'uomo. Documentario animato 3D data-driven.",
+  "description": "ORIGINS — Dal Big Bang all'uomo. Documentario animato 3D data-driven.",
   "scripts": {
     "build": "python3 build.py",
-    "render": "node render/render_mp4.mjs --html docs/origins_v0.1.html",
-    "stills": "node render/render_mp4.mjs --html docs/origins_v0.1.html --w 960 --h 540 --preset light --stills 20,60,90,135,170"
+    "models": "node tools/prep_models.mjs --all",
+    "render": "node render/render_mp4.mjs --html docs/origins_v0.6.html",
+    "stills": "node render/render_mp4.mjs --html docs/origins_v0.6.html --w 960 --h 540 --preset light --stills 672,708,755,770,830"
   },
   "keywords": [],
   "author": "",
@@ -15,7 +16,12 @@
     "three": "^0.170.0"
   },
   "devDependencies": {
-    "esbuild": "^0.28.2"
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "esbuild": "^0.28.2",
+    "meshoptimizer": "^1.3.0",
+    "sharp": "^0.35.6"
   },
   "private": true
 }

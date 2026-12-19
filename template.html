@@ -132,6 +132,7 @@
   <h2>Fonti e livelli di certezza</h2>
   <h3>Come leggere le etichette</h3><ul id="cert-list"></ul>
   <h3>Fonti</h3><ul id="src-list"></ul>
+  <div id="model-wrap"><h3>Modelli 3D</h3><ul id="model-list"></ul></div>
 </div></div>
 
 <div id="endcard" class="panel"><div class="card" style="text-align:center">
@@ -139,6 +140,7 @@
   <h2>Prossimamente</h2>
   <p id="end-next"></p>
   <p style="font-size:14px;color:var(--dim)">In produzione</p>
+  <p id="end-credits" style="font-size:12px;color:var(--dim);max-width:560px;margin:8px auto 0"></p>
   <div style="margin-top:20px"><button id="end-replay" style="background:none;border:1px solid var(--gold);color:var(--ink);padding:12px 28px;border-radius:24px;cursor:pointer">⟲ Rivedi</button></div>
 </div></div>
 
@@ -152,6 +154,6 @@
 </div>
 
 <script type="application/json" id="timeline-data">{{TIMELINE_JSON}}</script>
-<script>{{BUNDLE}}</script>
+<script type="module">{{BUNDLE}}</script>
 </body>
 </html>

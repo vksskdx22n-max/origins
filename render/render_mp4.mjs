@@ -7,7 +7,7 @@ import puppeteer from 'puppeteer-core';
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
+import http from 'node:http';
 
 const args = Object.fromEntries(process.argv.slice(2).reduce((a, v, i, arr) => {
   if (v.startsWith('--')) a.push([v.slice(2), arr[i + 1] && !arr[i + 1].startsWith('--') ? arr[i + 1] : true]);
@@ -30,7 +30,18 @@ const browser = await puppeteer.launch({
 const page = await browser.newPage();
 page.on('console', (m) => { if (m.type() === 'error') console.error('[page]', m.text()); });
 page.on('pageerror', (e) => console.error('[pageerror]', e.message));
-await page.goto(`${pathToFileURL(html).href}?render=1&w=${W}&h=${H}&preset=${preset}`, { waitUntil: 'load' });
+// server HTTP locale: i modelli glb si caricano via fetch, che non funziona con file://
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.glb': 'model/gltf-binary', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg' };
+const docRoot = path.dirname(html);
+const server = http.createServer((req, res) => {
+  const p = path.normalize(path.join(docRoot, decodeURIComponent(req.url.split('?')[0])));
+  if (!p.startsWith(docRoot) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { res.writeHead(404); res.end(); return; }
+  res.writeHead(200, { 'Content-Type': MIME[path.extname(p)] || 'application/octet-stream' });
+  fs.createReadStream(p).pipe(res);
+});
+await new Promise((r) => server.listen(0, '127.0.0.1', r));
+const port = server.address().port;
+await page.goto(`http://127.0.0.1:${port}/${path.basename(html)}?render=1&w=${W}&h=${H}&preset=${preset}`, { waitUntil: 'load' });
 await page.waitForFunction('window.ORIGINS_READY === true', { timeout: 120000 });
 const duration = await page.evaluate(() => window.ORIGINS.duration);
 const version = await page.evaluate(() => window.ORIGINS.version);
@@ -48,7 +59,7 @@ if (args.stills) {
     const s = Date.now(); await shot(t, f);
     console.log(`still t=${t}s -> ${path.basename(f)} (${Date.now() - s} ms)`);
   }
-  await browser.close();
+  await browser.close(); server.close();
   process.exit(0);
 }
 
@@ -78,7 +89,7 @@ for (let i = 0; i < frames; i++) {
     process.stdout.write(`\r  ${i}/${frames}  ${(el / (i + 1) * 1000).toFixed(0)} ms/frame  ETA ${Math.round(eta / 60)} min   `);
   }
 }
-await browser.close();
+await browser.close(); server.close();
 console.log('\nEncoding…');
 await new Promise((res, rej) => {
   const ff = spawn('ffmpeg', ['-y', '-framerate', String(FPS), '-i', path.join(tmp, 'f%06d.jpg'),

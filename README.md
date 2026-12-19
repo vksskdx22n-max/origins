@@ -56,3 +56,16 @@ node render/render_mp4.mjs --html docs/origins_v0.1.html --w 1920 --h 1080 --fps
 ## Comandi in riproduzione
 
 Spazio: play/pausa · ← →: ±5 s · `i`: approfondisci · `m`: audio · clic sulla timeline: salto al beat.
+
+## Modelli 3D esterni
+
+Le creature dei capitoli 4–5 (e dei successivi) usano modelli glTF di artisti, con licenza Creative Commons.
+Registro con autori, licenze, orientamento e animazione: `data/models.py`.
+
+1. Scaricare il modello da Sketchfab in formato **glTF** (zip).
+2. `node tools/prep_models.mjs <id> <file.zip>` — semplifica la mesh, converte le texture in WebP,
+   comprime con meshopt e scrive `docs/assets/models/<id>.glb`.
+3. `python3 build.py` — il modello risulta disponibile, i crediti compaiono in "Fonti" e nella scheda finale.
+
+Se un modello manca, la scena usa il segnaposto procedurale. I modelli si caricano via HTTP:
+aprire la pagina da GitHub Pages o da un server locale (`python3 -m http.server -d docs`), non con doppio clic.

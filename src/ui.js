@@ -65,6 +65,15 @@ export class UI {
       const li = el('li'); const a = el('a', null, s.label); a.href = s.url; a.target = '_blank'; a.rel = 'noopener';
       li.appendChild(a); ul.appendChild(li);
     });
+    const ml = $('#model-list');
+    (this.d.credits || []).forEach((c) => {
+      const li = el('li', null, `<i>${c.species}</i> — «${c.title}» di ${c.author}, `);
+      const a = el('a', null, 'fonte'); a.href = c.url; a.target = '_blank'; a.rel = 'noopener';
+      const l = el('a', null, c.license); l.href = c.license_url; l.target = '_blank'; l.rel = 'noopener';
+      li.append(a, ', licenza ', l, ' (adattato: semplificato, ricolorato e animato)');
+      ml.appendChild(li);
+    });
+    $('#model-wrap').style.display = (this.d.credits || []).length ? '' : 'none';
     const cl = $('#cert-list');
     Object.entries(this.d.certainty).forEach(([k, c]) => cl.appendChild(el('li', null, `<span class="badge b-${k}">${c.label}</span> ${c.hint}`)));
   }
@@ -123,12 +132,17 @@ export class UI {
 
   setPlaying(p) { document.body.classList.toggle('playing', p); $('#b-play').textContent = p ? '❚❚' : '▶'; }
   setMuted(m) { $('#b-mute').textContent = m ? '🔇' : '🔊'; }
+  setLoading(on) {
+    const b = $('#start'); b.disabled = on; b.textContent = on ? 'Caricamento modelli…' : '▶ Avvia';
+  }
   hideStart() { $('#startscreen').classList.add('gone'); }
   showEnd() {
     const next = this.d.chapters.find((c) => c.status !== 'ready');
     $('#end-next').textContent = next ? `Capitolo ${next.n} — ${next.title}` : '';
     const last = this.tl.chapters[this.tl.chapters.length - 1];
     $('#end-kicker').textContent = `Fine del capitolo ${last.n}`;
+    const cr = (this.d.credits || []).map((c) => `${c.species}: ${c.author} (${c.license})`);
+    $('#end-credits').textContent = cr.length ? `Modelli 3D — ${cr.join(' · ')}` : '';
     $('#endcard').classList.add('open');
   }
 

@@ -15,8 +15,8 @@ def main():
     js = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
     (ROOT / "docs" / f"timeline_v{v}.json").write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
     bundle = ROOT / "build" / "origins.bundle.js"
-    subprocess.run(["npx", "esbuild", "src/main.js", "--bundle", "--minify", "--format=iife",
-                    "--target=es2020", f"--outfile={bundle}"], cwd=ROOT, check=True)
+    subprocess.run(["npx", "esbuild", "src/main.js", "--bundle", "--minify", "--format=esm",
+                    "--target=es2022", f"--outfile={bundle}"], cwd=ROOT, check=True)
     html = (ROOT / "template.html").read_text(encoding="utf-8")
     html = html.replace("{{TIMELINE_JSON}}", js.replace("</", "<\\/"))
     html = html.replace("{{BUNDLE}}", bundle.read_text(encoding="utf-8").replace("</script", "<\\/script"))

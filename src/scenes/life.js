@@ -1,6 +1,7 @@
 // Capitolo 4 — Il soffio della vita: camini idrotermali, mondo microscopico (molecole, filo, membrana,
 // divisione, endosimbiosi), mare basso (stromatoliti, ossigeno, Ediacara), pianeta (ossidazione, palla di neve).
 import * as THREE from 'three';
+import { sessile } from '../models.js';
 import { mulberry32, gauss, inSphere } from '../rng.js';
 import { makeGlow, setGlow, valueNoise3 } from '../fx.js';
 import { Planet } from '../planet.js';
@@ -285,12 +286,15 @@ export class LifeScene {
     this.frondMat = frondMat;
     for (let i = 0; i < H.fronds; i++) {
       const h = 2.5 + r() * 6, w = h * 0.32;
-      const g = new THREE.PlaneGeometry(w, h, 1, 12); g.translate(0, h / 2 + 0.6, 0);
-      const m = new THREE.Mesh(g, frondMat);
+      const real = sessile('charnia', h + 0.6, { phase: i * 0.61 });
+      let m;
+      if (real) m = real;
+      else { const g = new THREE.PlaneGeometry(w, h, 1, 12); g.translate(0, h / 2 + 0.6, 0); m = new THREE.Mesh(g, frondMat); }
       const a = r() * Math.PI * 2, d = 2 + Math.pow(r(), 0.8) * 40;
       m.position.set(Math.cos(a) * d, 0, Math.sin(a) * d - 12); m.rotation.y = r() * Math.PI;
       m.userData.h = h;
       this.edia.add(m);
+      if (real) continue;
       const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.08, 0.8, 6), new THREE.MeshStandardMaterial({ color: '#7a6048' }));
       stalk.position.set(m.position.x, 0.3, m.position.z); this.edia.add(stalk);
       const hold = new THREE.Mesh(new THREE.SphereGeometry(0.35, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#8a6a50' }));
@@ -449,6 +453,7 @@ export class LifeScene {
       this.edia.visible = ed > 0.5;
       this.edia.children.forEach((m) => { if (m.userData.h) m.scale.setScalar(Math.max(0.01, s.e_fronds)); });
       this.frondMat.uniforms.uTime.value = t;
+      this.edia.children.forEach((m) => m.userData.isModel && m.userData.animate(t));
       this.surf.material.uniforms.uTime.value = t;
       this.rays.visible = s.s_rays > 0.01;
       this.rayMat.uniforms.uI.value = s.s_rays * (0.8 + 0.2 * Math.sin(t * 0.7));

@@ -8,6 +8,7 @@ import { PaleoScene } from './scenes/paleo.js';
 import { Post } from './post.js';
 import { AudioEngine, renderOffline } from './audio.js';
 import { UI } from './ui.js';
+import { loadModels } from './models.js';
 
 const data = JSON.parse(document.getElementById('timeline-data').textContent);
 const params = new URLSearchParams(location.search);
@@ -114,6 +115,9 @@ function rebuild(keepT) {
 }
 
 const ui = new UI(data, timeline, handlers, RENDER);
+ui.setLoading(true);
+await loadModels(data);
+ui.setLoading(false);
 build();
 ui.setQualityOptions(Object.keys(data.presets).filter((k) => k !== 'cinema'), presetKey);
 ui.setMuted(false);

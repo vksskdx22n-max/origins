@@ -8,6 +8,7 @@ import { Planet } from '../planet.js';
 import { NOISE3D } from '../glsl.js';
 import { particleSystem, floorMat } from './life.js';
 import * as CR from '../creatures.js';
+import { creature } from '../models.js';
 
 const C3 = (h) => new THREE.Color(h);
 
@@ -117,7 +118,7 @@ export class PaleoScene {
     this.cambrian = new THREE.Group();
     this.trilos = [];
     for (let i = 0; i < C.trilobites; i++) {
-      const t = CR.trilobite(['#7a6450', '#6a5a48', '#8a7058'][i % 3]);
+      const col = ['#7a6450', '#6a5a48', '#8a7058'][i % 3]; const t = creature('trilobite', () => CR.trilobite(col), { tint: col, phase: i * 0.37 });
       const a = r() * Math.PI * 2, d = 0.6 + Math.pow(r(), 0.9) * 7;
       t.userData.base = new THREE.Vector3(Math.cos(a) * d, 0, Math.sin(a) * d - 3);
       t.userData.dir = r() * Math.PI * 2; t.userData.sp = 0.03 + r() * 0.05; t.scale.setScalar(0.45 + r() * 0.5);
@@ -132,12 +133,12 @@ export class PaleoScene {
     }
     const sg = new THREE.Group(); sponges.forEach((s) => sg.add(s));
     this.cambrian.add(mergeByMaterial([sg]));
-    this.anom = CR.anomalocaris(); this.anom.scale.setScalar(1.1);
+    this.anom = creature('anomalocaris', () => CR.anomalocaris()); this.anom.scale.setScalar(1.1);
     this.cambrian.add(this.anom);
     S.add(this.cambrian);
     // fauna devoniana
     this.devon = new THREE.Group();
-    this.dunk = CR.fish({ len: 6, rad: 0.95, color: '#8a8a84', fin: '#5a5a58', armor: '#6a645c' });
+    this.dunk = creature('dunkleosteus', () => CR.fish({ len: 6, rad: 0.95, color: '#8a8a84', fin: '#5a5a58', armor: '#6a645c' }));
     this.devon.add(this.dunk);
     this.mids = Array.from({ length: 8 }, (_, i) => { const f = CR.fish({ len: 1.2 + r(), rad: 0.2, color: ['#7a8a80', '#8a7a60'][i % 2] }); this.devon.add(f); f.userData.ph = r() * 10; f.userData.rad = 6 + r() * 8; f.userData.h = 2 + r() * 8; return f; });
     const ns = this.n(C.school);
@@ -183,7 +184,7 @@ export class PaleoScene {
     }
     this.plants = mergeByMaterial(cks); S.add(this.plants);
     // Tiktaalik
-    this.tik = CR.tiktaalik(); this.tik.scale.setScalar(0.85); S.add(this.tik);
+    this.tik = creature('tiktaalik', () => CR.tiktaalik()); this.tik.scale.setScalar(0.85); S.add(this.tik);
     // foresta del Carbonifero
     const trees = [];
     for (let i = 0; i < L.trees; i++) { const x = (r() - 0.5) * 140, z = 4 + Math.pow(r(), 0.8) * 120; if (Math.abs(x) < 3 && z < 14) continue; const t = place(CR.lycopsid(20 + r() * 14, r), x, z, 0.3); trees.push(t); }
@@ -195,7 +196,7 @@ export class PaleoScene {
     const cons = [];
     for (let i = 0; i < L.conifers; i++) { const x = (r() - 0.5) * 160, z = 25 + r() * 140; cons.push(place(CR.conifer(5 + r() * 6), x, z, 0.2)); }
     this.conifers = mergeByMaterial(cons); S.add(this.conifers);
-    this.dime = CR.dimetrodon(); this.dime.rotation.y = Math.PI / 2; S.add(this.dime);
+    this.dime = creature('dimetrodon', () => CR.dimetrodon()); this.dime.rotation.y = Math.PI / 2; S.add(this.dime);
     // cenere e bagliore vulcanico
     this.ash = particleSystem(this.n(L.ash), r, null, { mode: 1, speed: 0.6, size: 0.08, color: '#b8aca0', origin: [0, 6, 8], box: [40, 14, 40] });
     S.add(this.ash);
