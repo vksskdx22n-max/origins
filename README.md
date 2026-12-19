@@ -22,7 +22,7 @@ src/                     motore JS (Three.js): nessun valore di regia scritto a 
   audio.js               sintesi Web Audio (realtime + offline per l'MP4)
   ui.js                  sottotitoli, data cosmica, timeline del film, approfondimenti, fonti
 template.html            layout e stile
-build.py                 Python -> esbuild -> dist/origins_vX.html (file unico autonomo)
+build.py                 Python -> esbuild -> docs/origins_vX.html (file unico autonomo)
 render/render_mp4.mjs    render deterministico frame per frame + audio offline + ffmpeg
 ```
 
@@ -33,7 +33,7 @@ e un pannello **Approfondisci** con testo esteso e fonti.
 
 ```bash
 npm install            # three, esbuild, puppeteer-core
-python3 build.py       # -> docs/origins_v0.1.html + dist/index.html + dist/timeline_v0.1.json
+python3 build.py       # -> docs/origins_v0.1.html + docs/index.html + docs/timeline_v0.1.json
 ```
 
 ## Pubblicazione su GitHub Pages
