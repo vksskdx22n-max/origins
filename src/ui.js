@@ -1,0 +1,161 @@
+// Overlay DOM: titoli, sottotitoli, data cosmica, timeline del film, controlli, approfondimenti.
+// Tutti i testi e le durate arrivano dal JSON; opacità calcolate dal tempo (deterministiche).
+
+const $ = (sel) => document.querySelector(sel);
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+
+function fmt(s) {
+  s = Math.max(0, Math.floor(s));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+
+export class UI {
+  constructor(data, timeline, handlers, renderMode) {
+    this.d = data; this.tl = timeline; this.h = handlers; this.render = renderMode;
+    const m = data.meta;
+    document.title = `${m.title} — ${m.subtitle} · v${m.version}`;
+    $('#t-title').textContent = m.title;
+    $('#t-sub').textContent = m.subtitle;
+    $('#s-title').textContent = m.title;
+    $('#s-sub').textContent = m.subtitle;
+    $('#brand').innerHTML = `${m.title} <span class="ver">v${m.version}</span>`;
+    $('#s-meta').textContent = `Capitoli pronti: ${timeline.chapters.length} di ${data.chapters.length} · durata ${fmt(m.ready_s)} su ${fmt(m.total_planned_s)} previsti`;
+    $('#s-ver').textContent = `v${m.version}`;
+    if (renderMode) document.body.classList.add('render');
+    this._buildTimeline();
+    this._buildSources();
+    this._bind();
+    this.lastBeat = null;
+  }
+
+  _buildTimeline() {
+    const bar = $('#tl-bar');
+    const total = this.d.meta.total_planned_s;
+    let acc = 0;
+    this.d.chapters.forEach((c) => {
+      const seg = el('div', `tl-seg ${c.status}`);
+      seg.style.flexGrow = c.duration_s / total;
+      seg.title = `${c.n}. ${c.title} — ${c.subtitle}${c.status === 'ready' ? '' : ' (in produzione)'}`;
+      seg.appendChild(el('span', 'tl-label', `${c.n}`));
+      if (c.status === 'ready') {
+        const fill = el('div', 'tl-fill'); seg.appendChild(fill); this.fill = fill; this.readySeg = seg;
+        const sg = this.tl.segments.find((s) => s.chapter.id === c.id);
+        c.beats.forEach((b) => {
+          const tick = el('div', 'tl-tick');
+          tick.style.left = `${(b.start / c.duration_s) * 100}%`;
+          tick.title = b.caption ? b.caption.title : 'Titoli';
+          tick.addEventListener('click', (e) => { e.stopPropagation(); this.h.seek(sg.start + b.start + 0.01); });
+          seg.appendChild(tick);
+        });
+        seg.addEventListener('click', (e) => {
+          const r = seg.getBoundingClientRect();
+          this.h.seek(sg.start + ((e.clientX - r.left) / r.width) * c.duration_s);
+        });
+      }
+      bar.appendChild(seg);
+      acc += c.duration_s;
+    });
+  }
+
+  _buildSources() {
+    const ul = $('#src-list');
+    Object.values(this.d.sources).forEach((s) => {
+      const li = el('li'); const a = el('a', null, s.label); a.href = s.url; a.target = '_blank'; a.rel = 'noopener';
+      li.appendChild(a); ul.appendChild(li);
+    });
+    const cl = $('#cert-list');
+    Object.entries(this.d.certainty).forEach(([k, c]) => cl.appendChild(el('li', null, `<span class="badge b-${k}">${c.label}</span> ${c.hint}`)));
+  }
+
+  _bind() {
+    $('#start').addEventListener('click', () => this.h.start());
+    $('#b-play').addEventListener('click', () => this.h.toggle());
+    $('#b-restart').addEventListener('click', () => this.h.seek(0));
+    $('#b-mute').addEventListener('click', () => this.h.mute());
+    $('#b-info').addEventListener('click', () => this.openDeep());
+    $('#b-src').addEventListener('click', () => { this.h.pause(); $('#sources').classList.add('open'); });
+    $('#b-full').addEventListener('click', () => {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.();
+    });
+    $('#q-sel').addEventListener('change', (e) => this.h.quality(e.target.value));
+    document.querySelectorAll('.close').forEach((b) => b.addEventListener('click', () => {
+      b.closest('.panel').classList.remove('open');
+    }));
+    $('#end-replay').addEventListener('click', () => { $('#endcard').classList.remove('open'); this.h.seek(0); this.h.play(); });
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space') { e.preventDefault(); this.h.toggle(); }
+      if (e.code === 'ArrowRight') this.h.seek(this.h.time() + 5);
+      if (e.code === 'ArrowLeft') this.h.seek(this.h.time() - 5);
+      if (e.key === 'i') this.openDeep();
+      if (e.key === 'm') this.h.mute();
+    });
+    let idle;
+    const wake = () => { document.body.classList.remove('idle'); clearTimeout(idle); idle = setTimeout(() => document.body.classList.add('idle'), 3000); };
+    ['mousemove', 'touchstart', 'keydown'].forEach((ev) => window.addEventListener(ev, wake));
+    wake();
+  }
+
+  setQualityOptions(keys, current) {
+    const s = $('#q-sel');
+    keys.forEach((k) => { const o = el('option', null, k); o.value = k; s.appendChild(o); });
+    s.value = current;
+  }
+
+  openDeep() {
+    const loc = this.cur; if (!loc) return;
+    this.h.pause();
+    const b = loc.beat;
+    const cert = b.certainty ? this.d.certainty[b.certainty] : null;
+    $('#deep-chapter').textContent = `Capitolo ${loc.chapter.n} · ${loc.chapter.title}`;
+    $('#deep-title').textContent = b.caption ? b.caption.title : this.d.meta.title;
+    $('#deep-date').innerHTML = `${b.date || ''} ${cert ? `<span class="badge b-${b.certainty}" title="${cert.hint}">${cert.label}</span>` : ''}`;
+    $('#deep-text').textContent = b.deep || (b.caption ? b.caption.text : '');
+    const ul = $('#deep-src'); ul.innerHTML = '';
+    (b.sources || []).forEach((id) => {
+      const s = this.d.sources[id]; const li = el('li'); const a = el('a', null, s.label);
+      a.href = s.url; a.target = '_blank'; a.rel = 'noopener'; li.appendChild(a); ul.appendChild(li);
+    });
+    $('#deep-src-wrap').style.display = (b.sources || []).length ? '' : 'none';
+    $('#deep').classList.add('open');
+  }
+
+  setPlaying(p) { document.body.classList.toggle('playing', p); $('#b-play').textContent = p ? '❚❚' : '▶'; }
+  setMuted(m) { $('#b-mute').textContent = m ? '🔇' : '🔊'; }
+  hideStart() { $('#startscreen').classList.add('gone'); }
+  showEnd() {
+    const next = this.d.chapters.find((c) => c.status !== 'ready');
+    $('#end-next').textContent = next ? `Capitolo ${next.n} — ${next.title}` : '';
+    $('#endcard').classList.add('open');
+  }
+
+  update(t, s, loc) {
+    this.cur = loc;
+    const b = loc.beat;
+    // titolo
+    $('#titlecard').style.opacity = s.title.toFixed(3);
+    // sottotitolo con dissolvenze calcolate dal tempo
+    const fadeIn = 1.2, fadeOut = 0.9, delay = b.caption_delay;
+    const x = loc.inBeat;
+    let op = 0;
+    if (b.caption) op = Math.min(1, Math.max(0, (x - delay) / fadeIn)) * Math.min(1, Math.max(0, (b.dur - x - 0.3) / fadeOut));
+    if (this.lastBeat !== b.id) {
+      this.lastBeat = b.id;
+      $('#cap-title').textContent = b.caption ? b.caption.title : '';
+      $('#cap-text').textContent = b.caption ? b.caption.text : '';
+      const cert = b.certainty ? this.d.certainty[b.certainty] : null;
+      $('#date-text').textContent = b.date || '';
+      const badge = $('#date-badge');
+      badge.className = cert ? `badge b-${b.certainty}` : 'badge hidden';
+      badge.textContent = cert ? cert.label : '';
+      badge.title = cert ? cert.hint : '';
+      $('#chapter-chip').textContent = `${loc.chapter.n} · ${loc.chapter.title}`;
+    }
+    $('#caption').style.opacity = op.toFixed(3);
+    $('#datebox').style.opacity = (b.date ? Math.min(1, Math.max(0, x / 0.8)) * Math.min(1, Math.max(0, (b.dur - x) / 0.5)) : 0).toFixed(3);
+    if (!this.render) {
+      const segStart = loc.seg.start;
+      this.fill.style.width = `${((t - segStart) / loc.chapter.duration_s) * 100}%`;
+      $('#tl-time').textContent = `${fmt(t)} / ${fmt(this.tl.duration)}`;
+    }
+  }
+}

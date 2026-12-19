@@ -1,0 +1,58 @@
+# ORIGINS — Dal Big Bang all'uomo
+
+Documentario animato 3D, interattivo nel browser ed esportabile in MP4, con un'unica sorgente.
+Stile: documentario scientifico con slanci poetici. Sottotitoli in italiano, colonna sonora generativa.
+
+**Stato v0.1** — Milestone M0 (fondamenta) + M1 (Capitolo 1, *La prima luce — Il Big Bang*, 2:59).
+
+## Architettura (data-driven)
+
+```
+data/build_timeline.py   Python: unica fonte di verità (durate, regia, camera, testi, audio, fonti)
+        │  genera
+        ▼
+timeline_vX.json         iniettato nell'HTML
+        │  letto da
+        ▼
+src/                     motore JS (Three.js): nessun valore di regia scritto a mano
+  main.js                bootstrap, riproduzione, API di render
+  timeline.js            valutazione deterministica dei parametri (keyframe + easing)
+  scenes/bigbang.js      scena 3D cap.1 (particelle, nucleo di elio, CMB, ragnatela cosmica)
+  post.js                bloom, nebbia, lampi, grana, vignettatura
+  audio.js               sintesi Web Audio (realtime + offline per l'MP4)
+  ui.js                  sottotitoli, data cosmica, timeline del film, approfondimenti, fonti
+template.html            layout e stile
+build.py                 Python -> esbuild -> dist/origins_vX.html (file unico autonomo)
+render/render_mp4.mjs    render deterministico frame per frame + audio offline + ffmpeg
+```
+
+Ogni beat ha un **livello di certezza** visibile a schermo (Misurato / Modello / Ipotesi / Stima)
+e un pannello **Approfondisci** con testo esteso e fonti.
+
+## Build
+
+```bash
+npm install            # three, esbuild, puppeteer-core
+python3 build.py       # -> dist/origins_v0.1.html + dist/index.html + dist/timeline_v0.1.json
+```
+
+## Pubblicazione su GitHub Pages
+
+1. Crea il repository `origins` su GitHub e carica il progetto.
+2. Settings → Pages → Source: *Deploy from a branch* → branch `main`, cartella `/dist`
+   (oppure copia il contenuto di `dist/` nella root di un branch `gh-pages`).
+3. URL: `https://<utente>.github.io/origins/`
+
+## Render MP4 (sul Mac, con GPU)
+
+Requisiti: Node, Google Chrome, ffmpeg (`brew install ffmpeg`).
+
+```bash
+node render/render_mp4.mjs --html dist/origins_v0.1.html --w 1920 --h 1080 --fps 30 --preset cinema
+# opzioni: --from 30 --to 60 (estratto) · --resume (riprende un render interrotto)
+#          --w 3840 --h 2160 (4K) · --stills 20,60,90 (solo fotogrammi di controllo)
+```
+
+## Comandi in riproduzione
+
+Spazio: play/pausa · ← →: ±5 s · `i`: approfondisci · `m`: audio · clic sulla timeline: salto al beat.

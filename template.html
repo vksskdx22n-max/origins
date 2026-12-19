@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ORIGINS</title>
+<meta name="claude:search" content="Documentario animato 3D interattivo sulla storia del cosmo, dal Big Bang in poi, con sottotitoli in italiano e colonna sonora generativa. Si guarda come un film, con timeline per capitoli, pausa e pannelli di approfondimento con fonti scientifiche. Particelle luminose, plasma primordiale, radiazione cosmica di fondo e ragnatela cosmica su fondo nero.">
+<style>
+  :root {
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", Inter, Roboto, sans-serif;
+    --ink: #f3ede2; --dim: rgba(243, 237, 226, .62); --gold: #d9b57a; --line: rgba(243, 237, 226, .16);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; background: #000; color: var(--ink); overflow: hidden; font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+  #stage { position: fixed; inset: 0; display: block; }
+  body.render #stage { position: absolute; left: 0; top: 0; }
+
+  /* titolo */
+  #titlecard { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; opacity: 0; }
+  #t-title { font-family: var(--serif); font-weight: 400; font-size: clamp(44px, 9vw, 140px); letter-spacing: .38em; padding-left: .38em; }
+  #t-sub { margin-top: 1.2em; font-family: var(--serif); font-style: italic; font-size: clamp(15px, 2vw, 28px); color: var(--dim); letter-spacing: .08em; }
+  #t-rule { width: 6em; height: 1px; background: var(--gold); margin-top: 1.4em; opacity: .7; }
+
+  /* data cosmica */
+  #datebox { position: fixed; top: max(28px, env(safe-area-inset-top)); right: 36px; text-align: right; pointer-events: auto; opacity: 0; }
+  #date-text { font-family: var(--serif); font-size: clamp(18px, 2.2vw, 32px); letter-spacing: .03em; text-shadow: 0 2px 14px #000; }
+  #date-badge { margin-top: 10px; }
+  .badge { display: inline-block; font: 600 10px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; padding: 5px 8px; border-radius: 3px; border: 1px solid currentColor; vertical-align: middle; }
+  .badge.hidden { display: none; }
+  .b-misurato { color: #8fd3a8; } .b-modello { color: #8fb9e8; } .b-ipotesi { color: #e8a08f; } .b-stima { color: #e8d38f; } .b-artistico { color: #c9a8e8; }
+
+  /* sottotitoli */
+  #caption::before { content: ''; position: absolute; left: -12%; right: -12%; top: -55%; bottom: -60%; z-index: -1; background: radial-gradient(ellipse closest-side at center, rgba(0,0,0,.5) 0%, rgba(0,0,0,.28) 50%, transparent 100%); }
+  #caption { isolation: isolate; position: fixed; left: 50%; bottom: 13vh; transform: translateX(-50%); width: min(980px, 86vw); text-align: center; pointer-events: none; opacity: 0; }
+  #cap-title { font: 600 clamp(11px, 1vw, 14px)/1 var(--sans); letter-spacing: .32em; text-transform: uppercase; color: var(--gold); margin-bottom: .9em; text-shadow: 0 1px 10px #000; }
+  #cap-text { font-family: var(--serif); font-size: clamp(17px, 1.75vw, 27px); line-height: 1.5; text-shadow: 0 2px 16px rgba(0,0,0,.95), 0 0 3px rgba(0,0,0,.8); }
+
+  /* marchio */
+  #brand { position: fixed; top: max(28px, env(safe-area-inset-top)); left: 36px; font-family: var(--serif); letter-spacing: .32em; font-size: 15px; opacity: .75; }
+  #brand .ver { font-family: var(--sans); font-size: 10px; letter-spacing: .1em; color: var(--dim); margin-left: .6em; }
+  #chapter-chip { position: fixed; top: calc(max(28px, env(safe-area-inset-top)) + 26px); left: 36px; font-size: 12px; letter-spacing: .12em; color: var(--dim); }
+
+  /* barra inferiore */
+  #hud { position: fixed; left: 0; right: 0; bottom: 0; padding: 0 36px max(22px, env(safe-area-inset-bottom)); background: linear-gradient(transparent, rgba(0,0,0,.65)); transition: opacity .6s; }
+  body.idle.playing #hud, body.idle.playing #brand, body.idle.playing #chapter-chip { opacity: 0; }
+  #tl-bar { display: flex; gap: 3px; height: 26px; align-items: flex-end; padding-top: 30px; }
+  .tl-seg { position: relative; height: 4px; background: var(--line); border-radius: 2px; cursor: default; transition: height .2s; }
+  .tl-seg.ready { background: rgba(217, 181, 122, .28); cursor: pointer; }
+  .tl-seg.ready:hover { height: 8px; }
+  .tl-seg.planned { background: repeating-linear-gradient(90deg, var(--line) 0 4px, transparent 4px 8px); }
+  .tl-fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--gold); border-radius: 2px; width: 0; }
+  .tl-tick { position: absolute; top: -5px; width: 2px; height: calc(100% + 10px); background: rgba(243,237,226,.45); cursor: pointer; }
+  .tl-tick:hover { background: #fff; }
+  .tl-label { position: absolute; bottom: 10px; left: 0; font-size: 10px; color: var(--dim); }
+  #controls { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
+  #controls button, #controls select { background: none; border: 1px solid var(--line); color: var(--ink); height: 34px; min-width: 38px; padding: 0 12px; border-radius: 17px; font: 13px var(--sans); cursor: pointer; }
+  #controls button:hover { border-color: var(--gold); }
+  #controls select option { color: #000; }
+  #tl-time { font-variant-numeric: tabular-nums; font-size: 12px; color: var(--dim); margin-left: 6px; }
+  .spacer { flex: 1; }
+
+  /* pannelli */
+  .panel { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,.72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); z-index: 20; }
+  .panel.open { display: flex; }
+  .card { width: min(680px, 90vw); max-height: 82vh; overflow: auto; background: rgba(14,12,10,.92); border: 1px solid var(--line); border-radius: 10px; padding: 34px 36px; position: relative; }
+  .card h2 { font-family: var(--serif); font-weight: 400; font-size: 30px; margin: 6px 0 10px; }
+  .card .kicker { font-size: 11px; letter-spacing: .24em; text-transform: uppercase; color: var(--gold); }
+  .card p { font-family: var(--serif); font-size: 18px; line-height: 1.6; margin: 18px 0; }
+  .card ul { list-style: none; } .card li { font-size: 13px; line-height: 1.5; margin: 8px 0; color: var(--dim); }
+  .card a { color: var(--ink); }
+  .card h3 { font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--dim); margin-top: 22px; }
+  .close { position: absolute; top: 14px; right: 16px; background: none; border: 0; color: var(--dim); font-size: 22px; cursor: pointer; }
+  #deep-date { font-size: 14px; color: var(--dim); }
+
+  /* schermata iniziale */
+  #startscreen { position: fixed; inset: 0; z-index: 30; background: radial-gradient(ellipse at center, #120e0a 0%, #000 70%); display: flex; flex-direction: column; align-items: center; justify-content: center; transition: opacity 1.2s; }
+  #startscreen.gone { opacity: 0; pointer-events: none; }
+  #s-title { font-family: var(--serif); font-size: clamp(40px, 8vw, 110px); letter-spacing: .38em; padding-left: .38em; font-weight: 400; }
+  #s-sub { font-family: var(--serif); font-style: italic; color: var(--dim); font-size: clamp(15px, 2vw, 24px); margin-top: 14px; }
+  #start { margin-top: 48px; background: none; border: 1px solid var(--gold); color: var(--ink); font: 14px var(--sans); letter-spacing: .3em; text-transform: uppercase; padding: 16px 40px; border-radius: 30px; cursor: pointer; }
+  #start:hover { background: rgba(217,181,122,.12); }
+  #s-meta { margin-top: 28px; font-size: 12px; color: var(--dim); letter-spacing: .06em; }
+  #s-hint { margin-top: 8px; font-size: 12px; color: var(--dim); }
+  #s-ver { position: absolute; bottom: 20px; right: 24px; font-size: 11px; color: var(--dim); }
+
+  body.render #hud, body.render #startscreen, body.render .panel, body.render #brand, body.render #chapter-chip { display: none !important; }
+  @media (max-width: 640px) {
+    #datebox { right: 18px; } #brand, #chapter-chip { left: 18px; } #hud { padding-left: 18px; padding-right: 18px; }
+    #caption { bottom: 17vh; } #controls { flex-wrap: wrap; } #q-sel, #b-full { display: none; }
+  }
+</style>
+</head>
+<body>
+<canvas id="stage"></canvas>
+
+<div id="titlecard"><div id="t-title"></div><div id="t-rule"></div><div id="t-sub"></div></div>
+<div id="brand"></div>
+<div id="chapter-chip"></div>
+<div id="datebox"><div id="date-text"></div><span id="date-badge" class="badge hidden"></span></div>
+<div id="caption"><div id="cap-title"></div><div id="cap-text"></div></div>
+
+<div id="hud">
+  <div id="tl-bar"></div>
+  <div id="controls">
+    <button id="b-play" title="Play/Pausa (spazio)">▶</button>
+    <button id="b-restart" title="Ricomincia">⟲</button>
+    <button id="b-mute" title="Audio (m)">🔊</button>
+    <span id="tl-time"></span>
+    <span class="spacer"></span>
+    <button id="b-info" title="Approfondisci (i)">ⓘ Approfondisci</button>
+    <button id="b-src" title="Fonti e livelli di certezza">Fonti</button>
+    <select id="q-sel" title="Qualità"></select>
+    <button id="b-full" title="Schermo intero">⛶</button>
+  </div>
+</div>
+
+<div id="deep" class="panel"><div class="card">
+  <button class="close" aria-label="Chiudi">×</button>
+  <div class="kicker" id="deep-chapter"></div>
+  <h2 id="deep-title"></h2>
+  <div id="deep-date"></div>
+  <p id="deep-text"></p>
+  <div id="deep-src-wrap"><h3>Fonti</h3><ul id="deep-src"></ul></div>
+</div></div>
+
+<div id="sources" class="panel"><div class="card">
+  <button class="close" aria-label="Chiudi">×</button>
+  <div class="kicker">Rigore scientifico</div>
+  <h2>Fonti e livelli di certezza</h2>
+  <h3>Come leggere le etichette</h3><ul id="cert-list"></ul>
+  <h3>Fonti</h3><ul id="src-list"></ul>
+</div></div>
+
+<div id="endcard" class="panel"><div class="card" style="text-align:center">
+  <div class="kicker">Fine del capitolo 1</div>
+  <h2>Prossimamente</h2>
+  <p id="end-next"></p>
+  <p style="font-size:14px;color:var(--dim)">In produzione</p>
+  <div style="margin-top:20px"><button id="end-replay" style="background:none;border:1px solid var(--gold);color:var(--ink);padding:12px 28px;border-radius:24px;cursor:pointer">⟲ Rivedi</button></div>
+</div></div>
+
+<div id="startscreen">
+  <div id="s-title"></div>
+  <div id="s-sub"></div>
+  <button id="start">▶ Avvia</button>
+  <div id="s-meta"></div>
+  <div id="s-hint">Consigliate le cuffie · schermo intero · spazio per pausa · i per approfondire</div>
+  <div id="s-ver"></div>
+</div>
+
+<script type="application/json" id="timeline-data">{{TIMELINE_JSON}}</script>
+<script>{{BUNDLE}}</script>
+</body>
+</html>

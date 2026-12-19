@@ -1,0 +1,282 @@
+// Colonna sonora generativa: ogni cue del JSON diventa un piccolo grafo Web Audio.
+// Lo stesso codice gira su AudioContext (realtime) e OfflineAudioContext (render MP4).
+import { mulberry32 } from './rng.js';
+
+function noiseBuffer(ctx, seconds, seed) {
+  const rng = mulberry32(seed);
+  const len = Math.max(1, Math.floor(ctx.sampleRate * seconds));
+  const b = ctx.createBuffer(1, len, ctx.sampleRate);
+  const d = b.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = rng() * 2 - 1;
+  return b;
+}
+
+function impulse(ctx, seconds, decay, seed) {
+  const rng = mulberry32(seed);
+  const len = Math.floor(ctx.sampleRate * seconds);
+  const b = ctx.createBuffer(2, len, ctx.sampleRate);
+  for (let c = 0; c < 2; c++) {
+    const d = b.getChannelData(c);
+    for (let i = 0; i < len; i++) d[i] = (rng() * 2 - 1) * Math.pow(1 - i / len, decay);
+  }
+  return b;
+}
+
+// inviluppo attack/hold/release sul gain, con tempi assoluti (anche nel passato)
+function envelope(g, s0, dur, peak, attack, release) {
+  const a = Math.min(attack, dur * 0.5), r = Math.min(release, dur - a);
+  g.gain.setValueAtTime(0.0001, s0);
+  g.gain.linearRampToValueAtTime(peak, s0 + a);
+  g.gain.setValueAtTime(peak, s0 + dur - r);
+  g.gain.linearRampToValueAtTime(0.0001, s0 + dur);
+}
+
+export function buildMix(ctx, master, dest) {
+  const out = ctx.createGain();
+  out.gain.value = master.gain;
+  const comp = ctx.createDynamicsCompressor();
+  comp.threshold.value = master.compressor.threshold;
+  comp.ratio.value = master.compressor.ratio;
+  comp.attack.value = master.compressor.attack;
+  comp.release.value = master.compressor.release;
+  const rev = ctx.createConvolver();
+  rev.buffer = impulse(ctx, master.reverb_seconds, master.reverb_decay, master.seed);
+  const wet = ctx.createGain();
+  wet.gain.value = master.reverb_mix;
+  const dry = ctx.createGain();
+  rev.connect(wet); wet.connect(comp); dry.connect(comp); comp.connect(out); out.connect(dest);
+  return { dry, rev, out, noise: noiseBuffer(ctx, 4, master.seed + 1) };
+}
+
+// offset = tempo del film da cui parte la riproduzione; when = tempo del contesto corrispondente
+export function scheduleCues(ctx, mix, cues, offset, when, seedBase) {
+  // dopo un salto, gli eventi già trascorsi avrebbero tempi negativi: li si porta a 'adesso'
+  const P = AudioParam.prototype, now0 = ctx.currentTime;
+  const orig = {};
+  ['setValueAtTime', 'linearRampToValueAtTime', 'exponentialRampToValueAtTime'].forEach((m) => {
+    orig[m] = P[m];
+    P[m] = function (v, t) { return orig[m].call(this, v, Math.max(t, now0)); };
+  });
+  try { return _schedule(ctx, mix, cues, offset, when, seedBase); }
+  finally { Object.entries(orig).forEach(([m, f]) => (P[m] = f)); }
+}
+
+function _schedule(ctx, mix, cues, offset, when, seedBase) {
+  const nodes = [];
+  const T = (x) => when + (x - offset); // tempo film -> tempo contesto
+  const now = ctx.currentTime;
+  const startAt = (src, s0, bufOffset = 0) => {
+    if (s0 >= now) src.start(s0, bufOffset);
+    else src.start(now, bufOffset + (now - s0));
+    nodes.push(src);
+  };
+  const route = (node, send = 0.5) => {
+    node.connect(mix.dry);
+    const s = ctx.createGain(); s.gain.value = send; node.connect(s); s.connect(mix.rev);
+  };
+  const panner = (val) => {
+    if (!ctx.createStereoPanner) return ctx.createGain();
+    const p = ctx.createStereoPanner(); p.pan.value = val; return p;
+  };
+
+  cues.forEach((c, ci) => {
+    const end = c.start + c.dur;
+    if (end <= offset) return;
+    const s0 = T(c.start), s1 = T(end);
+    const rng = mulberry32(seedBase + ci * 1013);
+
+    if (c.type === 'drone' || c.type === 'pad') {
+      const g = ctx.createGain();
+      envelope(g, s0, c.dur, c.gain, c.attack, c.release);
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass';
+      if (Array.isArray(c.cutoff)) {
+        lp.frequency.setValueAtTime(c.cutoff[0], s0);
+        lp.frequency.exponentialRampToValueAtTime(c.cutoff[1], s1);
+      } else lp.frequency.value = c.cutoff;
+      lp.connect(g); route(g, c.type === 'pad' ? 0.8 : 0.45);
+      const voices = c.type === 'pad' ? [0] : [-1, 1];
+      c.freqs.forEach((f, fi) => {
+        voices.forEach((v) => {
+          const o = ctx.createOscillator();
+          o.type = c.type === 'pad' ? 'triangle' : c.wave;
+          o.frequency.value = f;
+          o.detune.value = v * (c.detune || 0) + (rng() - 0.5) * 4;
+          if (c.type === 'pad') {
+            const lfo = ctx.createOscillator(); lfo.frequency.value = 0.15 + rng() * 0.2;
+            const lg = ctx.createGain(); lg.gain.value = 5; lfo.connect(lg); lg.connect(o.detune);
+            startAt(lfo, s0); lfo.stop(s1 + 0.1);
+          }
+          const vg = ctx.createGain(); vg.gain.value = 1 / Math.sqrt(c.freqs.length * voices.length);
+          const p = panner((fi / Math.max(1, c.freqs.length - 1) - 0.5) * 0.6 + v * 0.15);
+          o.connect(vg); vg.connect(p); p.connect(lp);
+          startAt(o, s0); o.stop(s1 + 0.1);
+        });
+      });
+    }
+
+    else if (c.type === 'noise_swell' || c.type === 'riser') {
+      const src = ctx.createBufferSource(); src.buffer = mix.noise; src.loop = true;
+      const f = ctx.createBiquadFilter();
+      const g = ctx.createGain();
+      if (c.type === 'riser') {
+        f.type = 'bandpass'; f.Q.value = c.q;
+        f.frequency.setValueAtTime(c.f0, s0); f.frequency.exponentialRampToValueAtTime(c.f1, s1);
+        g.gain.setValueAtTime(0.0001, s0);
+        g.gain.exponentialRampToValueAtTime(c.gain, s1 - 0.05);
+        g.gain.linearRampToValueAtTime(0.0001, s1);
+      } else {
+        f.type = 'lowpass';
+        f.frequency.setValueAtTime(c.cutoff[0], s0); f.frequency.exponentialRampToValueAtTime(c.cutoff[1], s1);
+        envelope(g, s0, c.dur, c.gain, c.attack, c.release);
+      }
+      src.connect(f); f.connect(g); route(g, 0.6);
+      startAt(src, s0, rng() * 3); src.stop(s1 + 0.1);
+    }
+
+    else if (c.type === 'boom') {
+      const o = ctx.createOscillator(); o.type = 'sine';
+      o.frequency.setValueAtTime(c.f0, s0);
+      o.frequency.exponentialRampToValueAtTime(c.f1, s0 + c.dur * 0.6);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, s0);
+      g.gain.linearRampToValueAtTime(c.gain, s0 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, s1);
+      const sh = ctx.createWaveShaper();
+      const curve = new Float32Array(256);
+      for (let i = 0; i < 256; i++) { const x = i / 128 - 1; curve[i] = Math.tanh(x * 2.2); }
+      sh.curve = curve;
+      o.connect(sh); sh.connect(g); route(g, 0.35);
+      startAt(o, s0); o.stop(s1 + 0.1);
+      // transiente
+      const n = ctx.createBufferSource(); n.buffer = mix.noise;
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2500;
+      const ng = ctx.createGain();
+      ng.gain.setValueAtTime(c.gain * 0.6, s0); ng.gain.exponentialRampToValueAtTime(0.0001, s0 + 0.6);
+      n.connect(lp); lp.connect(ng); route(ng, 0.6);
+      startAt(n, s0); n.stop(s0 + 0.7);
+    }
+
+    else if (c.type === 'crackle' || c.type === 'sparkle') {
+      // eventi di Poisson generati dall'inizio del cue (deterministici), si suonano solo quelli futuri
+      let tt = 0;
+      const dens = (x) => {
+        if (c.type === 'sparkle') return c.density;
+        const [a, b, e] = c.density; const p = x / c.dur;
+        return p < 0.5 ? a + (b - a) * (p / 0.5) : b + (e - b) * ((p - 0.5) / 0.5);
+      };
+      while (tt < c.dur) {
+        tt += -Math.log(1 - rng() * 0.999) / Math.max(0.1, dens(tt));
+        const r1 = rng(), r2 = rng(), r3 = rng();
+        const at = c.start + tt;
+        if (tt >= c.dur || at < offset) continue;
+        const e0 = T(at);
+        const p = panner(r2 * 1.6 - 0.8);
+        const g = ctx.createGain();
+        if (c.type === 'crackle') {
+          const n = ctx.createBufferSource(); n.buffer = mix.noise;
+          const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1200 + r1 * 5000; bp.Q.value = 3;
+          const d = 0.008 + r3 * 0.03;
+          g.gain.setValueAtTime(c.gain * (0.3 + r3), e0); g.gain.exponentialRampToValueAtTime(0.0001, e0 + d);
+          n.connect(bp); bp.connect(g); g.connect(p); route(p, 0.5);
+          startAt(n, e0, r1 * 3); n.stop(e0 + d + 0.01);
+        } else {
+          const o = ctx.createOscillator(); o.type = 'sine';
+          o.frequency.value = c.scale[Math.floor(r1 * c.scale.length)];
+          const d = 1.2 + r3 * 2.2;
+          g.gain.setValueAtTime(0.0001, e0); g.gain.linearRampToValueAtTime(c.gain * (0.4 + 0.6 * r3), e0 + 0.004);
+          g.gain.exponentialRampToValueAtTime(0.0001, e0 + d);
+          o.connect(g); g.connect(p); route(p, 0.9);
+          startAt(o, e0); o.stop(e0 + d + 0.05);
+        }
+      }
+    }
+
+    else if (c.type === 'pulse') {
+      // battito che accelera (lub-dub)
+      let tt = 0;
+      while (tt < c.dur) {
+        const bpm = c.bpm[0] + (c.bpm[1] - c.bpm[0]) * Math.pow(tt / c.dur, 1.6);
+        const at = c.start + tt;
+        tt += 60 / bpm;
+        if (at < offset) continue;
+        [0, 0.18].forEach((dd, k) => {
+          const e0 = T(at + dd);
+          const o = ctx.createOscillator(); o.type = 'sine';
+          o.frequency.setValueAtTime(c.freq * (k ? 1.2 : 1.6), e0);
+          o.frequency.exponentialRampToValueAtTime(c.freq * 0.7, e0 + 0.25);
+          const g = ctx.createGain();
+          const amp = c.gain * (k ? 0.55 : 1) * (0.5 + 0.5 * tt / c.dur);
+          g.gain.setValueAtTime(0.0001, e0); g.gain.linearRampToValueAtTime(amp, e0 + 0.01);
+          g.gain.exponentialRampToValueAtTime(0.0001, e0 + 0.35);
+          o.connect(g); route(g, 0.3);
+          startAt(o, e0); o.stop(e0 + 0.4);
+        });
+      }
+    }
+  });
+  return nodes;
+}
+
+export class AudioEngine {
+  constructor(data) {
+    this.data = data;
+    this.ctx = null;
+    this.muted = false;
+    this.bus = null;
+  }
+  ensure() {
+    if (this.ctx) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    this.ctx = new AC();
+    this.mix = buildMix(this.ctx, this.data.audio_master, this.ctx.destination);
+    this.mix.out.gain.value = this.muted ? 0 : this.data.audio_master.gain;
+  }
+  allCues(timeline) {
+    const cues = [];
+    timeline.segments.forEach((sg) => (sg.chapter.audio || []).forEach((c) => cues.push({ ...c, start: c.start + sg.start })));
+    return cues;
+  }
+  play(timeline, offset) {
+    this.ensure();
+    this.stop();
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+    const when = this.ctx.currentTime + 0.06;
+    this.startCtx = when;
+    this.startOffset = offset;
+    this.nodes = scheduleCues(this.ctx, this.mix, this.allCues(timeline), offset, when, this.data.audio_master.seed);
+  }
+  stop() {
+    (this.nodes || []).forEach((n) => { try { n.stop(); } catch (e) {} });
+    this.nodes = [];
+  }
+  time() {
+    return this.ctx ? this.startOffset + (this.ctx.currentTime - this.startCtx) : null;
+  }
+  setMuted(m) {
+    this.muted = m;
+    if (this.ctx) this.mix.out.gain.setTargetAtTime(m ? 0 : this.data.audio_master.gain, this.ctx.currentTime, 0.05);
+  }
+}
+
+// render offline -> WAV PCM 16 bit
+export async function renderOffline(data, timeline, sampleRate = 48000) {
+  const len = Math.ceil(timeline.duration * sampleRate);
+  const ctx = new OfflineAudioContext(2, len, sampleRate);
+  const mix = buildMix(ctx, data.audio_master, ctx.destination);
+  const eng = new AudioEngine(data);
+  scheduleCues(ctx, mix, eng.allCues(timeline), 0, 0, data.audio_master.seed);
+  const buf = await ctx.startRendering();
+  const L = buf.getChannelData(0), R = buf.getChannelData(1);
+  const bytes = new Uint8Array(44 + len * 4);
+  const dv = new DataView(bytes.buffer);
+  const wstr = (o, s) => [...s].forEach((ch, i) => dv.setUint8(o + i, ch.charCodeAt(0)));
+  wstr(0, 'RIFF'); dv.setUint32(4, 36 + len * 4, true); wstr(8, 'WAVE'); wstr(12, 'fmt ');
+  dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 2, true);
+  dv.setUint32(24, sampleRate, true); dv.setUint32(28, sampleRate * 4, true);
+  dv.setUint16(32, 4, true); dv.setUint16(34, 16, true); wstr(36, 'data'); dv.setUint32(40, len * 4, true);
+  for (let i = 0; i < len; i++) {
+    dv.setInt16(44 + i * 4, Math.max(-1, Math.min(1, L[i])) * 32767, true);
+    dv.setInt16(46 + i * 4, Math.max(-1, Math.min(1, R[i])) * 32767, true);
+  }
+  return bytes;
+}

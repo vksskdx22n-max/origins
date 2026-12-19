@@ -1,0 +1,2683 @@
+{
+ "meta": {
+  "title": "ORIGINS",
+  "subtitle": "Dal Big Bang all'uomo",
+  "version": "0.1",
+  "lang": "it",
+  "total_planned_s": 1379.0,
+  "ready_s": 179.0
+ },
+ "presets": {
+  "light": {
+   "particles": 90000,
+   "pixel_ratio_max": 1.25,
+   "bloom_res": 0.5,
+   "nucleus_segments": 24
+  },
+  "high": {
+   "particles": 220000,
+   "pixel_ratio_max": 2.0,
+   "bloom_res": 0.5,
+   "nucleus_segments": 40
+  },
+  "cinema": {
+   "particles": 450000,
+   "pixel_ratio_max": 1.0,
+   "bloom_res": 1.0,
+   "nucleus_segments": 64
+  }
+ },
+ "defaults": {
+  "expand": 0.0,
+  "temp": 1.0,
+  "jitter": 0.0,
+  "jitter_speed": 0.4,
+  "cluster": 0.0,
+  "annih": 0.0,
+  "annih_flash": 0.0,
+  "web": 0.0,
+  "p_bright": 0.0,
+  "p_size": 2.0,
+  "core": 0.0,
+  "core_size": 2.0,
+  "spark": 0.0,
+  "spark_size": 6.0,
+  "nucleus": 0.0,
+  "nucleus_asm": 0.0,
+  "cmb": 0.0,
+  "cmb_amp": 1.0,
+  "fog": 0.0,
+  "flash": 0.0,
+  "fade": 1.0,
+  "grain": 0.06,
+  "vignette": 0.55,
+  "bloom_strength": 1.2,
+  "bloom_radius": 0.6,
+  "bloom_threshold": 0.0,
+  "shake": 0.0,
+  "title": 0.0,
+  "cam_x": 0.0,
+  "cam_y": 0.0,
+  "cam_z": 60.0,
+  "look_x": 0.0,
+  "look_y": 0.0,
+  "look_z": 0.0,
+  "fov": 50.0,
+  "drift": 0.0
+ },
+ "palettes": {
+  "temp": [
+   [
+    0.0,
+    "#7d8fd6"
+   ],
+   [
+    0.08,
+    "#5a4a8a"
+   ],
+   [
+    0.18,
+    "#7a1f1a"
+   ],
+   [
+    0.35,
+    "#e0571f"
+   ],
+   [
+    0.55,
+    "#ffb347"
+   ],
+   [
+    0.75,
+    "#ffe2b0"
+   ],
+   [
+    1.0,
+    "#cfe3ff"
+   ]
+  ],
+  "cmb": [
+   [
+    0.0,
+    "#0b1d6b"
+   ],
+   [
+    0.3,
+    "#3d7fd9"
+   ],
+   [
+    0.5,
+    "#e8e4c8"
+   ],
+   [
+    0.7,
+    "#f2a23a"
+   ],
+   [
+    1.0,
+    "#b8261c"
+   ]
+  ]
+ },
+ "scene": {
+  "base_radius": 100.0,
+  "seed": 4242,
+  "group_size": 4,
+  "cluster_spread": 2.2,
+  "nucleus_pos": [
+   0.0,
+   0.0,
+   12.0
+  ],
+  "nucleus_scale": 1.4,
+  "cmb_radius": 120.0,
+  "cmb_noise_scale": 2.4,
+  "cmb_rotation_speed": 0.03,
+  "point_scale_ref": 60.0,
+  "brightness_ref_particles": 90000,
+  "brightness_exponent": 0.5,
+  "point_ref_height": 900
+ },
+ "web": {
+  "seed": 1789,
+  "nodes": 70,
+  "radius": 1.25,
+  "links_per_node": 3,
+  "frac_filament": 0.68,
+  "frac_node": 0.22,
+  "filament_sigma": 0.022,
+  "node_sigma": 0.035,
+  "spark_node": [
+   0.32,
+   0.08,
+   0.41
+  ]
+ },
+ "audio_master": {
+  "gain": 0.8,
+  "reverb_seconds": 5.5,
+  "reverb_decay": 2.6,
+  "reverb_mix": 0.42,
+  "compressor": {
+   "threshold": -18,
+   "ratio": 3.5,
+   "attack": 0.02,
+   "release": 0.4
+  },
+  "seed": 777
+ },
+ "certainty": {
+  "misurato": {
+   "label": "Misurato",
+   "hint": "Osservazioni dirette e concordanti"
+  },
+  "modello": {
+   "label": "Modello",
+   "hint": "Teoria consolidata, coerente con i dati ma non osservata direttamente"
+  },
+  "ipotesi": {
+   "label": "Ipotesi",
+   "hint": "Fisica non ancora conosciuta: speculazione scientifica"
+  },
+  "stima": {
+   "label": "Stima",
+   "hint": "Valore incerto, dipende da modelli e simulazioni"
+  },
+  "artistico": {
+   "label": "Licenza visiva",
+   "hint": "Rappresentazione simbolica, non in scala"
+  }
+ },
+ "sources": {
+  "planck2018": {
+   "label": "Planck Collaboration (2020), Planck 2018 results VI — Cosmological parameters, A&A 641, A6",
+   "url": "https://arxiv.org/abs/1807.06209"
+  },
+  "pdg_bbn": {
+   "label": "Fields, Molaro, Sarkar — Big Bang Nucleosynthesis, Review of Particle Physics (PDG 2025)",
+   "url": "https://pdg.lbl.gov/2025/reviews/rpp2025-rev-bbang-nucleosynthesis.pdf"
+  },
+  "guth1981": {
+   "label": "A. Guth (1981), Inflationary universe, Phys. Rev. D 23, 347",
+   "url": "https://doi.org/10.1103/PhysRevD.23.347"
+  },
+  "alice": {
+   "label": "CERN — ALICE: plasma di quark e gluoni ricreato all'LHC",
+   "url": "https://home.cern/science/experiments/alice"
+  },
+  "yoshida": {
+   "label": "Yoshida (2009), Structure formation in the early Universe, arXiv:0906.4372",
+   "url": "https://arxiv.org/abs/0906.4372"
+  },
+  "nasa_firststars": {
+   "label": "NASA APOD (2021-06-30), Simulation: formation of the first stars",
+   "url": "https://science.nasa.gov/image-article/apod-2021-june-30-simulation-formation-of-the-first-stars/"
+  }
+ },
+ "chapters": [
+  {
+   "id": "c1",
+   "n": 1,
+   "title": "La prima luce",
+   "subtitle": "Il Big Bang",
+   "status": "ready",
+   "duration_s": 179.0,
+   "scene": "bigbang",
+   "beats": [
+    {
+     "id": "titolo",
+     "start": 0.0,
+     "dur": 10,
+     "date": "",
+     "certainty": null,
+     "caption": null,
+     "deep": null,
+     "sources": [],
+     "tracks": {
+      "fade": [
+       [
+        0.0,
+        1.0,
+        "linear"
+       ],
+       [
+        0.0,
+        1,
+        "linear"
+       ],
+       [
+        0.15,
+        0,
+        "inOutSine"
+       ]
+      ],
+      "title": [
+       [
+        0.0,
+        0.0,
+        "linear"
+       ],
+       [
+        0.15,
+        0,
+        "linear"
+       ],
+       [
+        0.35,
+        1,
+        "inOutSine"
+       ],
+       [
+        0.8,
+        1,
+        "linear"
+       ],
+       [
+        1.0,
+        0,
+        "inOutSine"
+       ]
+      ],
+      "cam_z": [
+       [
+        0.0,
+        60.0,
+        "linear"
+       ],
+       [
+        1.0,
+        14,
+        "linear"
+       ]
+      ]
+     },
+     "caption_delay": 0.7,
+     "base": {
+      "expand": 0.0,
+      "temp": 1.0,
+      "jitter": 0.0,
+      "jitter_speed": 0.4,
+      "cluster": 0.0,
+      "annih": 0.0,
+      "annih_flash": 0.0,
+      "web": 0.0,
+      "p_bright": 0.0,
+      "p_size": 2.0,
+      "core": 0.0,
+      "core_size": 2.0,
+      "spark": 0.0,
+      "spark_size": 6.0,
+      "nucleus": 0.0,
+      "nucleus_asm": 0.0,
+      "cmb": 0.0,
+      "cmb_amp": 1.0,
+      "fog": 0.0,
+      "flash": 0.0,
+      "fade": 1.0,
+      "grain": 0.06,
+      "vignette": 0.55,
+      "bloom_strength": 1.2,
+      "bloom_radius": 0.6,
+      "bloom_threshold": 0.0,
+      "shake": 0.0,
+      "title": 0.0,
+      "cam_x": 0.0,
+      "cam_y": 0.0,
+      "cam_z": 60.0,
+      "look_x": 0.0,
+      "look_y": 0.0,
+      "look_z": 0.0,
+      "fov": 50.0,
+      "drift": 0.0
+     }
+    },
+    {
+     "id": "singolarita",
+     "start": 10.0,
+     "dur": 14,
+     "date": "13,787 miliardi di anni fa",
+     "certainty": "misurato",
+     "caption": {
+      "title": "Prima della prima luce",
+      "text": "Tutto ciò che esiste — ogni atomo, ogni stella, ogni goccia d'oceano — era racchiuso in uno stato di densità e temperatura inimmaginabili."
+     },
+     "deep": "L'età dell'universo, 13,787 ± 0,020 miliardi di anni, è ricavata dalle misure del satellite Planck sulla radiazione cosmica di fondo, nel modello cosmologico standard ΛCDM. Il 'punto' luminoso è una licenza visiva: il Big Bang non avvenne in un luogo preciso dello spazio, ma ovunque. Fu lo spazio stesso a iniziare a espandersi.",
+     "sources": [
+      "planck2018"
+     ],
+     "tracks": {
+      "core": [
+       [
+        0.0,
+        0.0,
+        "linear"
+       ],
+       [
+        0.0,
+        0,
+        "linear"
+       ],
+       [
+        0.5,
+        1,
+        "inOutSine"
+       ],
+       [
+        1.0,
+        1.3,
+        "inSine"
+       ]
+      ],
+      "core_size": [
+       [
+        0.0,
+        2.0,
+        "linear"
+       ],
+       [
+        1.0,
+        3.0,
+        "inOutSine"
+       ]
+      ],
+      "cam_z": [
+       [
+        0.0,
+        14,
+        "linear"
+       ],
+       [
+        1.0,
+        9,
+        "inOutSine"
+       ]
+      ],
+      "drift": [
+       [
+        0.0,
+        0.0,
+        "linear"
+       ],
+       [
+        1.0,
+        0.4,
+        "linear"
+       ]
+      ]
+     },
+     "caption_delay": 0.7,
+     "base": {
+      "expand": 0.0,
+      "temp": 1.0,
+      "jitter": 0.0,
+      "jitter_speed": 0.4,
+      "cluster": 0.0,
+      "annih": 0.0,
+      "annih_flash": 0.0,
+      "web": 0.0,
+      "p_bright": 0.0,
+      "p_size": 2.0,
+      "core": 0.0,
+      "core_size": 2.0,
+      "spark": 0.0,
+      "spark_size": 6.0,
+      "nucleus": 0.0,
+      "nucleus_asm": 0.0,
+      "cmb": 0.0,
+      "cmb_amp": 1.0,
+      "fog": 0.0,
+      "flash": 0.0,
+      "fade": 0,
+      "grain": 0.06,
+      "vignette": 0.55,
+      "bloom_strength": 1.2,
+      "bloom_radius": 0.6,
+      "bloom_threshold": 0.0,
+      "shake": 0.0,
+      "title": 0,
+      "cam_x": 0.0,
+      "cam_y": 0.0,
+      "cam_z": 14,
+      "look_x": 0.0,
+      "look_y": 0.0,
+      "look_z": 0.0,
+      "fov": 50.0,
+      "drift": 0.0
+     }
+    },
+    {
+     "id": "planck",
+     "start": 24.0,
+     "dur": 9,
+     "date": "t ≈ 10⁻⁴³ s",
+     "certainty": "ipotesi",
+     "caption": {
+      "title": "Era di Planck",
+      "text": "Il primo istante. Qui le nostre leggi della fisica smettono di funzionare: gravità e meccanica quantistica non si lasciano ancora unificare."
+     },
+     "deep": "Il tempo di Planck (circa 5,4 × 10⁻⁴⁴ secondi) è la scala sotto la quale la relatività generale e la meccanica quantistica dovrebbero fondersi in una teoria ancora sconosciuta, la 'gravità quantistica'. Tutto ciò che si dice di questa fase è speculativo.",
+     "sources": [],
+     "tracks": {
+      "core": [
+       [
+        0.0,
+        1.3,
+        "linear"
+       ],
+       [
+        0.7,
+        1.6,
+        "inQuad"
+       ],
+       [
+        1.0,
+        2.2,
+        "inExpo"
+       ]
+      ],
+      "core_size": [
+       [
+        0.0,
+        3.0,
+        "linear"
+       ],
+       [
+        1.0,
+        4.2,
+        "inQuad"
+       ]
+      ],
+      "shake": [
+       [
+        0.0,
+        0.0,
+        "linear"
+       ],
+       [
+        0.6,
+        0,
+        "linear"
+       ],
+       [
+        1.0,
+        0.25,
+        "inQuad"
+       ]
+      ],
+      "cam_z": [
+       [
+        0.0,
+        9,
+        "linear"
+       ],
+       [
+        1.0,
+        7,
+        "inOutSine"
+       ]
+      ]
+     },
+     "caption_delay": 0.7,
+     "base": {
+      "expand": 0.0,
+      "temp": 1.0,
+      "jitter": 0.0,
+      "jitter_speed": 0.4,
+      "cluster": 0.0,
+      "annih": 0.0,
+      "annih_flash": 0.0,
+      "web": 0.0,
+      "p_bright": 0.0,
+      "p_size": 2.0,
+      "core": 1.3,
+      "core_size": 3.0,
+      "spark": 0.0,
+      "spark_size": 6.0,
+      "nucleus": 0.0,
+      "nucleus_asm": 0.0,
+      "cmb": 0.0,
+      "cmb_amp": 1.0,
+      "fog": 0.0,
+      "flash": 0.0,
+      "fade": 0,
+      "grain": 0.06,
+      "vignette": 0.55,
+      "bloom_strength": 1.2,
+      "bloom_radius": 0.6,
+      "bloom_threshold": 0.0,
+      "shake": 0.0,
+      "title": 0,
+      "cam_x": 0.0,
+      "cam_y": 0.0,
+      "cam_z": 9,
+      "look_x": 0.0,
+      "look_y": 0.0,
+      "look_z": 0.0,
+      "fov": 50.0,
+      "drift": 0.4
+     }
+    },
+    {
+     "id": "inflazione",
+     "start": 33.0,
+     "dur": 14,
+     "date": "t ≈ 10⁻³⁶ – 10⁻³² s",
+     "certainty": "modello",
+     "caption": {
+      "title": "Inflazione cosmica",
+      "text": "In una frazione infinitesima di secondo lo spazio si dilata di un fattore immenso. Non è un'esplosione nello spazio: è lo spazio stesso che nasce e si espande."
+     },
+     "deep": "La teoria dell'inflazione (Guth, 1981) spiega perché l'universo appare così uniforme e piatto. Le minuscole fluttuazioni quantistiche di questa fase, stirate a scale cosmiche, diventano i semi di galassie e ammassi. Il fattore di espansione è stimato in almeno 10²⁶. L'inflazione è coerente con i dati di Planck, ma non è stata osservata direttamente.",
+     "sources": [
+      "guth1981",
+      "planck2018"
+     ],
+     "tracks": {
+      "flash": [
+       [
+        0.0,
+        0.0,
+        "linear"
+       ],
+       [
+        0.0,
+        0,
+        "linear"
+       ],
+       [
+        0.04,
+        0.85,
+        "outQuad"
+       ],
+       [
+        0.22,
+        0,
+        "outCubic"
+       ]
+      ],
+      "core": [
+       [
+        0.0,
+        2.2,
+        "linear"
+       ],
+       [
+        0.06,
+        0,
+        "outQuad"
+       ]
+      ],
+      "expand": [
+       [
+        0.0,
+        0.0,
+        "linear"
+       ],
+       [
+        0.03,
+        0.0,
+        "linear"
+       ],
+       [
+        0.55,
+        1.0,
+        "outExpo"
+       ],
+       [
+        1.0,
+        1.15,
+        "outSine"
+       ]
+      ],
+      "p_bright": [
+       [
+        0.0,
+        0.0,
+        "linear"
+       ],
+       [
+        0.03,
+        0,
+        "linear"
+       ],
+       [
+        0.1,
+        0.4,
+        "outQuad"
+       ],
+       [
+        1.0,
+        0.38,
+        "linear"
+       ]
+      ],
+      "p_size": [
+       [
+        0.0,
+        2.0,
+        "linear"
+       ],
+       [
+        1.0,
+        2.6,
+        "linear"
+       ]
+      ],
+      "temp": [
+       [
+        0.0,
+        1.0,
+        "linear"
+       ],
+       [
+        1.0,
+        0.95,
+        "linear"
+       ]
+      ],
+      "jitter": [
+       [
+        0.0,
+        0.0,
+        "linear"
+       ],
+       [
+        1.0,
+        0.6,
+        "linear"
+       ]
+      ],
+      "shake": [
+       [
+        0.0,
+        0.25,
+        "linear"
+       ],
+       [
+        0.04,
+        1.0,
+        "outQuad"
+       ],
+       [
+        0.6,
+        0.0,
+        "outCubic"
+       ]
+      ],
+      "bloom_strength": [
+       [
+        0.0,
+        1.2,
+        "linear"
+       ],
+       [
+        0.04,
+        1.6,
+        "outQuad"
+       ],
+       [
+        1.0,
+        0.8,
+        "inOutSine"
+       ]
+      ],
+      "bloom_radius": [
+       [
+        0.0,
+        0.6,
+        "linear"
+       ],
+       [
+        1.0,
+        0.35,
+        "inOutSine"
+       ]
+      ],
+      "cam_z": [
+       [
+        0.0,
+        7,
+        "linear"
+       ],
+       [
+        0.6,
+        190,
+        "outCubic"
+       ],
+       [
+        1.0,
+        170,
+        "inOutSine"
+       ]
+      ],
+      "cam_y": [
+       [
+        0.0,
+        0.0,
+        "linear"
+       ],
+       [
+        1.0,
+        25,
+        "inOutSine"
+       ]
+      ],
+      "fov": [
+       [
+        0.0,
+        50.0,
+        "linear"
+       ],
+       [
+        0.05,
+        70,
+        "outQuad"
+       ],
+       [
+        1.0,
+        55,
+        "inOutSine"
+       ]
+      ],
+      "drift": [
+       [
+        0.0,
+        0.4,
+        "linear"
+       ],
+       [
+        1.0,
+        3.0,
+        "linear"
+       ]
+      ]
+     },
+     "caption_delay": 3.2,
+     "base": {
+      "expand": 0.0,
+      "temp": 1.0,
+      "jitter": 0.0,
+      "jitter_speed": 0.4,
+      "cluster": 0.0,
+      "annih": 0.0,
+      "annih_flash": 0.0,
+      "web": 0.0,
+      "p_bright": 0.0,
+      "p_size": 2.0,
+      "core": 2.2,
+      "core_size": 4.2,
+      "spark": 0.0,
+      "spark_size": 6.0,
+      "nucleus": 0.0,
+      "nucleus_asm": 0.0,
+      "cmb": 0.0,
+      "cmb_amp": 1.0,
+      "fog": 0.0,
+      "flash": 0.0,
+      "fade": 0,
+      "grain": 0.06,
+      "vignette": 0.55,
+      "bloom_strength": 1.2,
+      "bloom_radius": 0.6,
+      "bloom_threshold": 0.0,
+      "shake": 0.25,
+      "title": 0,
+      "cam_x": 0.0,
+      "cam_y": 0.0,
+      "cam_z": 7,
+      "look_x": 0.0,
+      "look_y": 0.0,
+      "look_z": 0.0,
+      "fov": 50.0,
+      "drift": 0.4
+     }
+    },
+    {
+     "id": "plasma",
+     "start": 47.0,
+     "dur": 15,
+     "date": "t ≈ 10⁻¹² – 10⁻⁶ s",
+     "certainty": "modello",
+     "caption": {
+      "title": "Il brodo primordiale",
+      "text": "Oltre mille miliardi di gradi. Quark e gluoni scorrono liberi in un fluido incandescente: non esiste ancora nulla che possa chiamarsi materia."
+     },
+     "deep": "Il plasma di quark e gluoni è stato ricreato in piccolissima scala facendo collidere nuclei pesanti negli acceleratori RHIC (Brookhaven) e LHC (CERN, esperimento ALICE). Si comporta come un fluido quasi perfetto. Le temperature indicate sono quelle del modello standard della cosmologia.",
+     "sources": [
+      "alice"
+     ],
+     "tracks": {
+      "cam_z": [
+       [
+        0.0,
+        170,
+        "linear"
+       ],
+       [
+        1.0,
+        55,
+        "inOutSine"
+       ]
+      ],
+      "cam_y": [
+       [
+        0.0,
+        25,
+        "linear"
+       ],
+       [
+        1.0,
+        6,
+        "inOutSine"
+       ]
+      ],
+      "cam_x": [
+       [
+        0.0,
+        0.0,
+        "linear"
+       ],
+       [
+        1.0,
+        18,
+        "inOutSine"
+       ]
+      ],
+      "jitter": [
+       [
+        0.0,
+        0.6,
+        "linear"
+       ],
+       [
+        1.0,
+        2.2,
+        "inOutSine"
+       ]
+      ],
+      "jitter_speed": [
+       [
+        0.0,
+        0.4,
+        "linear"
+       ],
+       [
+        1.0,
+        1.2,
+        "inOutSine"
+       ]
+      ],
+      "p_bright": [
+       [
+        0.0,
+        0.38,
+        "linear"
+       ],
+       [
+        1.0,
+        0.55,
+        "inOutSine"
+       ]
+      ],
+      "temp": [
+       [
+        0.0,
+        0.95,
+        "linear"
+       ],
+       [
+        1.0,
+        0.8,
+        "linear"
+       ]
+      ],
+      "fog": [
+       [
+        0.0,
+        0.0,
+        "linear"
+       ],
+       [
+        1.0,
+        0.15,
+        "inOutSine"
+       ]
+      ],
+      "drift": [
+       [
+        0.0,
+        3.0,
+        "linear"
+       ],
+       [
+        1.0,
+        1.5,
+        "linear"
+       ]
+      ]
+     },
+     "caption_delay": 0.7,
+     "base": {
+      "expand": 1.15,
+      "temp": 0.95,
+      "jitter": 0.6,
+      "jitter_speed": 0.4,
+      "cluster": 0.0,
+      "annih": 0.0,
+      "annih_flash": 0.0,
+      "web": 0.0,
+      "p_bright": 0.38,
+      "p_size": 2.6,
+      "core": 0,
+      "core_size": 4.2,
+      "spark": 0.0,
+      "spark_size": 6.0,
+      "nucleus": 0.0,
+      "nucleus_asm": 0.0,
+      "cmb": 0.0,
+      "cmb_amp": 1.0,
+      "fog": 0.0,
+      "flash": 0,
+      "fade": 0,
+      "grain": 0.06,
+      "vignette": 0.55,
+      "bloom_strength": 0.8,
+      "bloom_radius": 0.35,
+      "bloom_threshold": 0.0,
+      "shake": 0.0,
+      "title": 0,
+      "cam_x": 0.0,
+      "cam_y": 25,
+      "cam_z": 170,
+      "look_x": 0.0,
+      "look_y": 0.0,
+      "look_z": 0.0,
+      "fov": 55,
+      "drift": 3.0
+     }
+    },
+    {
+     "id": "adroni",
+     "start": 62.0,
+     "dur": 14,
+     "date": "t ≈ 10⁻⁶ s – 1 s",
+     "certainty": "modello",
+     "caption": {
+      "title": "Materia contro antimateria",
+      "text": "I quark si legano in protoni e neutroni. Materia e antimateria si annientano in lampi di luce: sopravvive circa una particella su un miliardo. Da quel residuo nasceremo noi."
+     },
+     "deep": "Il rapporto tra barioni e fotoni misurato oggi, circa 6 × 10⁻¹⁰, indica che solo una minima frazione della materia è sopravvissuta all'annichilazione con l'antimateria. Perché esistesse questo piccolo eccesso di materia resta uno dei grandi problemi aperti della fisica. In scena la proporzione dei sopravvissuti è simbolica.",
+     "sources": [
+      "pdg_bbn",
+      "planck2018"
+     ],
+     "tracks": {
+      "annih": [
+       [
+        0.0,
+        0.0,
+        "linear"
+       ],
+       [
+        0.1,
+        0,
+        "linear"
+       ],
+       [
+        0.85,
+        0.72,
+        "inOutSine"
+       ]
+      ],
+      "annih_flash": [
+       [
+        0.0,
+        0.0,
+        "linear"
+       ],
+       [
+        0.08,
+        1,
+        "linear"
+       ],
+       [
+        0.85,
+        1,
+        "linear"
+       ],
+       [
+        0.95,
+        0,
+        "linear"
+       ]
+      ],
+      "temp": [
+       [
+        0.0,
+        0.8,
+        "linear"
+       ],
+       [
+        1.0,
+        0.72,
+        "linear"
+       ]
+      ],
+      "jitter": [
+       [
+        0.0,
+        2.2,
+        "linear"
+       ],
+       [
+        1.0,
+        1.4,
+        "inOutSine"
+       ]
+      ],
+      "jitter_speed": [
+       [
+        0.0,
+        1.2,
+        "linear"
+       ],
+       [
+        1.0,
+        0.8,
+        "linear"
+       ]
+      ],
+      "p_bright": [
+       [
+        0.0,
+        0.55,
+        "linear"
+       ],
+       [
+        1.0,
+        0.8,
+        "inOutSine"
+       ]
+      ],
+      "expand": [
+       [
+        0.0,
+        1.15,
+        "linear"
+       ],
+       [
+        1.0,
+        1.3,
+        "linear"
+       ]
+      ],
+      "cam_z": [
+       [
+        0.0,
+        55,
+        "linear"
+       ],
+       [
+        1.0,
+        42,
+        "inOutSine"
+       ]
+      ],
+      "cam_x": [
+       [
+        0.0,
+        18,
+        "linear"
+       ],
+       [
+        1.0,
+        -10,
+        "inOutSine"
+       ]
+      ],
+      "cam_y": [
+       [
+        0.0,
+        6,
+        "linear"
+       ],
+       [
+        1.0,
+        2,
+        "inOutSine"
+       ]
+      ]
+     },
+     "caption_delay": 0.7,
+     "base": {
+      "expand": 1.15,
+      "temp": 0.8,
+      "jitter": 2.2,
+      "jitter_speed": 1.2,
+      "cluster": 0.0,
+      "annih": 0.0,
+      "annih_flash": 0.0,
+      "web": 0.0,
+      "p_bright": 0.55,
+      "p_size": 2.6,
+      "core": 0,
+      "core_size": 4.2,
+      "spark": 0.0,
+      "spark_size": 6.0,
+      "nucleus": 0.0,
+      "nucleus_asm": 0.0,
+      "cmb": 0.0,
+      "cmb_amp": 1.0,
+      "fog": 0.15,
+      "flash": 0,
+      "fade": 0,
+      "grain": 0.06,
+      "vignette": 0.55,
+      "bloom_strength": 0.8,
+      "bloom_radius": 0.35,
+      "bloom_threshold": 0.0,
+      "shake": 0.0,
+      "title": 0,
+      "cam_x": 18,
+      "cam_y": 6,
+      "cam_z": 55,
+      "look_x": 0.0,
+      "look_y": 0.0,
+      "look_z": 0.0,
+      "fov": 55,
+      "drift": 1.5
+     }
+    },
+    {
+     "id": "nucleosintesi",
+     "start": 76.0,
+     "dur": 18,
+     "date": "primi minuti",
+     "certainty": "misurato",
+     "caption": {
+      "title": "La prima fornace",
+      "text": "In pochi minuti l'intero universo è un reattore nucleare. Protoni e neutroni si fondono: prima il deuterio, poi l'elio. Ne esce un cosmo fatto per tre quarti di idrogeno e per un quarto di elio."
+     },
+     "deep": "La nucleosintesi primordiale produce deuterio, elio-3, elio-4 e tracce di litio-7 entro la fine dei primi minuti. La frazione in massa di elio prevista, circa il 25%, concorda con quella misurata nelle galassie più povere di elementi pesanti: è una delle conferme più solide del Big Bang caldo. Gli elementi più pesanti nasceranno solo molto più tardi, nelle stelle.",
+     "sources": [
+      "pdg_bbn"
+     ],
+     "tracks": {
+      "cluster": [
+       [
+        0.0,
+        0.0,
+        "linear"
+       ],
+       [
+        0.15,
+        0,
+        "linear"
+       ],
+       [
+        0.8,
+        1,
+        "inOutSine"
+       ]
+      ],
+      "nucleus": [
+       [
+        0.0,
+        0.0,
+        "linear"
+       ],
+       [
+        0.05,
+        0,
+        "linear"
+       ],
+       [
+        0.15,
+        1,
+        "outSine"
+       ],
+       [
+        0.88,
+        1,
+        "linear"
+       ],
+       [
+        1.0,
+        0,
+        "inSine"
+       ]
+      ],
+      "nucleus_asm": [
+       [
+        0.0,
+        0.0,
+        "linear"
+       ],
+       [
+        0.15,
+        0,
+        "linear"
+       ],
+       [
+        0.85,
+        1,
+        "inOutSine"
+       ]
+      ],
+      "temp": [
+       [
+        0.0,
+        0.72,
+        "linear"
+       ],
+       [
+        1.0,
+        0.58,
+        "linear"
+       ]
+      ],
+      "jitter": [
+       [
+        0.0,
+        1.4,
+        "linear"
+       ],
+       [
+        1.0,
+        0.8,
+        "inOutSine"
+       ]
+      ],
+      "fog": [
+       [
+        0.0,
+        0.15,
+        "linear"
+       ],
+       [
+        0.2,
+        0.08,
+        "inOutSine"
+       ],
+       [
+        0.9,
+        0.08,
+        "linear"
+       ],
+       [
+        1.0,
+        0.3,
+        "inOutSine"
+       ]
+      ],
+      "p_bright": [
+       [
+        0.0,
+        0.8,
+        "linear"
+       ],
+       [
+        0.2,
+        0.35,
+        "inOutSine"
+       ],
+       [
+        1.0,
+        0.45,
+        "linear"
+       ]
+      ],
+      "cam_x": [
+       [
+        0.0,
+        -10,
+        "linear"
+       ],
+       [
+        0.2,
+        0,
+        "inOutSine"
+       ]
+      ],
+      "cam_y": [
+       [
+        0.0,
+        2,
+        "linear"
+       ],
+       [
+        0.2,
+        0,
+        "inOutSine"
+       ]
+      ],
+      "cam_z": [
+       [
+        0.0,
+        42,
+        "linear"
+       ],
+       [
+        0.2,
+        34,
+        "inOutSine"
+       ],
+       [
+        1.0,
+        30,
+        "linear"
+       ]
+      ],
+      "look_z": [
+       [
+        0.0,
+        0.0,
+        "linear"
+       ],
+       [
+        0.2,
+        12,
+        "inOutSine"
+       ]
+      ],
+      "drift": [
+       [
+        0.0,
+        1.5,
+        "linear"
+       ],
+       [
+        0.2,
+        0.3,
+        "linear"
+       ]
+      ]
+     },
+     "caption_delay": 0.7,
+     "base": {
+      "expand": 1.3,
+      "temp": 0.72,
+      "jitter": 1.4,
+      "jitter_speed": 0.8,
+      "cluster": 0.0,
+      "annih": 0.72,
+      "annih_flash": 0,
+      "web": 0.0,
+      "p_bright": 0.8,
+      "p_size": 2.6,
+      "core": 0,
+      "core_size": 4.2,
+      "spark": 0.0,
+      "spark_size": 6.0,
+      "nucleus": 0.0,
+      "nucleus_asm": 0.0,
+      "cmb": 0.0,
+      "cmb_amp": 1.0,
+      "fog": 0.15,
+      "flash": 0,
+      "fade": 0,
+      "grain": 0.06,
+      "vignette": 0.55,
+      "bloom_strength": 0.8,
+      "bloom_radius": 0.35,
+      "bloom_threshold": 0.0,
+      "shake": 0.0,
+      "title": 0,
+      "cam_x": -10,
+      "cam_y": 2,
+      "cam_z": 42,
+      "look_x": 0.0,
+      "look_y": 0.0,
+      "look_z": 0.0,
+      "fov": 55,
+      "drift": 1.5
+     }
+    },
+    {
+     "id": "nebbia",
+     "start": 94.0,
+     "dur": 15,
+     "date": "da 20 minuti a ~380.000 anni",
+     "certainty": "misurato",
+     "caption": {
+      "title": "Una nebbia incandescente",
+      "text": "Per centinaia di migliaia di anni la luce resta prigioniera. Rimbalza senza sosta sugli elettroni liberi: l'universo è caldo, denso e opaco come l'interno di una stella."
+     },
+     "deep": "Finché la temperatura supera qualche migliaio di gradi, gli elettroni non riescono a legarsi ai nuclei. I fotoni vengono continuamente diffusi (scattering Thomson) e non possono propagarsi liberamente. Per questo nessun telescopio potrà mai 'vedere' oltre questa barriera con la luce.",
+     "sources": [
+      "planck2018"
+     ],
+     "tracks": {
+      "look_z": [
+       [
+        0.0,
+        12,
+        "linear"
+       ],
+       [
+        1.0,
+        0,
+        "inOutSine"
+       ]
+      ],
+      "fog": [
+       [
+        0.0,
+        0.3,
+        "linear"
+       ],
+       [
+        1.0,
+        0.82,
+        "inOutSine"
+       ]
+      ],
+      "temp": [
+       [
+        0.0,
+        0.58,
+        "linear"
+       ],
+       [
+        1.0,
+        0.42,
+        "linear"
+       ]
+      ],
+      "jitter": [
+       [
+        0.0,
+        0.8,
+        "linear"
+       ],
+       [
+        1.0,
+        0.5,
+        "linear"
+       ]
+      ],
+      "expand": [
+       [
+        0.0,
+        1.3,
+        "linear"
+       ],
+       [
+        1.0,
+        1.6,
+        "linear"
+       ]
+      ],
+      "p_bright": [
+       [
+        0.0,
+        0.45,
+        "linear"
+       ],
+       [
+        1.0,
+        0.45,
+        "linear"
+       ]
+      ],
+      "cam_z": [
+       [
+        0.0,
+        30,
+        "linear"
+       ],
+       [
+        1.0,
+        70,
+        "inOutSine"
+       ]
+      ],
+      "cam_y": [
+       [
+        0.0,
+        0,
+        "linear"
+       ],
+       [
+        1.0,
+        14,
+        "inOutSine"
+       ]
+      ],
+      "drift": [
+       [
+        0.0,
+        0.3,
+        "linear"
+       ],
+       [
+        1.0,
+        1.0,
+        "linear"
+       ]
+      ]
+     },
+     "caption_delay": 0.7,
+     "base": {
+      "expand": 1.3,
+      "temp": 0.58,
+      "jitter": 0.8,
+      "jitter_speed": 0.8,
+      "cluster": 1,
+      "annih": 0.72,
+      "annih_flash": 0,
+      "web": 0.0,
+      "p_bright": 0.45,
+      "p_size": 2.6,
+      "core": 0,
+      "core_size": 4.2,
+      "spark": 0.0,
+      "spark_size": 6.0,
+      "nucleus": 0,
+      "nucleus_asm": 1,
+      "cmb": 0.0,
+      "cmb_amp": 1.0,
+      "fog": 0.3,
+      "flash": 0,
+      "fade": 0,
+      "grain": 0.06,
+      "vignette": 0.55,
+      "bloom_strength": 0.8,
+      "bloom_radius": 0.35,
+      "bloom_threshold": 0.0,
+      "shake": 0.0,
+      "title": 0,
+      "cam_x": 0,
+      "cam_y": 0,
+      "cam_z": 30,
+      "look_x": 0.0,
+      "look_y": 0.0,
+      "look_z": 12,
+      "fov": 55,
+      "drift": 0.3
+     }
+    },
+    {
+     "id": "ricombinazione",
+     "start": 109.0,
+     "dur": 16,
+     "date": "~380.000 anni",
+     "certainty": "misurato",
+     "caption": {
+      "title": "Sia la luce",
+      "text": "Sotto i tremila gradi, elettroni e nuclei si uniscono in atomi. Di colpo la nebbia si dissolve e l'universo diventa trasparente. È la luce più antica che possiamo ancora vedere."
+     },
+     "deep": "Questa fase, detta ricombinazione o disaccoppiamento, avviene a un redshift di circa 1090 secondo Planck, quando l'universo aveva circa 380.000 anni e una temperatura di circa 3000 K. Da quel momento i fotoni viaggiano liberi fino a noi.",
+     "sources": [
+      "planck2018"
+     ],
+     "tracks": {
+      "flash": [
+       [
+        0.0,
+        0,
+        "linear"
+       ],
+       [
+        0.3,
+        0,
+        "linear"
+       ],
+       [
+        0.36,
+        0.2,
+        "outQuad"
+       ],
+       [
+        0.55,
+        0,
+        "outCubic"
+       ]
+      ],
+      "fog": [
+       [
+        0.0,
+        0.82,
+        "linear"
+       ],
+       [
+        0.3,
+        0.82,
+        "linear"
+       ],
+       [
+        0.55,
+        0.0,
+        "inOutSine"
+       ]
+      ],
+      "temp": [
+       [
+        0.0,
+        0.42,
+        "linear"
+       ],
+       [
+        0.6,
+        0.3,
+        "inOutSine"
+       ]
+      ],
+      "jitter": [
+       [
+        0.0,
+        0.5,
+        "linear"
+       ],
+       [
+        1.0,
+        0.2,
+        "linear"
+       ]
+      ],
+      "p_bright": [
+       [
+        0.0,
+        0.45,
+        "linear"
+       ],
+       [
+        0.35,
+        0.8,
+        "outQuad"
+       ],
+       [
+        1.0,
+        0.8,
+        "inOutSine"
+       ]
+      ],
+      "bloom_strength": [
+       [
+        0.0,
+        0.8,
+        "linear"
+       ],
+       [
+        0.36,
+        1.4,
+        "outQuad"
+       ],
+       [
+        1.0,
+        1.0,
+        "inOutSine"
+       ]
+      ],
+      "cam_z": [
+       [
+        0.0,
+        70,
+        "linear"
+       ],
+       [
+        1.0,
+        120,
+        "inOutSine"
+       ]
+      ],
+      "cam_y": [
+       [
+        0.0,
+        14,
+        "linear"
+       ],
+       [
+        1.0,
+        30,
+        "inOutSine"
+       ]
+      ]
+     },
+     "caption_delay": 5.5,
+     "base": {
+      "expand": 1.6,
+      "temp": 0.42,
+      "jitter": 0.5,
+      "jitter_speed": 0.8,
+      "cluster": 1,
+      "annih": 0.72,
+      "annih_flash": 0,
+      "web": 0.0,
+      "p_bright": 0.45,
+      "p_size": 2.6,
+      "core": 0,
+      "core_size": 4.2,
+      "spark": 0.0,
+      "spark_size": 6.0,
+      "nucleus": 0,
+      "nucleus_asm": 1,
+      "cmb": 0.0,
+      "cmb_amp": 1.0,
+      "fog": 0.82,
+      "flash": 0,
+      "fade": 0,
+      "grain": 0.06,
+      "vignette": 0.55,
+      "bloom_strength": 0.8,
+      "bloom_radius": 0.35,
+      "bloom_threshold": 0.0,
+      "shake": 0.0,
+      "title": 0,
+      "cam_x": 0,
+      "cam_y": 14,
+      "cam_z": 70,
+      "look_x": 0.0,
+      "look_y": 0.0,
+      "look_z": 0,
+      "fov": 55,
+      "drift": 1.0
+     }
+    },
+    {
+     "id": "cmb",
+     "start": 125.0,
+     "dur": 18,
+     "date": "oggi: 2,725 K",
+     "certainty": "misurato",
+     "caption": {
+      "title": "L'eco del Big Bang",
+      "text": "Quella luce ci raggiunge ancora, da ogni direzione del cielo, raffreddata a meno di tre gradi sopra lo zero assoluto. Le sue minuscole irregolarità sono i semi di tutte le galassie."
+     },
+     "deep": "La radiazione cosmica di fondo a microonde fu scoperta nel 1965 da Penzias e Wilson. La sua temperatura oggi è 2,7255 K. Le anisotropie, circa una parte su centomila, sono state mappate da COBE, WMAP e Planck: le zone leggermente più dense diventeranno galassie e ammassi. La sfera mostrata è una rappresentazione: in realtà quella luce ci circonda e noi siamo al centro.",
+     "sources": [
+      "planck2018",
+      "pdg_bbn"
+     ],
+     "tracks": {
+      "p_bright": [
+       [
+        0.0,
+        0.8,
+        "linear"
+       ],
+       [
+        0.3,
+        0.0,
+        "inOutSine"
+       ]
+      ],
+      "cmb": [
+       [
+        0.0,
+        0.0,
+        "linear"
+       ],
+       [
+        0.15,
+        0,
+        "linear"
+       ],
+       [
+        0.45,
+        1,
+        "inOutSine"
+       ],
+       [
+        0.88,
+        1,
+        "linear"
+       ],
+       [
+        1.0,
+        0,
+        "inOutSine"
+       ]
+      ],
+      "cmb_amp": [
+       [
+        0.0,
+        1.0,
+        "linear"
+       ],
+       [
+        0.45,
+        1.0,
+        "linear"
+       ],
+       [
+        0.85,
+        1.6,
+        "inOutSine"
+       ]
+      ],
+      "cam_z": [
+       [
+        0.0,
+        120,
+        "linear"
+       ],
+       [
+        0.45,
+        320,
+        "inOutSine"
+       ],
+       [
+        1.0,
+        290,
+        "linear"
+       ]
+      ],
+      "cam_y": [
+       [
+        0.0,
+        30,
+        "linear"
+       ],
+       [
+        0.45,
+        60,
+        "inOutSine"
+       ]
+      ],
+      "bloom_strength": [
+       [
+        0.0,
+        1.0,
+        "linear"
+       ],
+       [
+        0.45,
+        0.35,
+        "inOutSine"
+       ]
+      ],
+      "bloom_threshold": [
+       [
+        0.0,
+        0.0,
+        "linear"
+       ],
+       [
+        0.45,
+        0.55,
+        "inOutSine"
+       ],
+       [
+        1.0,
+        0.55,
+        "linear"
+       ]
+      ],
+      "drift": [
+       [
+        0.0,
+        1.0,
+        "linear"
+       ],
+       [
+        1.0,
+        4.0,
+        "linear"
+       ]
+      ]
+     },
+     "caption_delay": 0.7,
+     "base": {
+      "expand": 1.6,
+      "temp": 0.3,
+      "jitter": 0.2,
+      "jitter_speed": 0.8,
+      "cluster": 1,
+      "annih": 0.72,
+      "annih_flash": 0,
+      "web": 0.0,
+      "p_bright": 0.8,
+      "p_size": 2.6,
+      "core": 0,
+      "core_size": 4.2,
+      "spark": 0.0,
+      "spark_size": 6.0,
+      "nucleus": 0,
+      "nucleus_asm": 1,
+      "cmb": 0.0,
+      "cmb_amp": 1.0,
+      "fog": 0.0,
+      "flash": 0,
+      "fade": 0,
+      "grain": 0.06,
+      "vignette": 0.55,
+      "bloom_strength": 1.0,
+      "bloom_radius": 0.35,
+      "bloom_threshold": 0.0,
+      "shake": 0.0,
+      "title": 0,
+      "cam_x": 0,
+      "cam_y": 30,
+      "cam_z": 120,
+      "look_x": 0.0,
+      "look_y": 0.0,
+      "look_z": 0,
+      "fov": 55,
+      "drift": 1.0
+     }
+    },
+    {
+     "id": "eta_oscure",
+     "start": 143.0,
+     "dur": 20,
+     "date": "da ~380.000 a ~100 milioni di anni",
+     "certainty": "stima",
+     "caption": {
+      "title": "Le età oscure",
+      "text": "Poi, il buio. Nessuna stella brilla ancora. Ma la gravità lavora in silenzio: materia oscura e gas si raccolgono lungo filamenti immensi, una ragnatela che attraversa il cosmo."
+     },
+     "deep": "Dopo la ricombinazione la luce di fondo scivola nell'infrarosso e l'universo, per occhi umani, diventa completamente buio. Le simulazioni mostrano che le piccole differenze di densità crescono per gravità, guidate dalla materia oscura, formando la 'ragnatela cosmica'. Questa epoca non è ancora stata osservata direttamente.",
+     "sources": [
+      "yoshida"
+     ],
+     "tracks": {
+      "temp": [
+       [
+        0.0,
+        0.3,
+        "linear"
+       ],
+       [
+        0.0,
+        0.04,
+        "linear"
+       ]
+      ],
+      "bloom_threshold": [
+       [
+        0.0,
+        0.55,
+        "linear"
+       ],
+       [
+        0.1,
+        0.0,
+        "linear"
+       ]
+      ],
+      "web": [
+       [
+        0.0,
+        0.0,
+        "linear"
+       ],
+       [
+        0.05,
+        0,
+        "linear"
+       ],
+       [
+        0.9,
+        1,
+        "inOutSine"
+       ]
+      ],
+      "p_bright": [
+       [
+        0.0,
+        0.0,
+        "linear"
+       ],
+       [
+        0.05,
+        0,
+        "linear"
+       ],
+       [
+        0.4,
+        0.6,
+        "inOutSine"
+       ],
+       [
+        1.0,
+        0.75,
+        "linear"
+       ]
+      ],
+      "p_size": [
+       [
+        0.0,
+        2.6,
+        "linear"
+       ],
+       [
+        1.0,
+        2.4,
+        "linear"
+       ]
+      ],
+      "jitter": [
+       [
+        0.0,
+        0.2,
+        "linear"
+       ],
+       [
+        1.0,
+        0.1,
+        "linear"
+       ]
+      ],
+      "bloom_strength": [
+       [
+        0.0,
+        0.35,
+        "linear"
+       ],
+       [
+        1.0,
+        0.7,
+        "linear"
+       ]
+      ],
+      "cam_z": [
+       [
+        0.0,
+        290,
+        "linear"
+       ],
+       [
+        0.0,
+        260,
+        "linear"
+       ],
+       [
+        1.0,
+        130,
+        "inOutSine"
+       ]
+      ],
+      "cam_y": [
+       [
+        0.0,
+        60,
+        "linear"
+       ],
+       [
+        1.0,
+        20,
+        "inOutSine"
+       ]
+      ],
+      "drift": [
+       [
+        0.0,
+        4.0,
+        "linear"
+       ],
+       [
+        1.0,
+        2.0,
+        "linear"
+       ]
+      ]
+     },
+     "caption_delay": 0.7,
+     "base": {
+      "expand": 1.6,
+      "temp": 0.3,
+      "jitter": 0.2,
+      "jitter_speed": 0.8,
+      "cluster": 1,
+      "annih": 0.72,
+      "annih_flash": 0,
+      "web": 0.0,
+      "p_bright": 0.0,
+      "p_size": 2.6,
+      "core": 0,
+      "core_size": 4.2,
+      "spark": 0.0,
+      "spark_size": 6.0,
+      "nucleus": 0,
+      "nucleus_asm": 1,
+      "cmb": 0,
+      "cmb_amp": 1.6,
+      "fog": 0.0,
+      "flash": 0,
+      "fade": 0,
+      "grain": 0.06,
+      "vignette": 0.55,
+      "bloom_strength": 0.35,
+      "bloom_radius": 0.35,
+      "bloom_threshold": 0.55,
+      "shake": 0.0,
+      "title": 0,
+      "cam_x": 0,
+      "cam_y": 60,
+      "cam_z": 290,
+      "look_x": 0.0,
+      "look_y": 0.0,
+      "look_z": 0,
+      "fov": 55,
+      "drift": 4.0
+     }
+    },
+    {
+     "id": "scintilla",
+     "start": 163.0,
+     "dur": 16,
+     "date": "~100 milioni di anni (stima)",
+     "certainty": "stima",
+     "caption": {
+      "title": "Una scintilla",
+      "text": "In un nodo della ragnatela il gas collassa, si scalda, si comprime. Finché, per la prima volta dopo milioni di anni di oscurità, qualcosa si accende."
+     },
+     "deep": "Le prime stelle (popolazione III), fatte solo di idrogeno ed elio, si sarebbero formate forse intorno a 100 milioni di anni dopo il Big Bang. Alcune stime collocano l'alba cosmica fino a qualche centinaio di milioni di anni. Erano probabilmente enormi, decine o centinaia di masse solari, e vissero pochi milioni di anni. Nessuna è stata ancora osservata direttamente.",
+     "sources": [
+      "nasa_firststars",
+      "yoshida"
+     ],
+     "tracks": {
+      "spark": [
+       [
+        0.0,
+        0.0,
+        "linear"
+       ],
+       [
+        0.25,
+        0,
+        "linear"
+       ],
+       [
+        0.7,
+        1,
+        "inExpo"
+       ],
+       [
+        1.0,
+        1.4,
+        "outSine"
+       ]
+      ],
+      "spark_size": [
+       [
+        0.0,
+        6.0,
+        "linear"
+       ],
+       [
+        0.7,
+        14,
+        "inExpo"
+       ],
+       [
+        1.0,
+        18,
+        "outSine"
+       ]
+      ],
+      "bloom_strength": [
+       [
+        0.0,
+        0.7,
+        "linear"
+       ],
+       [
+        0.7,
+        1.3,
+        "inQuad"
+       ]
+      ],
+      "look_x": [
+       [
+        0.0,
+        0.0,
+        "linear"
+       ],
+       [
+        0.3,
+        40.0,
+        "inOutSine"
+       ]
+      ],
+      "look_y": [
+       [
+        0.0,
+        0.0,
+        "linear"
+       ],
+       [
+        0.3,
+        10.0,
+        "inOutSine"
+       ]
+      ],
+      "look_z": [
+       [
+        0.0,
+        0,
+        "linear"
+       ],
+       [
+        0.3,
+        51.25,
+        "inOutSine"
+       ]
+      ],
+      "cam_x": [
+       [
+        0.0,
+        0,
+        "linear"
+       ],
+       [
+        1.0,
+        50.0,
+        "inOutSine"
+       ]
+      ],
+      "cam_y": [
+       [
+        0.0,
+        20,
+        "linear"
+       ],
+       [
+        1.0,
+        14.0,
+        "inOutSine"
+       ]
+      ],
+      "cam_z": [
+       [
+        0.0,
+        130,
+        "linear"
+       ],
+       [
+        1.0,
+        77.25,
+        "inOutSine"
+       ]
+      ],
+      "fade": [
+       [
+        0.0,
+        0,
+        "linear"
+       ],
+       [
+        0.85,
+        0,
+        "linear"
+       ],
+       [
+        1.0,
+        1,
+        "inSine"
+       ]
+      ],
+      "drift": [
+       [
+        0.0,
+        2.0,
+        "linear"
+       ],
+       [
+        1.0,
+        0.5,
+        "linear"
+       ]
+      ]
+     },
+     "caption_delay": 0.7,
+     "base": {
+      "expand": 1.6,
+      "temp": 0.04,
+      "jitter": 0.1,
+      "jitter_speed": 0.8,
+      "cluster": 1,
+      "annih": 0.72,
+      "annih_flash": 0,
+      "web": 1,
+      "p_bright": 0.75,
+      "p_size": 2.4,
+      "core": 0,
+      "core_size": 4.2,
+      "spark": 0.0,
+      "spark_size": 6.0,
+      "nucleus": 0,
+      "nucleus_asm": 1,
+      "cmb": 0,
+      "cmb_amp": 1.6,
+      "fog": 0.0,
+      "flash": 0,
+      "fade": 0,
+      "grain": 0.06,
+      "vignette": 0.55,
+      "bloom_strength": 0.7,
+      "bloom_radius": 0.35,
+      "bloom_threshold": 0.0,
+      "shake": 0.0,
+      "title": 0,
+      "cam_x": 0,
+      "cam_y": 20,
+      "cam_z": 130,
+      "look_x": 0.0,
+      "look_y": 0.0,
+      "look_z": 0,
+      "fov": 55,
+      "drift": 2.0
+     }
+    }
+   ],
+   "audio": [
+    {
+     "type": "drone",
+     "dur": 22,
+     "gain": 0.16,
+     "attack": 6,
+     "release": 3,
+     "freqs": [
+      36.708,
+      55.0,
+      73.416
+     ],
+     "detune": 6,
+     "wave": "sine",
+     "cutoff": [
+      120,
+      400
+     ],
+     "start": 1.5
+    },
+    {
+     "type": "riser",
+     "dur": 9.4,
+     "gain": 0.32,
+     "f0": 40,
+     "f1": 900,
+     "q": 6,
+     "start": 24.0
+    },
+    {
+     "type": "noise_swell",
+     "dur": 10,
+     "gain": 0.45,
+     "attack": 0.05,
+     "release": 9,
+     "cutoff": [
+      9000,
+      300
+     ],
+     "start": 33.4
+    },
+    {
+     "type": "boom",
+     "dur": 7,
+     "gain": 0.9,
+     "f0": 90,
+     "f1": 24,
+     "start": 33.45
+    },
+    {
+     "type": "drone",
+     "dur": 40,
+     "gain": 0.12,
+     "attack": 4,
+     "release": 6,
+     "freqs": [
+      73.416,
+      110.0,
+      146.832,
+      164.814
+     ],
+     "detune": 9,
+     "wave": "sawtooth",
+     "cutoff": [
+      700,
+      260
+     ],
+     "start": 35.0
+    },
+    {
+     "type": "noise_swell",
+     "dur": 16,
+     "gain": 0.09,
+     "attack": 4,
+     "release": 4,
+     "cutoff": [
+      1800,
+      900
+     ],
+     "start": 47.0
+    },
+    {
+     "type": "crackle",
+     "dur": 12,
+     "gain": 0.22,
+     "density": [
+      4,
+      40,
+      2
+     ],
+     "start": 63.0
+    },
+    {
+     "type": "pad",
+     "dur": 30,
+     "gain": 0.09,
+     "attack": 7,
+     "release": 7,
+     "freqs": [
+      146.832,
+      220.0,
+      349.228,
+      329.628
+     ],
+     "cutoff": 1400,
+     "start": 68.0
+    },
+    {
+     "type": "sparkle",
+     "dur": 15,
+     "gain": 0.07,
+     "density": 3.5,
+     "scale": [
+      587.33,
+      659.255,
+      698.456,
+      880.0,
+      1046.502,
+      1174.659,
+      1318.51,
+      1760.0
+     ],
+     "start": 78.0
+    },
+    {
+     "type": "drone",
+     "dur": 18,
+     "gain": 0.12,
+     "attack": 5,
+     "release": 4,
+     "freqs": [
+      73.416,
+      110.0,
+      130.813
+     ],
+     "detune": 12,
+     "wave": "sawtooth",
+     "cutoff": [
+      500,
+      220
+     ],
+     "start": 94.0
+    },
+    {
+     "type": "boom",
+     "dur": 5,
+     "gain": 0.35,
+     "f0": 70,
+     "f1": 35,
+     "start": 113.8
+    },
+    {
+     "type": "pad",
+     "dur": 32,
+     "gain": 0.11,
+     "attack": 3,
+     "release": 9,
+     "freqs": [
+      146.832,
+      220.0,
+      293.665,
+      369.994,
+      440.0
+     ],
+     "cutoff": 3200,
+     "start": 113.8
+    },
+    {
+     "type": "sparkle",
+     "dur": 10,
+     "gain": 0.05,
+     "density": 6,
+     "scale": [
+      1174.659,
+      1479.978,
+      1760.0,
+      2349.318
+     ],
+     "start": 114.0
+    },
+    {
+     "type": "drone",
+     "dur": 36,
+     "gain": 0.14,
+     "attack": 6,
+     "release": 4,
+     "freqs": [
+      36.708,
+      55.0,
+      73.416,
+      87.307
+     ],
+     "detune": 4,
+     "wave": "sine",
+     "cutoff": [
+      180,
+      320
+     ],
+     "start": 143.0
+    },
+    {
+     "type": "pulse",
+     "dur": 12,
+     "gain": 0.12,
+     "freq": 73.416,
+     "bpm": [
+      30,
+      92
+     ],
+     "start": 163.0
+    },
+    {
+     "type": "pad",
+     "dur": 9,
+     "gain": 0.14,
+     "attack": 0.4,
+     "release": 6,
+     "freqs": [
+      146.832,
+      220.0,
+      293.665,
+      329.628,
+      440.0,
+      587.33
+     ],
+     "cutoff": 5000,
+     "start": 173.5
+    },
+    {
+     "type": "sparkle",
+     "dur": 5,
+     "gain": 0.07,
+     "density": 10,
+     "scale": [
+      1174.659,
+      1318.51,
+      1760.0,
+      2349.318,
+      2637.02
+     ],
+     "start": 173.8
+    }
+   ]
+  },
+  {
+   "id": "c2",
+   "n": 2,
+   "title": "Le prime stelle",
+   "subtitle": "Galassie e Sistema Solare",
+   "status": "planned",
+   "plan_s": 120,
+   "duration_s": 120
+  },
+  {
+   "id": "c3",
+   "n": 3,
+   "title": "Il pianeta di fuoco",
+   "subtitle": "Hadeano, Theia, la Luna",
+   "status": "planned",
+   "plan_s": 120,
+   "duration_s": 120
+  },
+  {
+   "id": "c4",
+   "n": 4,
+   "title": "Il soffio della vita",
+   "subtitle": "Archeano e Proterozoico",
+   "status": "planned",
+   "plan_s": 150,
+   "duration_s": 150
+  },
+  {
+   "id": "c5",
+   "n": 5,
+   "title": "L'esplosione della vita",
+   "subtitle": "Paleozoico",
+   "status": "planned",
+   "plan_s": 180,
+   "duration_s": 180
+  },
+  {
+   "id": "c6",
+   "n": 6,
+   "title": "L'era dei giganti",
+   "subtitle": "Mesozoico",
+   "status": "planned",
+   "plan_s": 180,
+   "duration_s": 180
+  },
+  {
+   "id": "c7",
+   "n": 7,
+   "title": "Il giorno dell'impatto",
+   "subtitle": "Chicxulub",
+   "status": "planned",
+   "plan_s": 120,
+   "duration_s": 120
+  },
+  {
+   "id": "c8",
+   "n": 8,
+   "title": "Il tempo dei mammiferi",
+   "subtitle": "Cenozoico",
+   "status": "planned",
+   "plan_s": 90,
+   "duration_s": 90
+  },
+  {
+   "id": "c9",
+   "n": 9,
+   "title": "Noi",
+   "subtitle": "L'evoluzione umana",
+   "status": "planned",
+   "plan_s": 240,
+   "duration_s": 240
+  }
+ ]
+}
