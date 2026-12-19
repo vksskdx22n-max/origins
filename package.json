@@ -4,8 +4,8 @@
   "description": "ORIGINS \u2014 Dal Big Bang all'uomo. Documentario animato 3D data-driven.",
   "scripts": {
     "build": "python3 build.py",
-    "render": "node render/render_mp4.mjs --html dist/origins_v0.1.html",
-    "stills": "node render/render_mp4.mjs --html dist/origins_v0.1.html --w 960 --h 540 --preset light --stills 20,60,90,135,170"
+    "render": "node render/render_mp4.mjs --html docs/origins_v0.1.html",
+    "stills": "node render/render_mp4.mjs --html docs/origins_v0.1.html --w 960 --h 540 --preset light --stills 20,60,90,135,170"
   },
   "keywords": [],
   "author": "",

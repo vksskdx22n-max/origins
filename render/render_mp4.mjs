@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // ORIGINS — render deterministico in MP4.
-// Uso:  node render/render_mp4.mjs --html dist/origins_v0.1.html [--w 1920 --h 1080 --fps 30 --preset cinema]
+// Uso:  node render/render_mp4.mjs --html docs/origins_v0.1.html [--w 1920 --h 1080 --fps 30 --preset cinema]
 //       [--from 0 --to 179] [--out dist/origins_v0.1.mp4] [--stills 12,30,60 --stilldir build/stills]
 //       [--chrome "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"]
 import puppeteer from 'puppeteer-core';
@@ -15,7 +15,7 @@ const args = Object.fromEntries(process.argv.slice(2).reduce((a, v, i, arr) => {
 }, []));
 const W = +(args.w || 1920), H = +(args.h || 1080), FPS = +(args.fps || 30);
 const preset = args.preset || 'cinema';
-const html = path.resolve(args.html || 'dist/origins_v0.1.html');
+const html = path.resolve(args.html || 'docs/origins_v0.1.html');
 const out = path.resolve(args.out || html.replace(/\.html$/, '.mp4'));
 const defaultChrome = process.platform === 'darwin'
   ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' : '/usr/bin/google-chrome';

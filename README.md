@@ -33,14 +33,14 @@ e un pannello **Approfondisci** con testo esteso e fonti.
 
 ```bash
 npm install            # three, esbuild, puppeteer-core
-python3 build.py       # -> dist/origins_v0.1.html + dist/index.html + dist/timeline_v0.1.json
+python3 build.py       # -> docs/origins_v0.1.html + dist/index.html + dist/timeline_v0.1.json
 ```
 
 ## Pubblicazione su GitHub Pages
 
 1. Crea il repository `origins` su GitHub e carica il progetto.
-2. Settings → Pages → Source: *Deploy from a branch* → branch `main`, cartella `/dist`
-   (oppure copia il contenuto di `dist/` nella root di un branch `gh-pages`).
+2. Settings → Pages → Source: *Deploy from a branch* → branch `main`, cartella `/docs`
+   
 3. URL: `https://<utente>.github.io/origins/`
 
 ## Render MP4 (sul Mac, con GPU)
@@ -48,7 +48,7 @@ python3 build.py       # -> dist/origins_v0.1.html + dist/index.html + dist/time
 Requisiti: Node, Google Chrome, ffmpeg (`brew install ffmpeg`).
 
 ```bash
-node render/render_mp4.mjs --html dist/origins_v0.1.html --w 1920 --h 1080 --fps 30 --preset cinema
+node render/render_mp4.mjs --html docs/origins_v0.1.html --w 1920 --h 1080 --fps 30 --preset cinema
 # opzioni: --from 30 --to 60 (estratto) · --resume (riprende un render interrotto)
 #          --w 3840 --h 2160 (4K) · --stills 20,60,90 (solo fotogrammi di controllo)
 ```
