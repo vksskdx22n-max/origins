@@ -15,7 +15,7 @@ const VERT = /* glsl */ `
 
 const SURF = /* glsl */ `
   ${NOISE3D}
-  uniform vec3 uSun; uniform float uMagma, uCrust, uOcean, uImpacts, uTime, uVis, uSeed, uImpRate;
+  uniform vec3 uSun; uniform float uMagma, uCrust, uOcean, uImpacts, uTime, uVis, uSeed, uImpRate, uIce, uRust;
   uniform vec3 cCrust, cCrustB, cLavaA, cLavaB, cOcean, cShallow;
   varying vec3 vN; varying vec3 vP; varying vec3 vView;
   float fbm(vec3 p) { float v = 0.0, a = 0.5; for (int i = 0; i < 5; i++) { v += a * snoise(p); p *= 2.02; a *= 0.5; } return v; }
@@ -28,6 +28,7 @@ const SURF = /* glsl */ `
     float cracks = 1.0 - smoothstep(0.0, crackW, abs(snoise(p * 6.5 + uSeed * 2.0)));
     vec3 lava = mix(cLavaA, cLavaB, clamp(cells * 0.6 + 0.5, 0.0, 1.0));
     vec3 crust = mix(cCrust, cCrustB, clamp(h * 1.4 + 0.5, 0.0, 1.0));
+    crust = mix(crust, vec3(0.55, 0.22, 0.12) * (0.7 + 0.5 * h), uRust * 0.7);
     float molten = mix(1.0, cracks, uCrust);
     vec3 emis = lava * molten * uMagma * 0.85;
     vec3 albedo = mix(lava * 0.25, crust, uCrust);
@@ -35,6 +36,9 @@ const SURF = /* glsl */ `
     float water = smoothstep(sea + 0.015, sea - 0.015, h) * step(0.001, uOcean);
     albedo = mix(albedo, mix(cShallow, cOcean, clamp((sea - h) * 5.0, 0.0, 1.0)), water);
     emis *= 1.0 - water;
+    float ice = smoothstep(0.0, 0.08, abs(p.y) + snoise(p * 5.0) * 0.12 - (1.0 - uIce * 1.12)) * step(0.001, uIce);
+    albedo = mix(albedo, mix(vec3(0.26, 0.3, 0.36), vec3(0.46, 0.5, 0.54), clamp(snoise(p * 9.0) * 0.5 + 0.5 + h * 0.4, 0.0, 1.0)), ice);
+    water *= 1.0 - ice;
     vec3 n = normalize(vN);
     float nd = max(dot(n, uSun), 0.0);
     vec3 col = albedo * (nd * 1.15 + 0.025) + emis;
@@ -83,7 +87,7 @@ export class Planet {
     this.group = new THREE.Group();
     this.surfU = {
       uSun: { value: new THREE.Vector3(1, 0, 0) }, uMagma: { value: 1 }, uCrust: { value: 0 }, uOcean: { value: 0 },
-      uImpacts: { value: 0 }, uTime: { value: 0 }, uVis: { value: 1 }, uSeed: { value: seed }, uImpRate: { value: 0.35 },
+      uImpacts: { value: 0 }, uTime: { value: 0 }, uVis: { value: 1 }, uSeed: { value: seed }, uImpRate: { value: 0.35 }, uIce: { value: 0 }, uRust: { value: 0 },
       cCrust: { value: C(colors.crust) }, cCrustB: { value: C(colors.crust_b) }, cLavaA: { value: C(colors.lava_a) },
       cLavaB: { value: C(colors.lava_b) }, cOcean: { value: C(colors.ocean || '#12355e') }, cShallow: { value: C(colors.shallow || '#2a6f8a') },
     };
@@ -100,7 +104,8 @@ export class Planet {
   set(o) {
     const u = this.surfU;
     if (o.sun) u.uSun.value.copy(o.sun).normalize();
-    ['magma', 'crust', 'ocean', 'impacts', 'time', 'vis'].forEach((k) => {
+    if (o.steamCol) this.cloudU.cSteam.value.set(o.steamCol);
+    ['magma', 'crust', 'ocean', 'impacts', 'time', 'vis', 'ice', 'rust'].forEach((k) => {
       if (o[k] !== undefined) u['u' + k[0].toUpperCase() + k.slice(1)].value = o[k];
     });
     if (o.steam !== undefined) this.cloudU.uSteam.value = o.steam;

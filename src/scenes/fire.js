@@ -144,7 +144,7 @@ export class FireScene {
     const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(sp, 3));
     this.stars = new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xbfbfbf, size: 1.0, sizeAttenuation: false, transparent: true, opacity: 0.7, depthWrite: false }));
     this.space.add(this.stars);
-    this.sunGlow = makeGlow('#fff0d0');
+    this.sunGlow = makeGlow('#fff0d0'); this.sunGlow.material.depthTest = true; this.sunGlow.renderOrder = 0;
     this.sunGlow.position.copy(this.sunDir.clone().multiplyScalar(3200));
     this.space.add(this.sunGlow);
 

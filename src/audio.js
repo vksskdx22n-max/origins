@@ -191,6 +191,28 @@ function _schedule(ctx, mix, cues, offset, when, seedBase) {
       }
     }
 
+    else if (c.type === 'melody') {
+      // leitmotiv: triangolo + sinusoide all'ottava inferiore, molto riverbero
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = c.cutoff || 2400;
+      const bus = ctx.createGain(); bus.gain.value = c.gain;
+      lp.connect(bus); route(bus, 0.9);
+      c.notes.forEach(([f, off, d]) => {
+        const at = c.start + off;
+        if (at + d + 1 < offset) return;
+        const e0 = T(at), rel = d * 1.3 + 0.6;
+        [[1, 'triangle', 1], [0.5, 'sine', 0.6]].forEach(([mul, wave, amp]) => {
+          const o = ctx.createOscillator(); o.type = wave; o.frequency.value = f * mul;
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.0001, e0);
+          g.gain.linearRampToValueAtTime(amp, e0 + 0.09);
+          g.gain.setValueAtTime(amp * 0.85, e0 + d * 0.6);
+          g.gain.exponentialRampToValueAtTime(0.0001, e0 + rel);
+          o.connect(g); g.connect(lp);
+          startAt(o, e0); o.stop(e0 + rel + 0.05);
+        });
+      });
+    }
+
     else if (c.type === 'pulse') {
       // battito che accelera (lub-dub)
       let tt = 0;
