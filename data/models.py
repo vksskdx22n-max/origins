@@ -25,7 +25,7 @@ MODELS = {
         "species": "Anomalocaris", "title": "Anomalocaris 3D Model", "author": "Skache",
         "url": "https://sketchfab.com/3d-models/anomalocaris-3d-model-dad76e60589a41e18a42db1e979f81f8",
         "license": CC_BY, "chapters": ["c5"],
-        "forward": "+z", "up": "+y", "yaw_deg": 0, "fit_scale": 1.0,
+        "forward": "+x", "up": "+y", "yaw_deg": 0, "fit_scale": 1.0,
         "anim": "swim", "swim": {"amp": 0.05, "freq": 0.8, "waves": 1.2, "head": 0.1},
         "max_tris": 60000, "tex": 1024,
     },

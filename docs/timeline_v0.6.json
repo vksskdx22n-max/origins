@@ -21162,7 +21162,7 @@
  ],
  "models": {
   "anomalocaris": {
-   "available": false,
+   "available": true,
    "anim": "swim",
    "swim": {
     "amp": 0.05,
@@ -21170,7 +21170,7 @@
     "waves": 1.2,
     "head": 0.1
    },
-   "forward": "+z",
+   "forward": "+x",
    "up": "+y",
    "yaw_deg": 0,
    "fit_scale": 1.0,
@@ -21262,5 +21262,18 @@
    "clip": null
   }
  },
- "credits": []
+ "credits": [
+  {
+   "id": "anomalocaris",
+   "species": "Anomalocaris",
+   "title": "Anomalocaris 3D Model",
+   "author": "Skache",
+   "url": "https://sketchfab.com/3d-models/anomalocaris-3d-model-dad76e60589a41e18a42db1e979f81f8",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0/",
+   "chapters": [
+    "c5"
+   ]
+  }
+ ]
 }
