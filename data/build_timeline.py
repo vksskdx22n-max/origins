@@ -8,12 +8,13 @@ import json, math, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-VERSION = "0.2"
+VERSION = "0.3"
 ROOT = Path(__file__).resolve().parent.parent
 
 # ---------------------------------------------------------------- utilità
 from common import hz, chord  # noqa: E402
 import ch2_stars  # noqa: E402
+import ch3_fire  # noqa: E402
 
 # ---------------------------------------------------------------- fonti
 SOURCES = {
@@ -307,6 +308,8 @@ CH1_AUDIO = [
 ]
 DEFAULTS.update(ch2_stars.DEFAULTS)
 SOURCES.update(ch2_stars.SOURCES)
+DEFAULTS.update(ch3_fire.DEFAULTS)
+SOURCES.update(ch3_fire.SOURCES)
 
 AUDIO_MASTER = {"gain": 0.8, "reverb_seconds": 5.5, "reverb_decay": 2.6, "reverb_mix": 0.42,
                 "compressor": {"threshold": -18, "ratio": 3.5, "attack": 0.02, "release": 0.4},
@@ -316,7 +319,7 @@ AUDIO_MASTER = {"gain": 0.8, "reverb_seconds": 5.5, "reverb_decay": 2.6, "reverb
 CHAPTERS_PLAN = [
     {"id": "c1", "n": 1, "title": "La prima luce", "subtitle": "Il Big Bang", "status": "ready"},
     {"id": "c2", "n": 2, "title": "Le prime stelle", "subtitle": "Galassie e Sistema Solare", "status": "ready"},
-    {"id": "c3", "n": 3, "title": "Il pianeta di fuoco", "subtitle": "Hadeano, Theia, la Luna", "status": "planned", "plan_s": 120},
+    {"id": "c3", "n": 3, "title": "Il pianeta di fuoco", "subtitle": "Adeano, Theia, la Luna", "status": "ready"},
     {"id": "c4", "n": 4, "title": "Il soffio della vita", "subtitle": "Archeano e Proterozoico", "status": "planned", "plan_s": 150},
     {"id": "c5", "n": 5, "title": "L'esplosione della vita", "subtitle": "Paleozoico", "status": "planned", "plan_s": 180},
     {"id": "c6", "n": 6, "title": "L'era dei giganti", "subtitle": "Mesozoico", "status": "planned", "plan_s": 180},
@@ -379,6 +382,7 @@ def compile_chapter(beats, audio, ch_id):
 READY = {
     "c1": {"beats": CH1_BEATS, "audio": CH1_AUDIO, "scene": "bigbang", "scene_cfg": None},
     "c2": {"beats": ch2_stars.BEATS, "audio": ch2_stars.AUDIO, "scene": "stars", "scene_cfg": ch2_stars.SCENE},
+    "c3": {"beats": ch3_fire.BEATS, "audio": ch3_fire.AUDIO, "scene": "fire", "scene_cfg": ch3_fire.SCENE},
 }
 
 def build():

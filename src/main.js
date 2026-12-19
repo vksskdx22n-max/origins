@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { Timeline } from './timeline.js';
 import { BigBangScene } from './scenes/bigbang.js';
 import { StarsScene } from './scenes/stars.js';
+import { FireScene } from './scenes/fire.js';
 import { Post } from './post.js';
 import { AudioEngine, renderOffline } from './audio.js';
 import { UI } from './ui.js';
@@ -23,6 +24,7 @@ let scenes = {}, post, preset;
 const sceneFactories = {
   bigbang: (d, p) => new BigBangScene(d, p),
   stars: (d, p, cfg) => new StarsScene(d, p, cfg),
+  fire: (d, p, cfg) => new FireScene(d, p, cfg),
 };
 
 function size() {
@@ -60,8 +62,8 @@ function frameAt(t) {
   camera.lookAt(look);
   if (Math.abs(camera.fov - s.fov) > 1e-3) { camera.fov = s.fov; camera.updateProjectionMatrix(); }
   const sc = scenes[loc.chapter.id];
-  post.setScene(sc.scene);
   sc.update(s, t, camera, renderer.getPixelRatio(), renderer.domElement.height);
+  post.setScene(sc.scene);
   post.update(s, t, sc.gradeFog(s));
   post.render();
   ui.update(t, s, loc);
