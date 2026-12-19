@@ -78,7 +78,37 @@ function prepare(gltf, cfg) {
   }
   L.size = L.box.getSize(new THREE.Vector3());
   L.center = L.box.getCenter(new THREE.Vector3());
+  if (cfg.anim === 'walk' && L.parts) L.legs = analyseLegs(L);
   return L;
+}
+
+// zampe di un quadrupede (testa verso +z): piedi = vertici più bassi fuori dalla coda,
+// divisi in due gruppi lungo z; anca = fondo del ventre tra i due gruppi
+function analyseLegs(L) {
+  const { box, size } = L, len = size.z, y0 = box.min.y;
+  const feet = [], all = [];
+  L.parts.forEach(({ g }) => {
+    const p = g.attributes.position;
+    for (let i = 0; i < p.count; i += 2) {
+      const y = p.getY(i), z = p.getZ(i);
+      all.push([y, z]);
+      if (y < y0 + size.y * 0.05 && z > box.min.z + len * 0.3) feet.push(z);
+    }
+  });
+  if (feet.length < 8) return null;
+  feet.sort((a, b) => a - b);
+  let c0 = feet[Math.floor(feet.length * 0.2)], c1 = feet[Math.floor(feet.length * 0.8)];
+  for (let k = 0; k < 10; k++) {
+    let s0 = 0, n0 = 0, s1 = 0, n1 = 0;
+    feet.forEach((z) => { if (Math.abs(z - c0) < Math.abs(z - c1)) { s0 += z; n0++; } else { s1 += z; n1++; } });
+    if (n0) c0 = s0 / n0; if (n1) c1 = s1 / n1;
+  }
+  const front = Math.max(c0, c1), rear = Math.min(c0, c1), mid = (front + rear) / 2;
+  let belly = Infinity;
+  all.forEach(([y, z]) => { if (Math.abs(z - mid) < len * 0.04) belly = Math.min(belly, y); });
+  if (!isFinite(belly)) belly = y0 + size.y * 0.2;
+  const legLen = Math.max(1e-4, belly - y0);
+  return { front, rear, hip: belly + legLen * 0.1, legLen, width: Math.min(len * 0.14, (front - rear) * 0.42) };
 }
 
 // deformazione nel vertex shader: ondulazione laterale (nuoto/andatura) o oscillazione dalla base (fronde)
@@ -88,9 +118,25 @@ function deformable(mat, U) {
     Object.assign(sh.uniforms, U);
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>
-        uniform float uDfPh, uDfAmp, uDfWaves, uDfHead, uDfZ0, uDfLen, uDfY0, uDfH, uDfMode;`)
+        uniform float uDfPh, uDfAmp, uDfWaves, uDfHead, uDfZ0, uDfLen, uDfY0, uDfH, uDfMode;
+        uniform vec2 uLegZ; uniform float uLegW, uHipY, uStride, uLift;`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
-        if (uDfMode < 1.5) {
+        if (uDfMode > 2.5) {
+          // camminata quadrupede a diagonali: zampe riconosciute per zona (anteriore/posteriore, lato)
+          float left = transformed.x < 0.0 ? 1.0 : 0.0;
+          float dF = abs(transformed.z - uLegZ.x), dR = abs(transformed.z - uLegZ.y);
+          float isF = dF < dR ? 1.0 : 0.0;
+          float zone = 1.0 - smoothstep(uLegW * 0.55, uLegW, min(dF, dR));
+          float w = clamp((uHipY - transformed.y) / max(uHipY - uDfY0, 1e-5), 0.0, 1.0) * zone;
+          float ph = uDfPh + (abs(isF - left) < 0.5 ? 0.0 : 3.14159);
+          float pz = isF > 0.5 ? uLegZ.x : uLegZ.y;
+          float a = uStride * sin(ph) * w, c = cos(a), s = sin(a);
+          vec2 q = vec2(transformed.z - pz, transformed.y - uHipY);
+          q = vec2(c * q.x - s * q.y, s * q.x + c * q.y);
+          transformed.z = pz + q.x; transformed.y = uHipY + q.y + max(0.0, cos(ph)) * uLift * w;
+          float sN = clamp((uDfZ0 - transformed.z) / uDfLen, 0.0, 1.0);
+          transformed.x += uDfAmp * uDfLen * (uDfHead + (1.0 - uDfHead) * sN * sN) * sin(uDfPh - sN * uDfWaves * 6.28318);
+        } else if (uDfMode < 1.5) {
           float sN = clamp((uDfZ0 - transformed.z) / uDfLen, 0.0, 1.0);
           float env = uDfHead + (1.0 - uDfHead) * sN * sN;
           transformed.x += uDfAmp * uDfLen * env * sin(uDfPh - sN * uDfWaves * 6.28318);
@@ -125,12 +171,15 @@ function instance(id, ref, opts = {}) {
     animate = (t, k = 1) => { if (act) mixer.setTime(((t * k * (sw.freq || 1) + ph) % clip.duration + clip.duration) % clip.duration); };
   } else {
     inner = new THREE.Group();
-    const mode = cfg.anim === 'sway' ? 2 : 1;
+    const legs = cfg.anim === 'walk' ? L.legs : null;
+    const mode = cfg.anim === 'sway' ? 2 : legs ? 3 : 1;
     const amp = cfg.anim === 'static' ? 0 : (sw.amp ?? 0.05);
     const U = {
       uDfPh: { value: 0 }, uDfAmp: { value: amp }, uDfWaves: { value: sw.waves ?? 1 }, uDfHead: { value: sw.head ?? 0.1 },
       uDfZ0: { value: L.box.max.z }, uDfLen: { value: Math.max(1e-6, L.size.z) },
       uDfY0: { value: L.box.min.y }, uDfH: { value: Math.max(1e-6, L.size.y) }, uDfMode: { value: mode },
+      uLegZ: { value: new THREE.Vector2(legs?.front ?? 0, legs?.rear ?? 0) }, uLegW: { value: legs?.width ?? 1 },
+      uHipY: { value: legs?.hip ?? 0 }, uStride: { value: cfg.walk?.stride ?? 0.4 }, uLift: { value: (legs?.legLen ?? 0) * (cfg.walk?.lift ?? 0.15) },
     };
     L.parts.forEach(({ g, m }) => {
       const mm = Array.isArray(m) ? m.map((x) => tintMaterial(deformable(x, U), cfg.material?.tint && opts.tint, cfg.material?.tint_gain))
@@ -139,6 +188,11 @@ function instance(id, ref, opts = {}) {
     });
     const ph = (opts.phase || 0) * 6.28318, f = (sw.freq ?? 1) * 6.28318;
     animate = (t, k = 1) => { U.uDfPh.value = t * f * k + ph; };
+    if (legs) {
+      // il passo segue la distanza percorsa (in unità del mondo): i piedi non scivolano
+      const stepLen = () => 2 * legs.legLen * inner.scale.x * W.scale.x * Math.sin(U.uStride.value);
+      W.userData.walk = (dist) => { U.uDfPh.value = (dist / Math.max(1e-4, stepLen())) * 6.28318 + ph; };
+    }
   }
   // adattamento: stessa lunghezza (asse z) del riferimento, appoggiato alla sua base, centrato
   const ax = opts.fitAxis || 'z';
@@ -174,3 +228,6 @@ export function sessile(id, h, opts = {}) {
   const ref = new THREE.Box3(new THREE.Vector3(-L.size.x * k / 2, 0, -L.size.z * k / 2), new THREE.Vector3(L.size.x * k / 2, h, L.size.z * k / 2));
   return instance(id, ref, { ...opts, fitAxis: 'y' });
 }
+
+// diagnostica (render/debug): ingombro e zampe calcolate
+export const modelInfo = (id) => (LIB[id] ? { size: LIB[id].size.toArray(), box: [LIB[id].box.min.toArray(), LIB[id].box.max.toArray()], legs: LIB[id].legs || null } : null);

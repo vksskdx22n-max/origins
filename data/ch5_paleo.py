@@ -135,12 +135,13 @@ BEATS = [
                  "text": "Nelle acque basse dei delta, un pesce dalla testa piatta si solleva sulle pinne robuste e respira l'aria. Dentro quelle pinne ci sono già le ossa di un braccio, di un gomito, di un polso. Le nostre."},
      "deep": "Tiktaalik roseae, scoperto nel 2004 sull'isola di Ellesmere in Canada, visse circa 375 milioni di anni fa. È un pesce con branchie e scaglie, ma con testa piatta, collo mobile e pinne pettorali che contengono omero, radio e ulna: un intermedio tra i pesci a pinne lobate e i primi tetrapodi, comparsi circa 365 milioni di anni fa.",
      "sources": ["daeschler2006"],
-     "keys": merge(cut([1.6, 0.55, -15.8], [0.5, 0.15, -19]),
+     # ripresa di tre quarti dal lato: l'animale emerge in acqua bassa con la parte anteriore fuori, sulle pinne
+     "keys": merge(cut([4.2, 0.9, -17.2], [0.4, 0.15, -19.6]),
                    {"pset": [[0.0, 1, "linear"]], "q_devon": [[0.0, 0, "linear"]], "q_mood": [[0.0, 1, "linear"]],
                     "q_plants": [[0.0, 1, "linear"]], "q_green": [[0.0, 0.5, "linear"]],
                     "q_tik": [[0.0, 1, "linear"]], "q_tik_z": [[0.0, -20.5, "linear"], [0.9, -17.6, "inOutSine"]],
                     "drift": [[0.0, 0.25, "linear"]]},
-                   cam(1.0, [1.3, 0.45, -15.6]), look(1.0, [0.5, 0.15, -18.0]), fades())},
+                   cam(1.0, [3.4, 0.75, -15.4]), look(1.0, [0.5, 0.2, -18.0]), fades())},
 
     {"id": "foreste", "dur": 16,
      "date": "359–299 milioni di anni fa: il Carbonifero", "certainty": "misurato",
@@ -179,12 +180,13 @@ BEATS = [
                  "text": "Nei deserti del Permiano cammina Dimetrodon, con la sua vela sulla schiena. Sembra un rettile, ma non lo è: appartiene ai sinapsidi, il ramo della vita da cui, molto più tardi, nasceranno i mammiferi. Noi."},
      "deep": "Dimetrodon era un sinapside del Permiano inferiore. I sinapsidi sono il gruppo che comprende i mammiferi e i loro antenati estinti: Dimetrodon è più vicino a noi che ai dinosauri o alle lucertole. La funzione della vela, termoregolazione o esibizione, è discussa.",
      "sources": ["ics_chart"],
-     "keys": merge(cut([0.5, 1.5, 2], [0, 0.9, 9]),
+     # camera sopra il suolo dove cammina l'animale (~2 m) e con il sole alle spalle: l'animale è illuminato
+     "keys": merge(cut([0.5, 3.8, 15.8], [0, 2.7, 9]),
                    {"pset": [[0.0, 1, "linear"]], "q_pvis": [[0.0, 0, "linear"]], "q_mood": [[0.0, 3, "linear"]],
                     "q_green": [[0.0, 0.0, "linear"]], "q_plants": [[0.0, 0, "linear"]], "q_desert": [[0.0, 1, "linear"]],
                     "q_dime_x": [[0.0, -7, "linear"], [1.0, 5, "linear"]], "bloom_threshold": [[0.0, 0.5, "linear"]],
                     "drift": [[0.0, 0.3, "linear"]]},
-                   cam(1.0, [-1.0, 1.3, 3]), look(1.0, [1, 0.8, 9]), fades())},
+                   cam(1.0, [-1.0, 3.6, 15.0]), look(1.0, [1, 2.6, 9]), fades())},
 
     {"id": "grande_morte", "dur": 18,
      "date": "251,9 milioni di anni fa", "certainty": "misurato",

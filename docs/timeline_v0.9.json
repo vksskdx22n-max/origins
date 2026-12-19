@@ -18324,12 +18324,12 @@
        ],
        [
         0.0,
-        1.6,
+        4.2,
         "linear"
        ],
        [
         1.0,
-        1.3,
+        3.4,
         "inOutSine"
        ]
       ],
@@ -18341,12 +18341,12 @@
        ],
        [
         0.0,
-        0.55,
+        0.9,
         "linear"
        ],
        [
         1.0,
-        0.45,
+        0.75,
         "inOutSine"
        ]
       ],
@@ -18358,12 +18358,12 @@
        ],
        [
         0.0,
-        -15.8,
+        -17.2,
         "linear"
        ],
        [
         1.0,
-        -15.6,
+        -15.4,
         "inOutSine"
        ]
       ],
@@ -18375,7 +18375,7 @@
        ],
        [
         0.0,
-        0.5,
+        0.4,
         "linear"
        ],
        [
@@ -18397,7 +18397,7 @@
        ],
        [
         1.0,
-        0.15,
+        0.2,
         "inOutSine"
        ]
       ],
@@ -18409,7 +18409,7 @@
        ],
        [
         0.0,
-        -19,
+        -19.6,
         "linear"
        ],
        [
@@ -18695,7 +18695,7 @@
       "cam_x": [
        [
         0.0,
-        1.3,
+        3.4,
         "linear"
        ],
        [
@@ -18712,7 +18712,7 @@
       "cam_y": [
        [
         0.0,
-        0.45,
+        0.75,
         "linear"
        ],
        [
@@ -18729,7 +18729,7 @@
       "cam_z": [
        [
         0.0,
-        -15.6,
+        -15.4,
         "linear"
        ],
        [
@@ -18763,7 +18763,7 @@
       "look_y": [
        [
         0.0,
-        0.15,
+        0.2,
         "linear"
        ],
        [
@@ -18903,11 +18903,11 @@
       "bloom_threshold": 0.5,
       "shake": 0.0,
       "title": 0,
-      "cam_x": 1.3,
-      "cam_y": 0.45,
-      "cam_z": -15.6,
+      "cam_x": 3.4,
+      "cam_y": 0.75,
+      "cam_z": -15.4,
       "look_x": 0.5,
-      "look_y": 0.15,
+      "look_y": 0.2,
       "look_z": -18.0,
       "fov": 50.0,
       "drift": 0.25,
@@ -19667,12 +19667,12 @@
        ],
        [
         0.0,
-        1.5,
+        3.8,
         "linear"
        ],
        [
         1.0,
-        1.3,
+        3.6,
         "inOutSine"
        ]
       ],
@@ -19684,12 +19684,12 @@
        ],
        [
         0.0,
-        2,
+        15.8,
         "linear"
        ],
        [
         1.0,
-        3,
+        15.0,
         "inOutSine"
        ]
       ],
@@ -19718,12 +19718,12 @@
        ],
        [
         0.0,
-        0.9,
+        2.7,
         "linear"
        ],
        [
         1.0,
-        0.8,
+        2.6,
         "inOutSine"
        ]
       ],
@@ -20051,7 +20051,7 @@
       "cam_y": [
        [
         0.0,
-        1.3,
+        3.6,
         "linear"
        ],
        [
@@ -20068,7 +20068,7 @@
       "cam_z": [
        [
         0.0,
-        3,
+        15.0,
         "linear"
        ],
        [
@@ -20097,7 +20097,7 @@
       "look_y": [
        [
         0.0,
-        0.8,
+        2.6,
         "linear"
        ],
        [
@@ -20306,10 +20306,10 @@
       "shake": 0.0,
       "title": 0,
       "cam_x": -1.0,
-      "cam_y": 1.3,
-      "cam_z": 3,
+      "cam_y": 3.6,
+      "cam_z": 15.0,
       "look_x": 1,
-      "look_y": 0.8,
+      "look_y": 2.6,
       "look_z": 9,
       "fov": 50.0,
       "drift": 0.3,
@@ -21175,7 +21175,8 @@
    "yaw_deg": 0,
    "fit_scale": 1.0,
    "material": null,
-   "clip": null
+   "clip": null,
+   "walk": null
   },
   "dunkleosteus": {
    "available": true,
@@ -21191,7 +21192,8 @@
    "yaw_deg": 0,
    "fit_scale": 1.4,
    "material": null,
-   "clip": null
+   "clip": null,
+   "walk": null
   },
   "tiktaalik": {
    "available": true,
@@ -21204,26 +21206,31 @@
    },
    "forward": "+z",
    "up": "+y",
-   "yaw_deg": 40,
+   "yaw_deg": 0,
    "fit_scale": 1.1,
    "material": null,
-   "clip": null
+   "clip": null,
+   "walk": null
   },
   "dimetrodon": {
    "available": true,
-   "anim": "swim",
+   "anim": "walk",
    "swim": {
-    "amp": 0.025,
+    "amp": 0.02,
     "freq": 0.35,
-    "waves": 0.7,
-    "head": 0.2
+    "waves": 0.5,
+    "head": 0.3
    },
    "forward": "+z",
    "up": "+y",
    "yaw_deg": 0,
-   "fit_scale": 0.75,
+   "fit_scale": 1.0,
    "material": null,
-   "clip": null
+   "clip": null,
+   "walk": {
+    "stride": 0.42,
+    "lift": 0.18
+   }
   },
   "trilobite": {
    "available": true,
@@ -21245,7 +21252,8 @@
     "bump_from_map": true,
     "bump": 3
    },
-   "clip": null
+   "clip": null,
+   "walk": null
   },
   "charnia": {
    "available": true,
@@ -21261,7 +21269,8 @@
    "yaw_deg": 0,
    "fit_scale": 1.0,
    "material": null,
-   "clip": null
+   "clip": null,
+   "walk": null
   }
  },
  "credits": [

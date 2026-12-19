@@ -154,7 +154,16 @@ export class PaleoScene {
   _land() {
     const S = this.sets[1], L = this.cfg.land, r = this.rng, nz = this.nz;
     const hAt = (x, z) => (z - L.shore_z) * L.slope + nz(x * 0.03, 5, z * 0.03, 4) * 1.6 + nz(x * 0.15, 6, z * 0.15, 2) * 0.25 - 0.15;
-    this.hAt = hAt;
+    // altezza della mesh reale (triangoli della griglia), non della funzione continua:
+    // con celle di alcuni metri la differenza farebbe "galleggiare" animali e piante
+    const cell = L.size / L.segments, h0 = -L.size / 2;
+    const gAt = (x, z) => {
+      const ix = Math.floor((x - h0) / cell), iz = Math.floor((z - h0) / cell);
+      const x0 = h0 + ix * cell, z0 = h0 + iz * cell, fx = (x - x0) / cell, fz = (z - z0) / cell;
+      const ha = hAt(x0, z0), hb = hAt(x0, z0 + cell), hc = hAt(x0 + cell, z0 + cell), hd = hAt(x0 + cell, z0);
+      return fx + fz <= 1 ? ha + (hd - ha) * fx + (hb - ha) * fz : hc + (hb - hc) * (1 - fx) + (hd - hc) * (1 - fz);
+    };
+    this.hAt = gAt;
     const g = new THREE.PlaneGeometry(L.size, L.size, L.segments, L.segments); g.rotateX(-Math.PI / 2);
     const p = g.attributes.position;
     for (let i = 0; i < p.count; i++) p.setY(i, hAt(p.getX(i), p.getZ(i)));
@@ -174,7 +183,7 @@ export class PaleoScene {
     this.sun = new THREE.DirectionalLight('#fff', 1); this.sun.position.set(40, 50, 75); S.add(this.sun);
     this.hemi = new THREE.HemisphereLight('#fff', '#000', 0.8); S.add(this.hemi);
     S.fog = this.landFog = new THREE.FogExp2('#ffffff', 0.01);
-    const place = (obj, x, z, sink = 0.05) => { obj.position.set(x, hAt(x, z) - sink, z); return obj; };
+    const place = (obj, x, z, sink = 0.05) => { obj.position.set(x, gAt(x, z) - sink, z); return obj; };
     // prime piante
     const cks = [];
     for (let i = 0; i < this.n(L.cooksonia); i++) {
@@ -285,17 +294,30 @@ export class PaleoScene {
       this.plants.scale.set(1, Math.max(0.01, s.q_plants), 1);
       this.tik.visible = s.q_tik > 0.01;
       if (this.tik.visible) {
-        const z = s.q_tik_z, y = Math.max(this.hAt(0.5, z), -0.25) + 0.08;
-        this.tik.position.set(0.5, y, z); this.tik.rotation.set(-0.12 + Math.sin(t * 1.4) * 0.04, 0, 0);
+        // in acqua bassa il ventre resta appena sotto la superficie (y = 0): testa e torace emergono
+        const z = s.q_tik_z, y = Math.max(this.hAt(0.5, z), -0.07);
+        this.tik.position.set(0.5, y, z); this.tik.rotation.set(-0.2 + Math.sin(t * 1.4) * 0.03, 0, 0);
         this.tik.userData.animate(t, 1);
       }
       this.forest.visible = s.q_forest > 0.01;
       this.flies.forEach((f, i) => {
         f.visible = s.q_fly > 0.01;
         if (!f.visible) return;
-        const a = t * (0.55 + i * 0.2) + i * 2;
-        f.position.set(Math.cos(a) * (6 + i * 3), 4 + Math.sin(a * 2) * 0.8 + i, Math.sin(a) * (6 + i * 3) + 14);
-        f.rotation.set(Math.sin(a * 2) * 0.1, -a + Math.PI, Math.cos(a) * 0.3);
+        // volo da libellula: tratti rapidi e rettilinei, brevi soste in hovering, cambi di direzione bruschi.
+        // La posizione è una funzione del tempo (deterministica); la direzione segue la derivata.
+        const pos = (tt) => {
+          const k = tt * (0.35 + i * 0.12) + i * 3.1;
+          const sm = k - Math.sin(k * 6.28318) / 6.28318;          // avanza a scatti: veloce, poi quasi fermo
+          // la prima pattuglia vicino alla camera (2-4 m: si leggono ali e occhi), la seconda più lontano tra i tronchi
+          return i === 0
+            ? new THREE.Vector3(1.4 + Math.sin(sm * 1.7) * 1.3, 3.8 + Math.sin(sm * 2.3) * 0.35, 11 + Math.cos(sm * 1.3) * 1.1)
+            : new THREE.Vector3(-2 + Math.sin(sm * 1.7) * 5, 5.2 + Math.sin(sm * 2.3) * 0.7, 16 + Math.cos(sm * 1.3) * 4.5);
+        };
+        const p0 = pos(t), p1 = pos(t + 0.05), d = p1.clone().sub(p0);
+        f.position.copy(p0);
+        const yaw = Math.atan2(d.x, d.z), sp = d.length() / 0.05;
+        f.rotation.set(-Math.min(0.5, sp * 0.06), yaw, Math.max(-0.5, Math.min(0.5, (yaw - (f.userData.yaw ?? yaw)) * 6)));
+        f.userData.yaw = yaw;
         f.userData.animate(t);
       });
       this.conifers.visible = s.q_desert > 0.01;
@@ -303,6 +325,7 @@ export class PaleoScene {
       if (this.dime.visible) {
         const x = s.q_dime_x, z = 9;
         this.dime.position.set(x, this.hAt(x, z) - 0.02, z); this.dime.userData.animate(t);
+        this.dime.userData.walk?.(x);
       }
       P(this.ash, s.q_ash * 0.7);
       setGlow(this.vglow, camera, s.q_vglow * (0.8 + 0.2 * Math.sin(t * 0.7)), 220, t);

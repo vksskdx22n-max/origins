@@ -4,7 +4,8 @@ Ogni voce descrive come trattare un modello glTF scaricato:
   forward / up  asse del modello che punta in avanti (testa) e in alto, es. "+z", "-x"
   yaw_deg       rotazione extra attorno all'asse verticale dopo l'allineamento
   fit_scale     correzione della dimensione rispetto al segnaposto procedurale (1 = stessa lunghezza)
-  anim          swim (ondulazione laterale) | sway (oscillazione dalla base) | crawl | rigged | static
+  anim          swim (ondulazione laterale) | sway (oscillazione dalla base) | walk (quadrupede) | crawl | rigged | static
+  walk          stride (ampiezza angolare del passo, rad), lift (sollevamento del piede, frazione della zampa)
   material      sovrascritture del materiale (colore moltiplicato, rugosità, metallo, mappa)
   max_tris      triangoli massimi dopo la semplificazione
   tex           lato massimo delle texture (px)
@@ -41,7 +42,7 @@ MODELS = {
         "species": "Tiktaalik roseae", "title": "Tiktaalik posed sculpted", "author": "RickStikkelorum",
         "url": "https://sketchfab.com/3d-models/tiktaalik-posed-sculpted-76f5ef700ffc431e966d85f4bc18512e",
         "license": CC_BY, "chapters": ["c5"],
-        "forward": "+z", "up": "+y", "yaw_deg": 40, "fit_scale": 1.1,
+        "forward": "+z", "up": "+y", "yaw_deg": 0, "fit_scale": 1.1,
         "anim": "swim", "swim": {"amp": 0.03, "freq": 0.22, "waves": 0.8, "head": 0.1},
         "max_tris": 40000, "tex": 1024,
     },
@@ -49,8 +50,9 @@ MODELS = {
         "species": "Dimetrodon", "title": "Dimetrodon", "author": "cp4096",
         "url": "https://sketchfab.com/3d-models/dimetrodon-3ac7c6aada5e4c03849f9544bbc1afed",
         "license": CC_BY, "chapters": ["c5"],
-        "forward": "+z", "up": "+y", "yaw_deg": 0, "fit_scale": 0.75,
-        "anim": "swim", "swim": {"amp": 0.025, "freq": 0.35, "waves": 0.7, "head": 0.2},
+        "forward": "+z", "up": "+y", "yaw_deg": 0, "fit_scale": 1.0,
+        "anim": "walk", "swim": {"amp": 0.02, "freq": 0.35, "waves": 0.5, "head": 0.3},
+        "walk": {"stride": 0.42, "lift": 0.18},
         "max_tris": 60000, "tex": 1024,
     },
     "trilobite": {
@@ -84,7 +86,7 @@ def runtime(version):
         out[mid] = {
             "available": avail, "anim": m["anim"], "swim": m["swim"],
             "forward": m["forward"], "up": m["up"], "yaw_deg": m["yaw_deg"], "fit_scale": m["fit_scale"],
-            "material": m.get("material"), "clip": m.get("clip"),
+            "material": m.get("material"), "clip": m.get("clip"), "walk": m.get("walk"),
         }
         if avail:
             credits.append({

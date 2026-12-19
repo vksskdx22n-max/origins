@@ -162,27 +162,91 @@ export function tiktaalik(color = '#6a7a54') {
 }
 
 // ------------------------------------------------------------------ libellula gigante (Meganeura)
+// Scala reale: 1 unità = 1 m, apertura alare ~0,7 m, corpo ~0,4 m. Testa verso +z, ali lungo ±x.
+// Ali: membrana fumé quasi trasparente con nervature longitudinali e trasversali (protodonati: niente pterostigma).
 const WING_MAT = new THREE.ShaderMaterial({
-  side: THREE.DoubleSide, transparent: true, depthWrite: false,
-  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
-  fragmentShader: `varying vec2 vUv; void main(){ vec2 q = vUv; float e = 1.0 - pow(abs(q.y - 0.5) * 2.0, 2.0) / max(1.0 - pow(q.x, 3.0), 0.01);
-    if (e < 0.0) discard; float v = smoothstep(0.03, 0.0, abs(fract(q.x * 14.0) - 0.5) * 0.2) + smoothstep(0.015, 0.0, abs(fract(q.y * 7.0 + q.x * 3.0) - 0.5) * 0.1);
-    gl_FragColor = vec4(vec3(0.75, 0.72, 0.6) + v * 0.2, 0.22 + v * 0.35); }`,
+  side: THREE.DoubleSide, transparent: true, depthWrite: false, fog: true,
+  uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uHind: { value: 0 } }]),
+  vertexShader: `varying vec2 vUv; varying vec3 vN; varying vec3 vV;
+    #include <fog_pars_vertex>
+    void main(){ vUv = uv; vec4 mvPosition = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = -mvPosition.xyz;
+      gl_Position = projectionMatrix * mvPosition;
+      #include <fog_vertex>
+    }`,
+  fragmentShader: `uniform float uHind; varying vec2 vUv; varying vec3 vN; varying vec3 vV;
+    #include <fog_pars_fragment>
+    float line(float v, float w){ return smoothstep(w, 0.0, abs(fract(v) - 0.5) * 2.0 * 0.5); }
+    void main(){
+      float x = vUv.x, y = vUv.y;                                  // x: base→punta, y: bordo anteriore→posteriore
+      float lead = smoothstep(0.035, 0.0, y);                      // costa (bordo d'attacco robusto)
+      float lon = line(y * (7.0 + uHind * 2.0) + x * 1.2, 0.08) * (1.0 - x * 0.4);   // nervature longitudinali
+      float crs = line(x * 26.0 + sin(y * 9.0 + x * 5.0) * 0.6, 0.1) * smoothstep(0.02, 0.25, y);  // trasversali
+      float edge = smoothstep(0.0, 0.03, y) * smoothstep(1.0, 0.94, y);
+      float vein = clamp(lead + lon * 0.8 + crs * 0.45, 0.0, 1.0);
+      vec3 memb = mix(vec3(0.62, 0.56, 0.42), vec3(0.5, 0.46, 0.38), x);
+      float fres = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 3.0);
+      vec3 irid = 0.5 + 0.5 * cos(6.2831 * (vec3(0.0, 0.33, 0.67) + x * 1.3 + fres));
+      vec3 col = mix(memb + irid * fres * 0.25, vec3(0.16, 0.12, 0.08), vein);
+      float a = (0.2 + fres * 0.3 + vein * 0.6) * edge;
+      gl_FragColor = vec4(col, a);
+      #include <fog_fragment>
+    }`,
 });
+
+// ala: striscia sagomata (radice stretta, profilo allungato, punta arrotondata); l'ala posteriore è più larga alla base
+function wingGeo(len, chord, hind) {
+  const g = new THREE.PlaneGeometry(1, 1, 28, 6);
+  const p = g.attributes.position, uv = g.attributes.uv;
+  for (let i = 0; i < p.count; i++) {
+    const u = uv.getX(i), v = 1 - uv.getY(i);
+    const base = hind ? 1.0 + 0.9 * Math.exp(-Math.pow((u - 0.12) / 0.14, 2)) : 1.0;
+    const c = chord * base * (0.35 + 0.65 * Math.sin(Math.min(1, u * 1.6) * Math.PI / 2)) * Math.sqrt(Math.max(0, 1 - Math.pow(u, 6)));
+    p.setXYZ(i, u * len, 0, -v * c + c * 0.15);
+    uv.setY(i, v);
+  }
+  g.computeVertexNormals();
+  return g;
+}
+
 export function meganeura() {
-  const G = new THREE.Group(), m = std('#3a4a3a', { rough: 0.4, metalness: 0.2 });
-  G.add(mesh(SPH, m, [0, 0, 0.1], null, [0.09, 0.09, 0.16]));
-  G.add(mesh(SPH, std('#2a5a4a', { rough: 0.2, metalness: 0.3 }), [0, 0.02, 0.3], null, [0.1, 0.08, 0.08]));
-  for (let i = 0; i < 9; i++) G.add(mesh(CYL, m, [0, 0, -0.05 - i * 0.1], [Math.PI / 2, 0, 0], [0.035 - i * 0.002, 0.1, 0.035 - i * 0.002]));
-  const wings = [];
-  [[1, 0.14], [-1, 0.14], [1, 0.0], [-1, 0.0]].forEach(([sx, z], k) => {
-    const w = new THREE.Mesh(new THREE.PlaneGeometry(0.36, 0.08), WING_MAT);
-    w.geometry.translate(0.18, 0, 0);
-    const piv = new THREE.Group(); piv.position.set(sx * 0.06, 0.06, z); piv.add(w); piv.rotation.x = -Math.PI / 2; piv.scale.x = sx;
-    G.add(piv); wings.push([piv, k]);
+  const G = new THREE.Group();
+  const chit = std('#33402a', { rough: 0.35, metalness: 0.2 }), seg = std('#2a3022', { rough: 0.4, metalness: 0.2 });
+  const eyeM = std('#3a4a36', { rough: 0.28, metalness: 0.2 }), legM = std('#1e1a14', { rough: 0.5 });
+  // testa con occhi composti enormi e quasi contigui
+  G.add(mesh(SPH, chit, [0, 0.005, 0.135], null, [0.022, 0.02, 0.018]));
+  [-1, 1].forEach((sx) => G.add(mesh(SPH, eyeM, [sx * 0.015, 0.012, 0.142], null, [0.019, 0.021, 0.02])));
+  // torace robusto, inclinato
+  G.add(mesh(SPH, chit, [0, 0.0, 0.085], [0.35, 0, 0], [0.032, 0.036, 0.052]));
+  // addome: 10 segmenti affusolati con anelli, cerci terminali
+  let z = 0.04;
+  for (let i = 0; i < 10; i++) {
+    const r = 0.0125 * (1 - i * 0.04), l = 0.031;
+    G.add(mesh(CAP, chit, [0, -0.004 - i * 0.0012, z - l / 2], [Math.PI / 2, 0, 0], [r, l * 0.5, r]));
+    G.add(mesh(CYL, seg, [0, -0.004 - i * 0.0012, z - l], [Math.PI / 2, 0, 0], [r * 1.06, 0.004, r * 1.06]));
+    z -= l;
+  }
+  [-1, 1].forEach((sx) => G.add(mesh(CYL, legM, [sx * 0.006, -0.016, z - 0.012], [Math.PI / 2 - 0.15, 0, sx * 0.25], [0.0025, 0.03, 0.0025])));
+  // zampe raccolte "a cesto" sotto il torace
+  for (let k = 0; k < 3; k++) [-1, 1].forEach((sx) => {
+    const L = new THREE.Group(); L.position.set(sx * 0.012, -0.025, 0.1 - k * 0.018);
+    L.add(mesh(CYL, legM, [sx * 0.01, -0.006, 0.006], [0.9, 0, sx * 0.9], [0.0022, 0.03, 0.0022]));
+    L.add(mesh(CYL, legM, [sx * 0.018, -0.02, 0.022], [-0.4, 0, sx * 0.3], [0.0018, 0.03, 0.0018]));
+    G.add(L);
   });
-  G.scale.setScalar(2.2); // scena in decimetri: ~70 cm di apertura alare × fattore regia
-  G.userData.animate = (t) => wings.forEach(([p, k]) => (p.rotation.y = Math.sin(t * 22 + (k > 1 ? 1.3 : 0)) * 0.6));
+  // quattro ali: anteriori e posteriori, battito sfasato (le libellule muovono le due coppie indipendentemente)
+  const wings = [];
+  const fore = wingGeo(0.33, 0.055, false), hind = wingGeo(0.31, 0.06, true);
+  const hindMat = WING_MAT.clone(); hindMat.uniforms.uHind.value = 1;
+  [[1, 0.095, fore, WING_MAT, 0], [-1, 0.095, fore, WING_MAT, 0], [1, 0.06, hind, hindMat, 1], [-1, 0.06, hind, hindMat, 1]].forEach(([sx, wz, g, mat, h]) => {
+    const w = new THREE.Mesh(g, mat); w.renderOrder = 2;
+    const piv = new THREE.Group(); piv.position.set(sx * 0.02, 0.022, wz); piv.scale.x = sx; piv.add(w);
+    G.add(piv); wings.push({ piv, h, sx });
+  });
+  G.userData.animate = (t, k = 1) => wings.forEach(({ piv, h }) => {
+    const ph = t * 19 * 6.28318 * k + (h ? 1.9 : 0);
+    piv.rotation.z = Math.sin(ph) * 0.55 + 0.08;                 // battito (sù/giù)
+    piv.rotation.x = Math.cos(ph) * 0.25 * (h ? -1 : 1) * 0.6;   // rotazione del profilo (feathering)
+  });
   return G;
 }
 

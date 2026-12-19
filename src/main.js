@@ -8,7 +8,7 @@ import { PaleoScene } from './scenes/paleo.js';
 import { Post } from './post.js';
 import { AudioEngine, renderOffline } from './audio.js';
 import { UI } from './ui.js';
-import { loadModels } from './models.js';
+import { loadModels, modelInfo } from './models.js';
 
 const data = JSON.parse(document.getElementById('timeline-data').textContent);
 const params = new URLSearchParams(location.search);
@@ -143,7 +143,7 @@ if (!RENDER) {
 let wav = null;
 window.ORIGINS = {
   version: data.meta.version,
-  debug: () => ({ post, scenes, renderer }),
+  debug: () => ({ post, scenes, renderer, modelInfo }),
   duration: timeline.duration,
   frame: (i, fps) => { frameAt(i / fps); return true; },
   renderAudio: async () => { wav = await renderOffline(data, timeline); return wav.length; },
