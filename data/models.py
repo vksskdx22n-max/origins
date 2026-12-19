@@ -41,7 +41,7 @@ MODELS = {
         "species": "Tiktaalik roseae", "title": "Tiktaalik posed sculpted", "author": "RickStikkelorum",
         "url": "https://sketchfab.com/3d-models/tiktaalik-posed-sculpted-76f5ef700ffc431e966d85f4bc18512e",
         "license": CC_BY, "chapters": ["c5"],
-        "forward": "+z", "up": "+y", "yaw_deg": 0, "fit_scale": 1.0,
+        "forward": "+z", "up": "+y", "yaw_deg": 40, "fit_scale": 1.1,
         "anim": "swim", "swim": {"amp": 0.03, "freq": 0.22, "waves": 0.8, "head": 0.1},
         "max_tris": 40000, "tex": 1024,
     },
@@ -49,7 +49,7 @@ MODELS = {
         "species": "Dimetrodon", "title": "Dimetrodon", "author": "cp4096",
         "url": "https://sketchfab.com/3d-models/dimetrodon-3ac7c6aada5e4c03849f9544bbc1afed",
         "license": CC_BY, "chapters": ["c5"],
-        "forward": "+z", "up": "+y", "yaw_deg": 0, "fit_scale": 1.0,
+        "forward": "+z", "up": "+y", "yaw_deg": 0, "fit_scale": 0.75,
         "anim": "swim", "swim": {"amp": 0.025, "freq": 0.35, "waves": 0.7, "head": 0.2},
         "max_tris": 60000, "tex": 1024,
     },
@@ -57,11 +57,11 @@ MODELS = {
         "species": "Trilobita", "title": "Trilobite #3", "author": "University of Newcastle (UON)",
         "url": "https://sketchfab.com/3d-models/trilobite-3-5cb18ea7ccbb4fe19342f5bbb86ae89a",
         "license": CC_BY, "chapters": ["c5"],
-        "forward": "+z", "up": "+y", "yaw_deg": 0, "fit_scale": 1.0,
+        "forward": "-z", "up": "+y", "yaw_deg": 0, "fit_scale": 1.0,
         "anim": "crawl", "swim": {"amp": 0.01, "freq": 1.0, "waves": 2.0, "head": 0.5},
-        # scansione di un fossile: si tinge come animale vivo, mantenendo il rilievo della texture
-        "material": {"tint": True, "rough": 0.55, "keep_map": True},
-        "max_tris": 15000, "tex": 512,
+        # scansione di un fossile: colore da animale vivo; la texture della pietra diventa solo rilievo (bump)
+        "material": {"tint": True, "rough": 0.55, "keep_map": False, "bump_from_map": True, "bump": 3},
+        "max_tris": 30000, "tex": 512,
     },
     "charnia": {
         "species": "Charnia masoni", "title": "Charnia masoni",

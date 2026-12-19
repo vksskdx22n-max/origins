@@ -26,13 +26,13 @@ export async function loadModels(data, base = 'assets/models/') {
 
 export const hasModel = (id) => !!LIB[id];
 
-// matrice che porta l'asse "forward" del modello su +z e "up" su +y, più una rotazione extra
+// matrice che porta l'asse "forward" del modello su +z e "up" su +y
 function axisMatrix(cfg) {
   const f = new THREE.Vector3(...AXES[cfg.forward || '+z']);
   const u = new THREE.Vector3(...AXES[cfg.up || '+y']);
   const x = new THREE.Vector3().crossVectors(u, f);
   const basis = new THREE.Matrix4().makeBasis(x, u, f).transpose(); // righe = assi del modello
-  return new THREE.Matrix4().makeRotationY(THREE.MathUtils.degToRad(cfg.yaw_deg || 0)).multiply(basis);
+  return basis;
 }
 
 function fixMaterial(mat, cfg) {
@@ -40,6 +40,7 @@ function fixMaterial(mat, cfg) {
   const o = cfg.material || {};
   if (!o.keep_metal) { m.metalness = 0; m.metalnessMap = null; }
   if (o.rough != null) { m.roughness = o.rough; m.roughnessMap = null; }
+  if (o.bump_from_map && m.map) { m.bumpMap = m.map; m.bumpScale = o.bump ?? 2; }
   if (o.keep_map === false) m.map = null;
   m.side = THREE.DoubleSide;
   m.needsUpdate = true;
@@ -104,8 +105,8 @@ function deformable(mat, U) {
 }
 
 // tinta "da animale vivo" per le scansioni di fossili (moltiplica la texture del rilievo)
-function tintMaterial(m, color) {
-  if (color && m.isMeshStandardMaterial) m.color = new THREE.Color(color).multiplyScalar(1.6);
+function tintMaterial(m, color, gain) {
+  if (color && m.isMeshStandardMaterial) m.color = new THREE.Color(color).multiplyScalar(m.map ? (gain || 1.6) : 1.0);
   return m;
 }
 
@@ -132,8 +133,8 @@ function instance(id, ref, opts = {}) {
       uDfY0: { value: L.box.min.y }, uDfH: { value: Math.max(1e-6, L.size.y) }, uDfMode: { value: mode },
     };
     L.parts.forEach(({ g, m }) => {
-      const mm = Array.isArray(m) ? m.map((x) => tintMaterial(deformable(x, U), cfg.material?.tint && opts.tint))
-        : tintMaterial(deformable(m, U), cfg.material?.tint && opts.tint);
+      const mm = Array.isArray(m) ? m.map((x) => tintMaterial(deformable(x, U), cfg.material?.tint && opts.tint, cfg.material?.tint_gain))
+        : tintMaterial(deformable(m, U), cfg.material?.tint && opts.tint, cfg.material?.tint_gain);
       inner.add(new THREE.Mesh(g, mm));
     });
     const ph = (opts.phase || 0) * 6.28318, f = (sw.freq ?? 1) * 6.28318;
@@ -144,8 +145,13 @@ function instance(id, ref, opts = {}) {
   const s = ((ref.max[ax] - ref.min[ax]) / Math.max(1e-6, L.size[ax])) * (cfg.fit_scale || 1);
   const rc = ref.getCenter(new THREE.Vector3());
   inner.scale.setScalar(s);
-  inner.position.set(rc.x - L.center.x * s, ref.min.y - L.box.min.y * s, rc.z - L.center.z * s);
-  W.add(inner);
+  inner.position.set(-L.center.x * s, -L.box.min.y * s, -L.center.z * s);
+  // rotazione di regia (yaw) attorno al centro della base, dopo l'adattamento
+  const pivot = new THREE.Group();
+  pivot.position.set(rc.x, ref.min.y, rc.z);
+  pivot.rotation.y = THREE.MathUtils.degToRad(cfg.yaw_deg || 0);
+  pivot.add(inner);
+  W.add(pivot);
   W.userData.animate = animate;
   W.userData.isModel = id;
   return W;

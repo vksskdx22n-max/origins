@@ -21194,7 +21194,7 @@
    "clip": null
   },
   "tiktaalik": {
-   "available": false,
+   "available": true,
    "anim": "swim",
    "swim": {
     "amp": 0.03,
@@ -21204,13 +21204,13 @@
    },
    "forward": "+z",
    "up": "+y",
-   "yaw_deg": 0,
-   "fit_scale": 1.0,
+   "yaw_deg": 40,
+   "fit_scale": 1.1,
    "material": null,
    "clip": null
   },
   "dimetrodon": {
-   "available": false,
+   "available": true,
    "anim": "swim",
    "swim": {
     "amp": 0.025,
@@ -21221,12 +21221,12 @@
    "forward": "+z",
    "up": "+y",
    "yaw_deg": 0,
-   "fit_scale": 1.0,
+   "fit_scale": 0.75,
    "material": null,
    "clip": null
   },
   "trilobite": {
-   "available": false,
+   "available": true,
    "anim": "crawl",
    "swim": {
     "amp": 0.01,
@@ -21234,19 +21234,21 @@
     "waves": 2.0,
     "head": 0.5
    },
-   "forward": "+z",
+   "forward": "-z",
    "up": "+y",
    "yaw_deg": 0,
    "fit_scale": 1.0,
    "material": {
     "tint": true,
     "rough": 0.55,
-    "keep_map": true
+    "keep_map": false,
+    "bump_from_map": true,
+    "bump": 3
    },
    "clip": null
   },
   "charnia": {
-   "available": false,
+   "available": true,
    "anim": "sway",
    "swim": {
     "amp": 0.06,
@@ -21285,6 +21287,54 @@
    "license_url": "https://creativecommons.org/licenses/by/4.0/",
    "chapters": [
     "c5"
+   ]
+  },
+  {
+   "id": "tiktaalik",
+   "species": "Tiktaalik roseae",
+   "title": "Tiktaalik posed sculpted",
+   "author": "RickStikkelorum",
+   "url": "https://sketchfab.com/3d-models/tiktaalik-posed-sculpted-76f5ef700ffc431e966d85f4bc18512e",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0/",
+   "chapters": [
+    "c5"
+   ]
+  },
+  {
+   "id": "dimetrodon",
+   "species": "Dimetrodon",
+   "title": "Dimetrodon",
+   "author": "cp4096",
+   "url": "https://sketchfab.com/3d-models/dimetrodon-3ac7c6aada5e4c03849f9544bbc1afed",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0/",
+   "chapters": [
+    "c5"
+   ]
+  },
+  {
+   "id": "trilobite",
+   "species": "Trilobita",
+   "title": "Trilobite #3",
+   "author": "University of Newcastle (UON)",
+   "url": "https://sketchfab.com/3d-models/trilobite-3-5cb18ea7ccbb4fe19342f5bbb86ae89a",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0/",
+   "chapters": [
+    "c5"
+   ]
+  },
+  {
+   "id": "charnia",
+   "species": "Charnia masoni",
+   "title": "Charnia masoni",
+   "author": "Oxford University Museum of Natural History / Mighty Fossils",
+   "url": "https://sketchfab.com/3d-models/charnia-masoni-de3b7168ae394b7dafda1c3e0e252b44",
+   "license": "CC BY-NC 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+   "chapters": [
+    "c4"
    ]
   }
  ]
