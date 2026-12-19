@@ -21178,7 +21178,7 @@
    "clip": null
   },
   "dunkleosteus": {
-   "available": false,
+   "available": true,
    "anim": "swim",
    "swim": {
     "amp": 0.07,
@@ -21186,7 +21186,7 @@
     "waves": 0.9,
     "head": 0.05
    },
-   "forward": "+z",
+   "forward": "-z",
    "up": "+y",
    "yaw_deg": 0,
    "fit_scale": 1.0,
@@ -21269,6 +21269,18 @@
    "title": "Anomalocaris 3D Model",
    "author": "Skache",
    "url": "https://sketchfab.com/3d-models/anomalocaris-3d-model-dad76e60589a41e18a42db1e979f81f8",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0/",
+   "chapters": [
+    "c5"
+   ]
+  },
+  {
+   "id": "dunkleosteus",
+   "species": "Dunkleosteus",
+   "title": "Dunkleosteus",
+   "author": "Urbilateria",
+   "url": "https://sketchfab.com/3d-models/dunkleosteus-67481ecabaec4575a640404f993d4f1c",
    "license": "CC BY 4.0",
    "license_url": "https://creativecommons.org/licenses/by/4.0/",
    "chapters": [
