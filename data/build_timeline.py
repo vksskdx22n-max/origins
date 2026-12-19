@@ -6,22 +6,14 @@ visivi, camera, sottotitoli, audio e fonti. Il JS non contiene valori di regia.
 """
 import json, math, sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-VERSION = "0.1"
+VERSION = "0.2"
 ROOT = Path(__file__).resolve().parent.parent
 
 # ---------------------------------------------------------------- utilità
-NOTE_INDEX = {"C": 0, "C#": 1, "D": 2, "D#": 3, "E": 4, "F": 5, "F#": 6,
-              "G": 7, "G#": 8, "A": 9, "A#": 10, "B": 11}
-
-def hz(note: str) -> float:
-    """'D2' -> frequenza in Hz (A4 = 440, temperamento equabile)."""
-    name, octave = (note[:-1], int(note[-1]))
-    midi = 12 * (octave + 1) + NOTE_INDEX[name]
-    return round(440.0 * 2 ** ((midi - 69) / 12), 3)
-
-def chord(*notes):
-    return [hz(n) for n in notes]
+from common import hz, chord  # noqa: E402
+import ch2_stars  # noqa: E402
 
 # ---------------------------------------------------------------- fonti
 SOURCES = {
@@ -56,9 +48,9 @@ CERTAINTY = {
 
 # ---------------------------------------------------------------- preset render
 PRESETS = {
-    "light":  {"particles": 90000,  "pixel_ratio_max": 1.25, "bloom_res": 0.5, "nucleus_segments": 24},
-    "high":   {"particles": 220000, "pixel_ratio_max": 2.0,  "bloom_res": 0.5, "nucleus_segments": 40},
-    "cinema": {"particles": 450000, "pixel_ratio_max": 1.0,  "bloom_res": 1.0, "nucleus_segments": 64},
+    "light":  {"particles": 90000,  "pixel_ratio_max": 1.25, "bloom_res": 0.5, "nucleus_segments": 24, "particle_scale": 0.4},
+    "high":   {"particles": 220000, "pixel_ratio_max": 2.0,  "bloom_res": 0.5, "nucleus_segments": 40, "particle_scale": 1.0},
+    "cinema": {"particles": 450000, "pixel_ratio_max": 1.0,  "bloom_res": 1.0, "nucleus_segments": 64, "particle_scale": 2.0},
 }
 
 # ---------------------------------------------------------------- parametri di regia
@@ -313,6 +305,9 @@ CH1_AUDIO = [
     {"type": "sparkle", "at": ["scintilla", 10.8], "dur": 5, "gain": 0.07, "density": 10,
      "scale": chord("D6", "E6", "A6", "D7", "E7")},
 ]
+DEFAULTS.update(ch2_stars.DEFAULTS)
+SOURCES.update(ch2_stars.SOURCES)
+
 AUDIO_MASTER = {"gain": 0.8, "reverb_seconds": 5.5, "reverb_decay": 2.6, "reverb_mix": 0.42,
                 "compressor": {"threshold": -18, "ratio": 3.5, "attack": 0.02, "release": 0.4},
                 "seed": 777}
@@ -320,7 +315,7 @@ AUDIO_MASTER = {"gain": 0.8, "reverb_seconds": 5.5, "reverb_decay": 2.6, "reverb
 # ---------------------------------------------------------------- piano del film
 CHAPTERS_PLAN = [
     {"id": "c1", "n": 1, "title": "La prima luce", "subtitle": "Il Big Bang", "status": "ready"},
-    {"id": "c2", "n": 2, "title": "Le prime stelle", "subtitle": "Galassie e Sistema Solare", "status": "planned", "plan_s": 120},
+    {"id": "c2", "n": 2, "title": "Le prime stelle", "subtitle": "Galassie e Sistema Solare", "status": "ready"},
     {"id": "c3", "n": 3, "title": "Il pianeta di fuoco", "subtitle": "Hadeano, Theia, la Luna", "status": "planned", "plan_s": 120},
     {"id": "c4", "n": 4, "title": "Il soffio della vita", "subtitle": "Archeano e Proterozoico", "status": "planned", "plan_s": 150},
     {"id": "c5", "n": 5, "title": "L'esplosione della vita", "subtitle": "Paleozoico", "status": "planned", "plan_s": 180},
@@ -361,7 +356,8 @@ def compile_chapter(beats, audio, ch_id):
               "date": b["date"], "certainty": b["certainty"],
               "caption": b["caption"], "deep": b.get("deep"),
               "sources": b.get("sources", []), "tracks": tracks,
-              "caption_delay": b.get("caption_delay", 0.7)}
+              "caption_delay": b.get("caption_delay", 0.7),
+              "title_card": b.get("title_card")}
         index[b["id"]] = t
         out_beats.append(ob)
         t += b["dur"]
@@ -380,13 +376,19 @@ def compile_chapter(beats, audio, ch_id):
     cues.sort(key=lambda c: c["start"])
     return out_beats, cues, round(t, 3)
 
+READY = {
+    "c1": {"beats": CH1_BEATS, "audio": CH1_AUDIO, "scene": "bigbang", "scene_cfg": None},
+    "c2": {"beats": ch2_stars.BEATS, "audio": ch2_stars.AUDIO, "scene": "stars", "scene_cfg": ch2_stars.SCENE},
+}
+
 def build():
-    beats, cues, dur = compile_chapter(CH1_BEATS, CH1_AUDIO, "c1")
     chapters = []
     for c in CHAPTERS_PLAN:
         cc = dict(c)
-        if c["id"] == "c1":
-            cc.update({"duration_s": dur, "scene": "bigbang", "beats": beats, "audio": cues})
+        r = READY.get(c["id"])
+        if r and c["status"] == "ready":
+            beats, cues, dur = compile_chapter(r["beats"], r["audio"], c["id"])
+            cc.update({"duration_s": dur, "scene": r["scene"], "scene_cfg": r["scene_cfg"], "beats": beats, "audio": cues})
         else:
             cc["duration_s"] = c["plan_s"]
         chapters.append(cc)
@@ -409,6 +411,7 @@ if __name__ == "__main__":
     out = ROOT / "build" / f"timeline_v{VERSION}.json"
     out.parent.mkdir(exist_ok=True)
     out.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
-    c1 = data["chapters"][0]
-    print(f"OK {out.name}: cap.1 {c1['duration_s']} s, {len(c1['beats'])} beat, "
-          f"{len(c1['audio'])} cue audio; film pianificato {data['meta']['total_planned_s']/60:.1f} min")
+    for c in data["chapters"]:
+        if c["status"] == "ready":
+            print(f"  cap.{c['n']} {c['duration_s']} s, {len(c['beats'])} beat, {len(c['audio'])} cue audio")
+    print(f"OK {out.name}: film pianificato {data['meta']['total_planned_s']/60:.1f} min, pronto {data['meta']['ready_s']/60:.1f} min")

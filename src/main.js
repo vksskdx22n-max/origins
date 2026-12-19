@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { Timeline } from './timeline.js';
-import { BigBangScene, samplePalette } from './scenes/bigbang.js';
+import { BigBangScene } from './scenes/bigbang.js';
+import { StarsScene } from './scenes/stars.js';
 import { Post } from './post.js';
 import { AudioEngine, renderOffline } from './audio.js';
 import { UI } from './ui.js';
@@ -18,8 +19,11 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.0;
 
 const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 5000);
-let scene, post, preset;
-const sceneFactories = { bigbang: (d, p) => new BigBangScene(d, p) };
+let scenes = {}, post, preset;
+const sceneFactories = {
+  bigbang: (d, p) => new BigBangScene(d, p),
+  stars: (d, p, cfg) => new StarsScene(d, p, cfg),
+};
 
 function size() {
   if (RENDER) return [parseInt(params.get('w') || '1920', 10), parseInt(params.get('h') || '1080', 10)];
@@ -33,9 +37,10 @@ function build() {
   const [w, h] = size();
   renderer.setSize(w, h, !RENDER);
   if (RENDER) { canvas.style.width = `${w}px`; canvas.style.height = `${h}px`; }
-  // un solo capitolo pronto per ora: scena del segmento corrente
-  scene = sceneFactories[timeline.chapters[0].scene](data, preset);
-  post = new Post(renderer, scene.scene, camera, w * pr, h * pr, preset.bloom_res);
+  // una scena per ogni capitolo pronto
+  scenes = {};
+  timeline.chapters.forEach((c) => { scenes[c.id] = sceneFactories[c.scene](data, preset, c.scene_cfg); });
+  post = new Post(renderer, scenes[timeline.chapters[0].id].scene, camera, w * pr, h * pr, preset.bloom_res);
   post.setSize(w, h);
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
@@ -54,9 +59,10 @@ function frameAt(t) {
   camera.position.y += (Math.sin(t * 37.7 + 2) + 0.5 * Math.sin(t * 19.3)) * sh;
   camera.lookAt(look);
   if (Math.abs(camera.fov - s.fov) > 1e-3) { camera.fov = s.fov; camera.updateProjectionMatrix(); }
-  scene.update(s, t, camera, renderer.getPixelRatio(), renderer.domElement.height);
-  const fogCol = samplePalette(data.palettes.temp, s.temp).multiplyScalar(0.9);
-  post.update(s, t, fogCol);
+  const sc = scenes[loc.chapter.id];
+  post.setScene(sc.scene);
+  sc.update(s, t, camera, renderer.getPixelRatio(), renderer.domElement.height);
+  post.update(s, t, sc.gradeFog(s));
   post.render();
   ui.update(t, s, loc);
 }
@@ -94,7 +100,7 @@ const handlers = {
 };
 
 function rebuild(keepT) {
-  scene.scene.traverse((o) => { o.geometry?.dispose(); o.material?.dispose?.(); });
+  Object.values(scenes).forEach((sc) => sc.scene.traverse((o) => { o.geometry?.dispose(); o.material?.dispose?.(); }));
   build();
   tNow = keepT;
   if (playing) { t0 = tNow; clockStart = performance.now(); }
@@ -127,7 +133,7 @@ if (!RENDER) {
 let wav = null;
 window.ORIGINS = {
   version: data.meta.version,
-  debug: () => ({ post, scene, renderer }),
+  debug: () => ({ post, scenes, renderer }),
   duration: timeline.duration,
   frame: (i, fps) => { frameAt(i / fps); return true; },
   renderAudio: async () => { wav = await renderOffline(data, timeline); return wav.length; },

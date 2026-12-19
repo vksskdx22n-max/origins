@@ -306,6 +306,8 @@ export class BigBangScene {
     this.scene.add(this.cmb);
   }
 
+  gradeFog(s) { return samplePalette(this.data.palettes.temp, s.temp).multiplyScalar(0.9); }
+
   update(s, t, camera, pixelRatio, bufferHeight) {
     const S = this.data.scene;
     const u = this.pMat.uniforms;

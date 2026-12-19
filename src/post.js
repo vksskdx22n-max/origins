@@ -37,7 +37,8 @@ const GradeShader = {
 export class Post {
   constructor(renderer, scene, camera, w, h, bloomRes) {
     this.composer = new EffectComposer(renderer);
-    this.composer.addPass(new RenderPass(scene, camera));
+    this.rp = new RenderPass(scene, camera);
+    this.composer.addPass(this.rp);
     this.bloom = new UnrealBloomPass(new THREE.Vector2(w * bloomRes, h * bloomRes), 1.2, 0.6, 0.0);
     this.composer.addPass(this.bloom);
     this.grade = new ShaderPass(GradeShader);
@@ -59,5 +60,6 @@ export class Post {
     u.uFlash.value = s.flash; u.uFade.value = s.fade;
     u.uGrain.value = s.grain; u.uVig.value = s.vignette; u.uTime.value = t;
   }
+  setScene(scene) { this.rp.scene = scene; }
   render() { this.composer.render(); }
 }

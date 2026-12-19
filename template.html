@@ -18,6 +18,8 @@
 
   /* titolo */
   #titlecard { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; opacity: 0; }
+  #t-kicker { font: 600 clamp(11px, 1vw, 14px)/1 var(--sans); letter-spacing: .4em; text-transform: uppercase; color: var(--gold); margin-bottom: 1.6em; }
+  #titlecard.chapter #t-title { letter-spacing: .06em; padding-left: 0; font-size: clamp(36px, 6vw, 92px); }
   #t-title { font-family: var(--serif); font-weight: 400; font-size: clamp(44px, 9vw, 140px); letter-spacing: .38em; padding-left: .38em; }
   #t-sub { margin-top: 1.2em; font-family: var(--serif); font-style: italic; font-size: clamp(15px, 2vw, 28px); color: var(--dim); letter-spacing: .08em; }
   #t-rule { width: 6em; height: 1px; background: var(--gold); margin-top: 1.4em; opacity: .7; }
@@ -94,7 +96,7 @@
 <body>
 <canvas id="stage"></canvas>
 
-<div id="titlecard"><div id="t-title"></div><div id="t-rule"></div><div id="t-sub"></div></div>
+<div id="titlecard"><div id="t-kicker"></div><div id="t-title"></div><div id="t-rule"></div><div id="t-sub"></div></div>
 <div id="brand"></div>
 <div id="chapter-chip"></div>
 <div id="datebox"><div id="date-text"></div><span id="date-badge" class="badge hidden"></span></div>
@@ -133,7 +135,7 @@
 </div></div>
 
 <div id="endcard" class="panel"><div class="card" style="text-align:center">
-  <div class="kicker">Fine del capitolo 1</div>
+  <div class="kicker" id="end-kicker"></div>
   <h2>Prossimamente</h2>
   <p id="end-next"></p>
   <p style="font-size:14px;color:var(--dim)">In produzione</p>

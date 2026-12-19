@@ -32,14 +32,16 @@ export class UI {
     const bar = $('#tl-bar');
     const total = this.d.meta.total_planned_s;
     let acc = 0;
+    this.fills = [];
     this.d.chapters.forEach((c) => {
       const seg = el('div', `tl-seg ${c.status}`);
       seg.style.flexGrow = c.duration_s / total;
       seg.title = `${c.n}. ${c.title} — ${c.subtitle}${c.status === 'ready' ? '' : ' (in produzione)'}`;
       seg.appendChild(el('span', 'tl-label', `${c.n}`));
       if (c.status === 'ready') {
-        const fill = el('div', 'tl-fill'); seg.appendChild(fill); this.fill = fill; this.readySeg = seg;
+        const fill = el('div', 'tl-fill'); seg.appendChild(fill);
         const sg = this.tl.segments.find((s) => s.chapter.id === c.id);
+        this.fills.push({ fill, sg });
         c.beats.forEach((b) => {
           const tick = el('div', 'tl-tick');
           tick.style.left = `${(b.start / c.duration_s) * 100}%`;
@@ -125,14 +127,24 @@ export class UI {
   showEnd() {
     const next = this.d.chapters.find((c) => c.status !== 'ready');
     $('#end-next').textContent = next ? `Capitolo ${next.n} — ${next.title}` : '';
+    const last = this.tl.chapters[this.tl.chapters.length - 1];
+    $('#end-kicker').textContent = `Fine del capitolo ${last.n}`;
     $('#endcard').classList.add('open');
   }
 
   update(t, s, loc) {
     this.cur = loc;
     const b = loc.beat;
-    // titolo
+    // titolo (per capitolo)
     $('#titlecard').style.opacity = s.title.toFixed(3);
+    if (this.lastCard !== b.id) {
+      this.lastCard = b.id;
+      const tc = b.title_card;
+      $('#t-kicker').textContent = tc ? tc.kicker : '';
+      $('#t-title').textContent = tc ? tc.title : this.d.meta.title;
+      $('#t-sub').textContent = tc ? tc.sub : this.d.meta.subtitle;
+      $('#titlecard').classList.toggle('chapter', !!tc);
+    }
     // sottotitolo con dissolvenze calcolate dal tempo
     const fadeIn = 1.2, fadeOut = 0.9, delay = b.caption_delay;
     const x = loc.inBeat;
@@ -153,8 +165,9 @@ export class UI {
     $('#caption').style.opacity = op.toFixed(3);
     $('#datebox').style.opacity = (b.date ? Math.min(1, Math.max(0, x / 0.8)) * Math.min(1, Math.max(0, (b.dur - x) / 0.5)) : 0).toFixed(3);
     if (!this.render) {
-      const segStart = loc.seg.start;
-      this.fill.style.width = `${((t - segStart) / loc.chapter.duration_s) * 100}%`;
+      this.fills.forEach(({ fill, sg }) => {
+        fill.style.width = `${Math.min(100, Math.max(0, ((t - sg.start) / (sg.end - sg.start)) * 100))}%`;
+      });
       $('#tl-time').textContent = `${fmt(t)} / ${fmt(this.tl.duration)}`;
     }
   }
