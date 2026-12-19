@@ -4,6 +4,7 @@ import { BigBangScene } from './scenes/bigbang.js';
 import { StarsScene } from './scenes/stars.js';
 import { FireScene } from './scenes/fire.js';
 import { LifeScene } from './scenes/life.js';
+import { PaleoScene } from './scenes/paleo.js';
 import { Post } from './post.js';
 import { AudioEngine, renderOffline } from './audio.js';
 import { UI } from './ui.js';
@@ -27,6 +28,7 @@ const sceneFactories = {
   stars: (d, p, cfg) => new StarsScene(d, p, cfg),
   fire: (d, p, cfg) => new FireScene(d, p, cfg),
   life: (d, p, cfg) => new LifeScene(d, p, cfg),
+  paleo: (d, p, cfg) => new PaleoScene(d, p, cfg),
 };
 
 function size() {

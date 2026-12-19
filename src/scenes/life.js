@@ -43,7 +43,7 @@ const P_FRAG = /* glsl */ `
     gl_FragColor = vec4(uCol, a * vA * uOp);
   }
 `;
-function particleSystem(n, rng, origins, opts) {
+export function particleSystem(n, rng, origins, opts) {
   const pos = new Float32Array(n * 3), seed = new Float32Array(n * 4);
   for (let i = 0; i < n; i++) {
     const o = origins ? origins[i % origins.length] : [0, 0, 0];
@@ -82,7 +82,7 @@ const MEM_FRAG = /* glsl */ `
     gl_FragColor = vec4(c * uI, 1.0);
   }
 `;
-function membrane(color, seg = 64) {
+export function membrane(color, seg = 64) {
   const u = { uCol: { value: C3(color) }, uI: { value: 0 }, uTime: { value: 0 } };
   const m = new THREE.Mesh(new THREE.SphereGeometry(1, seg, Math.round(seg * 0.75)),
     new THREE.ShaderMaterial({ vertexShader: MEM_VERT, fragmentShader: MEM_FRAG, uniforms: u, transparent: true, depthWrite: false,
@@ -123,7 +123,7 @@ const FLOOR_FRAG = /* glsl */ `
     gl_FragColor = vec4(mix(c, uFog, 1.0 - exp(-pow(uFogD * fd, 2.0))), 1.0);
   }
 `;
-function floorMat(o) {
+export function floorMat(o) {
   return new THREE.ShaderMaterial({
     vertexShader: FLOOR_VERT, fragmentShader: FLOOR_FRAG,
     uniforms: {
