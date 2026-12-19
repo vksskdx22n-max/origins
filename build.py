@@ -23,6 +23,7 @@ def main():
     out = ROOT / "docs" / f"origins_v{v}.html"
     out.write_text(html, encoding="utf-8")
     print(f"OK {out.relative_to(ROOT)} ({out.stat().st_size/1024:.0f} KB)")
+    (ROOT / "docs" / ".nojekyll").write_text("", encoding="utf-8")
     # GitHub Pages: index.html punta sempre all'ultima versione
     (ROOT / "docs" / "index.html").write_text(
         f'<!DOCTYPE html><meta charset="utf-8"><title>ORIGINS</title>'
