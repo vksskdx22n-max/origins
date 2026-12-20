@@ -10,18 +10,28 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 // ---------------------------------------------------------------- pelle
 const SKINS = new Map();
 export function skin(top, belly, o = {}) {
-  const key = [top, belly, o.spots ?? 0.3, o.stripes ?? 0, o.rough ?? 0.8, o.scale ?? 1, o.y0 ?? 0, o.y1 ?? 1].join('|');
+  const key = [top, belly, o.spots ?? 0.3, o.stripes ?? 0, o.rough ?? 0.8, o.scale ?? 1, o.y0 ?? 0, o.y1 ?? 1, o.bump ?? 1].join('|');
   if (SKINS.has(key)) return SKINS.get(key);
-  const m = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: o.rough ?? 0.8, metalness: 0, side: THREE.DoubleSide });
+  const m = new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: o.rough ?? 0.8, metalness: 0, side: THREE.DoubleSide, sheen: 0.25, sheenRoughness: 0.6, sheenColor: new THREE.Color(belly) });
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uTop = { value: new THREE.Color(top) }; sh.uniforms.uBelly = { value: new THREE.Color(belly) };
-    sh.uniforms.uSk = { value: new THREE.Vector4(o.spots ?? 0.3, o.stripes ?? 0, o.scale ?? 1, 0) };
+    sh.uniforms.uSk = { value: new THREE.Vector4(o.spots ?? 0.3, o.stripes ?? 0, o.scale ?? 1, o.bump ?? 1) };
     sh.uniforms.uYr = { value: new THREE.Vector2(o.y0 ?? 0, o.y1 ?? 1) };
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSkP;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvSkP = position;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
       varying vec3 vSkP; uniform vec3 uTop, uBelly; uniform vec4 uSk; uniform vec2 uYr;
-      ${NOISE3D}`)
+      ${NOISE3D}
+      vec3 hash3(vec3 p) { p = vec3(dot(p, vec3(127.1, 311.7, 74.7)), dot(p, vec3(269.5, 183.3, 246.1)), dot(p, vec3(113.5, 271.9, 124.6))); return fract(sin(p) * 43758.5453); }
+      // squame: celle di Worley 3D (F2 - F1 = distanza dal bordo della squama)
+      vec2 worley(vec3 p) {
+        vec3 i = floor(p), f = fract(p); float f1 = 9.0, f2 = 9.0;
+        for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++) for (int z = -1; z <= 1; z++) {
+          vec3 g = vec3(float(x), float(y), float(z)); vec3 r = g + hash3(i + g) * 0.85 - f; float d = dot(r, r);
+          if (d < f1) { f2 = f1; f1 = d; } else if (d < f2) f2 = d; }
+        return vec2(sqrt(f1), sqrt(f2));
+      }
+      float skScale, skGroove, skCell;`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       {
         vec3 q = vSkP * uSk.z;
@@ -31,8 +41,30 @@ export function skin(top, belly, o = {}) {
         c *= 1.0 - sp * uSk.x * h;
         float st = smoothstep(0.55, 0.9, sin(q.z * 7.0 + snoise(q * 2.0) * 2.0) * 0.5 + 0.5);
         c *= 1.0 - st * uSk.y * h;
-        c *= 0.88 + 0.24 * snoise(q * 25.0) * 0.5 + 0.12;   // grana delle squame
+        // squame più grandi sul dorso, minute sul ventre
+        skCell = 1.0 / (uSk.z * mix(26.0, 16.0, h));
+        vec3 sp3 = q * mix(26.0, 16.0, h);
+        vec2 w = worley(sp3);
+        float edge = w.y - w.x;
+        float fw = length(fwidth(sp3));
+        float amp = 1.0 - smoothstep(0.25, 0.9, fw);              // niente sfarfallio da lontano
+        skGroove = (1.0 - smoothstep(0.0, 0.22, edge)) * amp;
+        skScale = smoothstep(0.0, 0.5, edge) * 0.7 + 0.3 * hash3(floor(sp3)).x;
+        c *= mix(1.0, 0.62, skGroove) * (0.92 + 0.16 * hash3(floor(sp3) + 3.0).y * amp);
         diffuseColor.rgb *= c;
+      }`)
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+        roughnessFactor = clamp(roughnessFactor * (0.78 + 0.45 * skGroove) - 0.12 * skScale, 0.2, 1.0);`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      {
+        // rilievo delle squame: perturbazione della normale dalle derivate dell'altezza (come una bump map)
+        float hb = (skScale - skGroove * 0.8) * 0.35 * skCell * uSk.w;
+        vec2 dH = vec2(dFdx(hb), dFdy(hb));
+        vec3 sX = dFdx(-vViewPosition), sY = dFdy(-vViewPosition);
+        vec3 R1 = cross(sY, normal), R2 = cross(normal, sX);
+        float det = dot(sX, R1) * faceDirection;
+        vec3 grad = sign(det) * (dH.x * R1 + dH.y * R2);
+        normal = normalize(abs(det) * normal - grad);
       }`);
   };
   m.customProgramCacheKey = () => 'skin-' + key;
@@ -395,7 +427,7 @@ export function coelophysis(o = {}) {
   G.add(trunk);
   // coda: pivot all'anca, oscilla in controfase al passo
   const tailP = new THREE.Group(); tailP.position.set(0, 0.77, -0.18); G.add(tailP);
-  tailP.add(new THREE.Mesh(spine([V(0, 0, 0.02), V(0, -0.03, -0.4), V(0, -0.1, -0.85), V(0, -0.18, -1.3), V(0, -0.22, -1.55)],
+  tailP.add(new THREE.Mesh(spine([V(0, 0, 0.02), V(0, 0.005, -0.4), V(0, -0.005, -0.85), V(0, -0.02, -1.3), V(0, -0.025, -1.55)],
     prof([[0, 0.088, 0.1], [0.2, 0.07, 0.08], [0.5, 0.04, 0.045], [0.8, 0.018, 0.02], [1, 0.004, 0.004]]), 56, 14), mTail));
   // collo e testa: pivot alla base del collo
   const neckP = new THREE.Group(); neckP.position.set(0, 0.75, 0.56); G.add(neckP);
@@ -422,7 +454,7 @@ export function coelophysis(o = {}) {
   const legs = [];
   [-1, 1].forEach((sx, k) => {
     const hip = new THREE.Group(); hip.position.set(sx * 0.085, 0.76, -0.03); G.add(hip);
-    const thighMus = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), mLeg); thighMus.scale.set(0.06, 0.15, 0.1); thighMus.position.set(sx * 0.005, -0.1, 0.03); hip.add(thighMus);
+    const thighMus = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), mLeg); thighMus.scale.set(0.07, 0.13, 0.11); thighMus.position.set(sx * 0.004, -0.05, 0.02); hip.add(thighMus);
     hip.add(new THREE.Mesh(spine([V(0, 0, 0), V(sx * 0.01, -0.15, 0.06), V(0, -0.3, 0.1)], (u) => [0.055 - u * 0.025, 0.055 - u * 0.025], 14, 10), mLeg));
     const knee = new THREE.Group(); knee.position.set(0, -0.3, 0.1); hip.add(knee);
     knee.add(new THREE.Mesh(spine([V(0, 0, 0), V(0, -0.15, -0.03), V(0, -0.3, -0.07)], (u) => [0.03 - u * 0.012, 0.034 - u * 0.014], 14, 10), mLeg));
@@ -437,28 +469,57 @@ export function coelophysis(o = {}) {
     legs.push({ hip, knee, ankle, ball, off: k * Math.PI });
   });
   // braccia corte con tre dita
+  const arms = [];
   [-1, 1].forEach((sx) => {
-    const sh = new THREE.Group(); sh.position.set(sx * 0.075, 0.68, 0.47); sh.rotation.set(0.5, 0, sx * 0.15); G.add(sh);
+    const sh = new THREE.Group(); sh.position.set(sx * 0.075, 0.68, 0.47); sh.rotation.set(0.5, 0, sx * 0.15); G.add(sh); arms.push({ sh, sx });
     sh.add(new THREE.Mesh(spine([V(0, 0, 0), V(sx * 0.01, -0.06, 0.01), V(sx * 0.012, -0.11, 0.0)], (u) => [0.017 - u * 0.006, 0.017 - u * 0.006], 8, 8), mLeg));
-    const el = new THREE.Group(); el.position.set(sx * 0.012, -0.11, 0.0); el.rotation.x = -1.2; sh.add(el);
+    const el = new THREE.Group(); el.position.set(sx * 0.012, -0.11, 0.0); el.rotation.x = -1.2; sh.add(el); arms[arms.length - 1].el = el;
     el.add(new THREE.Mesh(spine([V(0, 0, 0), V(0, -0.05, 0.005), V(0, -0.09, 0.01)], (u) => [0.011 - u * 0.004, 0.011 - u * 0.004], 8, 6), mLeg));
     [-0.25, 0, 0.25].forEach((a) => { const f = new THREE.Mesh(new THREE.ConeGeometry(0.0045, 0.045, 6), mLeg); f.position.set(Math.sin(a) * 0.01, -0.11, 0.01); f.rotation.set(Math.PI, 0, a); el.add(f); });
   });
-  // ciclo del passo: anca, ginocchio, caviglia e dita; il corpo sobbalza due volte per ciclo
-  const cycle = o.cycle ?? 1.3;
+  // ciclo del passo con cinematica inversa: in appoggio il piede resta fermo a terra mentre il corpo avanza
+  // (scorre all'indietro nel riferimento del corpo), in volo si solleva e torna avanti; anca e ginocchio
+  // si ricavano dalla posizione della caviglia (due segmenti), il metatarso si inclina con la fase.
+  const cycle = o.cycle ?? 1.3, duty = 0.58, lift = 0.09, S = cycle * duty;  // S: corsa del piede in appoggio = avanzamento del corpo
+  const L1 = Math.hypot(0.3, 0.1), L2 = Math.hypot(0.3, 0.07), L3 = Math.hypot(0.155, 0.035);
+  const rT = Math.atan2(0.1, 0.3), rS = Math.atan2(-0.07, 0.3), rM = Math.atan2(0.035, 0.155);
+  const sm = (x) => x * x * (3 - 2 * x);
   let ph = 0;
   const pose = () => {
+    const bob = 0.012 * Math.cos(2 * ph + 0.6), hipY = 0.76 + bob;
     legs.forEach(({ hip, knee, ankle, ball, off }) => {
-      const p = ph + off, sw = Math.max(0, Math.cos(p));          // fase di volo: la zampa avanza piegata
-      hip.rotation.x = -0.5 * Math.sin(p);
-      knee.rotation.x = 0.1 + 0.85 * sw;
-      ankle.rotation.x = -0.15 - 0.75 * sw;
-      ball.rotation.x = -(hip.rotation.x + knee.rotation.x + ankle.rotation.x) * (1 - sw) + 0.5 * sw;
+      hip.position.y = hipY;
+      const u = (((ph + off) / (Math.PI * 2)) % 1 + 1) % 1;
+      let bz, by, mA, toe;
+      if (u < duty) {                                   // appoggio
+        const k = u / duty;
+        bz = 0.06 + S * (0.5 - k); by = -hipY + 0.009;
+        mA = -0.05 + 0.75 * sm(Math.max(0, (k - 0.55) / 0.45));   // il tallone si alza prima dello stacco
+        toe = Math.PI / 2;
+      } else {                                          // volo
+        const k = (u - duty) / (1 - duty);
+        bz = 0.06 + S * (-0.5 + sm(k)); by = -hipY + 0.009 + lift * Math.sin(Math.PI * k);
+        mA = 0.7 * (1 - sm(k)) + 0.05 * sm(k) + 0.35 * Math.sin(Math.PI * k);
+        toe = Math.PI / 2 - 0.55 * Math.sin(Math.PI * Math.min(1, k * 1.2));
+      }
+      // caviglia dietro e sopra la "palla" del piede, inclinata di mA
+      const az = bz - L3 * Math.sin(rM + mA), ay = by + L3 * Math.cos(rM + mA);
+      let d = Math.hypot(az, ay); d = Math.min(d, L1 + L2 - 1e-3);
+      const th = Math.atan2(az, -ay);                   // angolo dalla verticale verso l'avanti
+      const al = Math.acos(Math.min(1, Math.max(-1, (L1 * L1 + d * d - L2 * L2) / (2 * L1 * d))));
+      const phT = th + al;                              // ginocchio in avanti
+      const kz = L1 * Math.sin(phT), ky = -L1 * Math.cos(phT);
+      const phS = Math.atan2(az - kz, -(ay - ky));
+      const phM = Math.atan2(bz - az, -(by - ay));
+      const R1 = phT - rT, R2 = phS - rS - R1, R3 = phM - rM - R1 - R2, R4 = toe - Math.PI / 2 - R1 - R2 - R3;
+      hip.rotation.x = -R1; knee.rotation.x = -R2; ankle.rotation.x = -R3; ball.rotation.x = -R4;
     });
-    const bob = 0.015 * Math.cos(2 * ph);
     trunk.position.y = bob; tailP.position.y = 0.77 + bob; neckP.position.y = 0.75 + bob;
-    tailP.rotation.y = Math.sin(ph) * 0.06; tailP.rotation.x = 0.02 * Math.cos(2 * ph);
-    neckP.rotation.y = -Math.sin(ph) * 0.03; neckP.rotation.x = -0.02 * Math.cos(2 * ph);
+    arms.forEach(({ sh, el, sx }) => { sh.position.y = 0.68 + bob; sh.rotation.x = 0.5 + 0.18 * Math.sin(ph + (sx > 0 ? Math.PI : 0)); el.rotation.x = -1.2 - 0.15 * Math.sin(ph + (sx > 0 ? Math.PI : 0) + 0.8); });
+    // il corpo ondeggia sul piede d'appoggio; coda e collo controbilanciano
+    trunk.rotation.z = 0.025 * Math.sin(ph); trunk.rotation.y = 0.02 * Math.sin(ph);
+    tailP.rotation.y = -0.07 * Math.sin(ph - 0.5); tailP.rotation.x = -0.12 + 0.02 * Math.cos(2 * ph);
+    neckP.rotation.y = 0.035 * Math.sin(ph + 0.4); neckP.rotation.x = -0.03 * Math.cos(2 * ph + 1.0);
   };
   G.userData.walk = (dist) => { ph = (dist / Math.max(1e-4, cycle * G.scale.x)) * Math.PI * 2; pose(); };
   G.userData.animate = (t) => { jawP.rotation.x = 0.05 + 0.04 * Math.max(0, Math.sin(t * 0.7)); head.rotation.z = Math.sin(t * 0.9) * 0.04; };
