@@ -175,7 +175,8 @@ function injectDeform(m, U, key = 'origins-deform') {
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>
         uniform float uDfPh, uDfAmp, uDfWaves, uDfHead, uDfZ0, uDfLen, uDfY0, uDfH, uDfMode;
-        uniform vec2 uLegZ; uniform float uLegW, uHipY, uStride, uLift, uBiped, uMidX, uShoulder, uWingY;`)
+        uniform vec2 uLegZ; uniform float uLegW, uHipY, uStride, uLift, uBiped, uMidX, uShoulder, uWingY;
+        uniform float uGait, uDuty, uKnee, uBob, uRoll, uNod, uLateral;`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         if (uDfMode > 3.5) {
           // battito d'ali: le parti oltre la spalla ruotano attorno all'asse del corpo (z)
@@ -188,8 +189,8 @@ function injectDeform(m, U, key = 'origins-deform') {
           }
           float sN = clamp((uDfZ0 - transformed.z) / uDfLen, 0.0, 1.0);
           transformed.y += uDfHead * uDfLen * 0.1 * sin(uDfPh - sN * 3.0) * sN;
-        } else if (uDfMode > 2.5) {
-          // camminata quadrupede a diagonali (o bipede alternata): zampe riconosciute per zona (anteriore/posteriore, lato)
+        } else if (uDfMode > 2.5 && uLateral < 0.5) {
+          // passo classico: bipede alternato o quadrupede a diagonali, zampe ruotate all'anca
           float left = transformed.x < uMidX ? 1.0 : 0.0;
           float dF = abs(transformed.z - uLegZ.x), dR = abs(transformed.z - uLegZ.y);
           float isF = dF < dR ? 1.0 : 0.0;
@@ -203,6 +204,50 @@ function injectDeform(m, U, key = 'origins-deform') {
           transformed.z = pz + q.x; transformed.y = uHipY + q.y + max(0.0, cos(ph)) * uLift * w;
           float sN = clamp((uDfZ0 - transformed.z) / uDfLen, 0.0, 1.0);
           transformed.x += uDfAmp * uDfLen * (uDfHead + (1.0 - uDfHead) * sN * sN) * sin(uDfPh - sN * uDfWaves * 6.28318);
+        } else if (uDfMode > 2.5) {
+          // quadrupede: passo a quattro tempi a sequenza laterale (posteriore sx, anteriore sx, posteriore dx, anteriore dx),
+          // appoggio per ~2/3 del ciclo con il piede che arretra a velocità costante (fermo rispetto al suolo),
+          // ritorno in volo con ginocchio flesso; corpo che sale e scende a ogni appoggio, rollio e cenno del capo
+          float left = transformed.x < uMidX ? 1.0 : 0.0;
+          float dF = abs(transformed.z - uLegZ.x), dR = abs(transformed.z - uLegZ.y);
+          float isF = dF < dR ? 1.0 : 0.0;
+          float zone = 1.0 - smoothstep(uLegW * 0.55, uLegW, min(dF, dR));
+          float w = clamp((uHipY - transformed.y) / max(uHipY - uDfY0, 1e-5), 0.0, 1.0) * zone;
+          float off = (left > 0.5 ? 0.0 : 0.5) + (isF > 0.5 ? 0.25 : 0.0);
+          float u = fract(uGait / 6.28318 + off);
+          float st = u < uDuty ? 1.0 : 0.0;
+          float sw = clamp((u - uDuty) / (1.0 - uDuty), 0.0, 1.0);
+          // angolo all'anca: +stride (avanti) -> -stride in appoggio (lineare), ritorno morbido in volo
+          float ang = st > 0.5 ? mix(1.0, -1.0, u / uDuty) : mix(-1.0, 1.0, 0.5 - 0.5 * cos(sw * 3.14159));
+          float lift = st > 0.5 ? 0.0 : sin(sw * 3.14159);
+          float pz = isF > 0.5 ? uLegZ.x : uLegZ.y;
+          float legL = uHipY - uDfY0;
+          // ginocchio (polso/garretto): la parte bassa si piega all'indietro durante il volo
+          float kneeY = uDfY0 + legL * 0.42;
+          float wk = (1.0 - smoothstep(kneeY - legL * 0.08, kneeY + legL * 0.08, transformed.y)) * zone;
+          float b = -uKnee * lift * wk, cb = cos(b), sb = sin(b);
+          vec2 qk = vec2(transformed.z - pz, transformed.y - kneeY);
+          qk = vec2(cb * qk.x - sb * qk.y, sb * qk.x + cb * qk.y);
+          transformed.z = mix(transformed.z, pz + qk.x, wk); transformed.y = mix(transformed.y, kneeY + qk.y, wk);
+          float a = uStride * ang * w, c = cos(a), s = sin(a);
+          vec2 q = vec2(transformed.z - pz, transformed.y - uHipY);
+          q = vec2(c * q.x - s * q.y, s * q.x + c * q.y);
+          transformed.z = pz + q.x; transformed.y = uHipY + q.y + lift * uLift * w;
+          // corpo: due abbassamenti per mezzo ciclo (quattro appoggi), rollio verso la zampa a terra; i piedi non si muovono
+          float body = 1.0 - w;
+          float gp = uGait;
+          transformed.y += body * uBob * legL * (0.5 + 0.5 * cos(gp * 4.0));
+          float roll = uRoll * sin(gp) * body;
+          vec2 qr = vec2(transformed.x - uMidX, transformed.y - uHipY);
+          transformed.x = uMidX + qr.x * cos(roll) - qr.y * sin(roll);
+          transformed.y = uHipY + qr.x * sin(roll) + qr.y * cos(roll);
+          // capo: oltre le zampe anteriori, cenno e lieve oscillazione laterale
+          float hz = clamp((transformed.z - uLegZ.x) / max(uDfZ0 - uLegZ.x, 1e-5), 0.0, 1.0) * body;
+          transformed.y += uNod * legL * hz * sin(gp * 2.0 + 0.6);
+          transformed.x += uNod * 0.6 * legL * hz * sin(gp + 1.2);
+          // coda: oscillazione che segue il passo
+          float sN = clamp((uLegZ.y - transformed.z) / max(uLegZ.y - (uDfZ0 - uDfLen), 1e-5), 0.0, 1.0) * body;
+          transformed.x += uDfAmp * uDfLen * sN * sN * sin(gp - sN * 2.0);
         } else if (uDfMode < 1.5) {
           float sN = clamp((uDfZ0 - transformed.z) / uDfLen, 0.0, 1.0);
           float env = uDfHead + (1.0 - uDfHead) * sN * sN;
@@ -262,6 +307,9 @@ function instance(id, ref, opts = {}) {
       uHipY: { value: legs?.hip ?? 0 }, uStride: { value: cfg.walk?.stride ?? 0.4 }, uLift: { value: (legs?.legLen ?? 0) * (cfg.walk?.lift ?? 0.15) },
       uBiped: { value: legs?.biped ? 1 : 0 }, uMidX: { value: L.center.x },
       uShoulder: { value: L.size.x * (cfg.fly?.shoulder ?? 0.07) }, uWingY: { value: L.center.y },
+      uGait: { value: 0 }, uDuty: { value: cfg.walk?.duty ?? 0.65 }, uKnee: { value: cfg.walk?.knee ?? 0.6 },
+      uBob: { value: cfg.walk?.bob ?? 0.025 }, uRoll: { value: cfg.walk?.roll ?? 0.025 }, uNod: { value: cfg.walk?.nod ?? 0.03 },
+      uLateral: { value: legs && !legs.biped && cfg.walk?.gait === 'lateral' ? 1 : 0 },
     };
     L.parts.forEach(({ g, m }) => {
       const mm = Array.isArray(m) ? m.map((x) => tintMaterial(deformable(x, U), cfg.material?.tint && opts.tint, cfg.material?.tint_gain))
@@ -271,11 +319,19 @@ function instance(id, ref, opts = {}) {
       inner.add(me);
     });
     const ph = (opts.phase || 0) * 6.28318, f = (sw.freq ?? 1) * 6.28318;
-    animate = (t, k = 1) => { U.uDfPh.value = t * f * k + ph; };
-    if (legs) {
-      // il passo segue la distanza percorsa (in unità del mondo): i piedi non scivolano
+    // fase del passo (uGait) separata dall'ondulazione (uDfPh): animate(t) non deve sovrascrivere il passo dato da walk(dist)
+    let walked = false;
+    const lateral = U.uLateral.value > 0.5;
+    animate = (t, k = 1) => { U.uDfPh.value = t * f * k + ph; if (!walked) U.uGait.value = U.uDfPh.value; };
+    if (legs && !lateral) {
+      // passo classico (capitoli precedenti, comportamento invariato)
       const stepLen = () => 2 * legs.legLen * inner.scale.x * W.scale.x * Math.sin(U.uStride.value);
       W.userData.walk = (dist) => { U.uDfPh.value = (dist / Math.max(1e-4, stepLen())) * 6.28318 + ph; };
+    } else if (legs) {
+      // il passo segue la distanza percorsa (in unità del mondo): i piedi in appoggio non scivolano.
+      // quadrupede: in appoggio il piede copre 2·L·sin(stride) in una frazione "duty" del ciclo
+      const stepLen = () => 2 * legs.legLen * inner.scale.x * W.scale.x * Math.sin(U.uStride.value) / U.uDuty.value;
+      W.userData.walk = (dist) => { walked = true; U.uGait.value = (dist / Math.max(1e-4, stepLen())) * 6.28318 + ph; };
     }
   }
   // adattamento: stessa lunghezza (asse z) del riferimento, appoggiato alla sua base, centrato

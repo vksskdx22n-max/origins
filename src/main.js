@@ -151,7 +151,7 @@ if (!RENDER) {
 let wav = null;
 window.ORIGINS = {
   version: data.meta.version,
-  debug: () => ({ post, scenes, renderer, modelInfo }),
+  debug: () => ({ post, scenes, renderer, modelInfo, camera }),
   duration: timeline.duration,
   frame: (i, fps) => { frameAt(i / fps); return true; },
   renderAudio: async () => { wav = await renderOffline(data, timeline); return wav.length; },

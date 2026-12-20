@@ -295,8 +295,12 @@ export class MesoScene {
   // ------------------------------------------------------------ mare giurassico
   _sea() {
     const S = this.sets[1], C = this.cfg.sea, r = this.rng;
-    S.background = C3(C.water_deep);
     S.fog = new THREE.FogExp2(C.water_top, C.fog_d);
+    // sfondo: gradiente verticale (chiaro verso la superficie, scuro verso il fondo), senza bande nette all'orizzonte
+    S.add(new THREE.Mesh(new THREE.SphereGeometry(400, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false,
+      uniforms: { uTop: { value: C3(C.water_top) }, uDeep: { value: C3(C.water_deep) } },
+      vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); vec4 p = projectionMatrix*modelViewMatrix*vec4(position,1.0); gl_Position = p.xyww; }',
+      fragmentShader: 'varying vec3 vD; uniform vec3 uTop, uDeep; void main(){ float y = vD.y; vec3 c = mix(uDeep, uTop, smoothstep(-0.55, 0.05, y)); c = mix(c, uTop * 1.25, smoothstep(0.05, 0.6, y)); gl_FragColor = vec4(c, 1.0); }' })));
     // fondale lontano (profondità), luce dall'alto
     const fg = new THREE.PlaneGeometry(500, 500, 100, 100); fg.rotateX(-Math.PI / 2);
     const fp = fg.attributes.position;
@@ -308,14 +312,15 @@ export class MesoScene {
     const dl = new THREE.DirectionalLight('#e8f8ff', 1.6); dl.position.set(3, 20, 6); S.add(dl);
     // superficie vista da sotto
     const sg = new THREE.PlaneGeometry(600, 600); sg.rotateX(Math.PI / 2);
-    this.surfU = { uTime: { value: 0 } };
+    this.surfU = { uTime: { value: 0 }, uFog: { value: C3(C.water_top) }, uFogD: { value: C.fog_d } };
     const surf = new THREE.Mesh(sg, new THREE.ShaderMaterial({ uniforms: this.surfU, side: THREE.DoubleSide, fog: false,
       vertexShader: 'varying vec3 vW; void main(){ vec4 w = modelMatrix*vec4(position,1.0); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }',
-      fragmentShader: `varying vec3 vW; uniform float uTime;
-        void main(){ float d = length(vW.xz - cameraPosition.xz);
+      fragmentShader: `varying vec3 vW; uniform float uTime, uFogD; uniform vec3 uFog;
+        void main(){ float d = length(vW - cameraPosition);
           float r = sin(vW.x * 0.7 + uTime) * sin(vW.z * 0.6 - uTime * 0.8) * 0.5 + 0.5;
-          vec3 c = mix(vec3(0.55, 0.85, 0.9), vec3(0.16, 0.48, 0.6), smoothstep(10.0, 120.0, d)) * (0.85 + 0.3 * r);
-          gl_FragColor = vec4(c, 1.0); }` }));
+          vec3 c = vec3(0.55, 0.85, 0.9) * (0.85 + 0.3 * r);
+          // la superficie si perde nella torbidità come tutto il resto (prima finiva con uno stacco netto)
+          gl_FragColor = vec4(mix(c, uFog, 1.0 - exp(-pow(uFogD * 0.8 * d, 2.0))), 1.0); }` }));
     surf.position.y = 22; S.add(surf);
     const rayMat = new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
@@ -330,18 +335,21 @@ export class MesoScene {
     S.add(this.seaMotes);
     this.ichthys = Array.from({ length: 4 }, (_, i) => {
       const c = creature('ichthyosaurus', () => MZ.ichthyosaur({ len: 2.6 }), { phase: i * 0.23 });
-      c.userData.ph = i * 1.7; c.userData.rad = 5 + i * 2.2; c.userData.h = 4.5 + (i % 2) * 2.5; c.userData.sp = 0.32 - i * 0.04;
+      c.userData.ph = i * 1.7; c.userData.lane = C.ichthy_lanes[i % C.ichthy_lanes.length];
       S.add(c); return c;
     });
     this.ammos = Array.from({ length: C.ammonites }, (_, i) => {
-      const a = MZ.ammonite(0.25 + r() * 0.4, ['#b89a6a', '#a8805a', '#c8aa7a'][i % 3]);
-      a.userData.p = new THREE.Vector3((r() - 0.5) * 30, 1 + r() * 12, -6 + (r() - 0.5) * 24); a.userData.ph = r() * 6.28;
+      const a = MZ.ammonite(0.25 + r() * 0.3, ['#b89a6a', '#a8805a', '#c8aa7a'][i % 3]);
+      const [lo, hi] = C.ammo_box;
+      a.userData.p = new THREE.Vector3(lo[0] + r() * (hi[0] - lo[0]), lo[1] + r() * (hi[1] - lo[1]), lo[2] + r() * (hi[2] - lo[2]));
+      a.userData.ph = r() * 6.28; a.userData.dir = r() * Math.PI * 2;
       S.add(a); return a;
     });
     const ns = this.n(C.school);
     this.school = new THREE.InstancedMesh(CR.fishGeometry(0.35, 0.05), new THREE.MeshStandardMaterial({ color: '#c8d4d4', metalness: 0.4, roughness: 0.35, side: THREE.DoubleSide }), ns);
     this.school.frustumCulled = false;
-    this.schoolData = Array.from({ length: ns }, () => ({ a: r() * Math.PI * 2, r: 2.5 + r() * 2.5, y: (r() - 0.5) * 2.5, w: 0.4 + r() * 0.15, o: [(r() - 0.5) * 2, (r() - 0.5) * 2] }));
+    // posizione di ogni pesce nell'ellissoide del banco (coordinate di rotta: avanti, su, lato), con una piccola deriva propria
+    this.schoolData = Array.from({ length: ns }, () => { const d = inSphere(r); return { o: d, ph: r() * 6.28, w: 0.3 + r() * 0.4, k: 0.85 + r() * 0.3 }; });
     S.add(this.school);
   }
 
@@ -499,19 +507,41 @@ export class MesoScene {
     if (this.cur === 1) {
       this.floor.material.uniforms.uTime.value = t; this.surfU.uTime.value = t;
       P(this.seaMotes, 0.35);
+      const C = this.cfg.sea, ip = [];
       this.ichthys.forEach((c) => {
         c.visible = s.r_ichthy > 0.01; if (!c.visible) return;
-        const u = c.userData, a = t * u.sp + u.ph;
-        c.position.set(Math.cos(a) * u.rad, u.h + Math.sin(t * 0.5 + u.ph) * 0.6, Math.sin(a) * u.rad - 6);
-        c.rotation.set(Math.cos(t * 0.5 + u.ph) * 0.08, -a, Math.sin(t * 0.3) * 0.1);
-        c.userData.animate(t);
+        const u = c.userData, [A, B, [p0, p1]] = u.lane, k = Math.min(1, Math.max(0, (s.r_ichthy_p - p0) / (p1 - p0)));
+        // traversata con curva dolce e lieve risalita; muso nella direzione del moto
+        const bend = Math.sin(k * Math.PI) * 1.5;
+        const x = A[0] + (B[0] - A[0]) * k, z = A[2] + (B[2] - A[2]) * k + bend, y = A[1] + (B[1] - A[1]) * k + Math.sin(t * 0.6 + u.ph) * 0.25;
+        const dx = B[0] - A[0], dz = (B[2] - A[2]) + Math.cos(k * Math.PI) * Math.PI * 1.5;
+        c.position.set(x, y, z);
+        c.rotation.set(Math.cos(t * 0.6 + u.ph) * 0.05, Math.atan2(dx, dz), 0);
+        c.userData.animate(t, C.ichthy_beat);
+        ip.push(c.position);
       });
-      this.ammos.forEach((a) => { const u = a.userData; a.position.set(u.p.x + Math.sin(t * 0.2 + u.ph) * 0.5, u.p.y + Math.sin(t * 0.5 + u.ph) * 0.2, u.p.z); a.rotation.set(0, u.ph + t * 0.1, Math.sin(t + u.ph) * 0.1); });
+      this.ammos.forEach((a) => {
+        const u = a.userData, q = t * C.ammo_pulse + u.ph / 6.28, adv = (q - Math.sin(q * 6.28318) / 6.28318) * C.ammo_step;
+        // conchiglia in avanti: il getto spinge all'indietro rispetto ai tentacoli; la corsa resta limitata (va e torna)
+        const run = Math.sin(adv * 0.25) * 2.5, dx = Math.sin(u.dir), dz = Math.cos(u.dir);
+        a.position.set(u.p.x + dx * run, u.p.y + Math.sin(t * 0.4 + u.ph) * 0.15, u.p.z + dz * run);
+        a.rotation.set(0, u.dir + (Math.cos(adv * 0.25) < 0 ? Math.PI : 0), Math.sin(t * 0.8 + u.ph) * 0.06);
+      });
+      // banco: il centro vaga lentamente, i pesci seguono la rotta, si aprono attorno agli ittiosauri vicini
+      const [cx, cy, cz] = C.school_c, [wx, wy, wz] = C.school_wander, [ax, ay, az] = C.school_axes;
+      const cen = this._v.set(cx + wx * Math.sin(t * 0.13), cy + wy * Math.sin(t * 0.21), cz + wz * Math.sin(t * 0.09 + 1)).clone();
+      let hx = wx * 0.13 * Math.cos(t * 0.13), hz = wz * 0.09 * Math.cos(t * 0.09 + 1); const hl = Math.hypot(hx, hz) || 1; hx /= hl; hz /= hl;
+      const yaw = Math.atan2(hx, hz);
       this.schoolData.forEach((f, i) => {
-        const ang = f.a + t * f.w;
-        const x = Math.cos(ang) * f.r + f.o[0] + 4, z = Math.sin(ang) * f.r + f.o[1] - 10, y = 8 + f.y + Math.sin(t + i) * 0.2;
-        this._e.set(0, -ang + Math.sin(t * 8 + i) * 0.15, 0); this._q.setFromEuler(this._e);
-        this._m4.compose(this._v.set(x, y, z), this._q, this._s.set(1, 1, 1));
+        const [o0, o1, o2] = f.o, fw = o0 * ax + Math.sin(t * f.w + f.ph) * 0.3, up = o1 * ay + Math.sin(t * f.w * 1.3 + f.ph) * 0.15, sd = o2 * az;
+        let x = cen.x + hx * fw + hz * sd, y = cen.y + up, z = cen.z + hz * fw - hx * sd;
+        let fy = yaw;
+        ip.forEach((p) => {
+          const ex = x - p.x, ey = y - p.y, ez = z - p.z, d = Math.hypot(ex, ey, ez);
+          if (d < C.school_flee) { const push = (C.school_flee - d) * 1.1 / (d || 1); x += ex * push; y += ey * push * 0.6; z += ez * push; fy += Math.atan2(ex, ez) * 0.15 * (C.school_flee - d) / C.school_flee; }
+        });
+        this._e.set(0, fy + Math.sin(t * 9 * f.k + f.ph) * 0.12, 0); this._q.setFromEuler(this._e);
+        this._m4.compose(this._v.set(x, y, z), this._q, this._s.set(f.k, f.k, f.k));
         this.school.setMatrixAt(i, this._m4);
       });
       this.school.instanceMatrix.needsUpdate = true;

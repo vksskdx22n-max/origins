@@ -153,7 +153,7 @@ MODELS = {
         "license": CC_BY, "chapters": ["c6"],
         "forward": "+z", "up": "+y", "yaw_deg": 0, "fit_scale": 1.0,
         "anim": "walk", "swim": {"amp": 0.02, "freq": 0.3, "waves": 0.5, "head": 0.1},
-        "walk": {"stride": 0.32, "lift": 0.12},
+        "walk": {"gait": "lateral", "stride": 0.3, "lift": 0.1, "duty": 0.65, "knee": 0.7, "bob": 0.02, "roll": 0.02, "nod": 0.025},
         "max_tris": 40000, "tex": 1024,
     },
     # ---- piante (kind "plant"): istanziate a centinaia, base al suolo, altezza normalizzata a 1 nel motore

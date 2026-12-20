@@ -79,7 +79,15 @@ SCENE = {
         {"sky_top": "#4a74b0", "sky_hor": "#f0d0a0", "sun": "#ffe0b0", "sun_i": 1.0, "sun_dir": [0.85, 0.22, 0.3], "hemi_sky": "#9ab0c8", "hemi_gr": "#3a3a2a", "fog": "#e0c8a8", "fog_d": 0.0035, "ga": "#7a6a50", "gb": "#a08a68", "water": "#3a6a80", "green": 0.5},
         {"sky_top": "#5a86b8", "sky_hor": "#d8d0b0", "sun": "#fff0d0", "sun_i": 0.95, "sun_dir": [0.55, 0.3, -0.75], "hemi_sky": "#9ab8c8", "hemi_gr": "#2a3420", "fog": "#b8b8a0", "fog_d": 0.005, "ga": "#4e4a34", "gb": "#6a6444", "water": "#2a5a62", "green": 0.85},
     ],
-    "sea": {"water_top": "#2a7a98", "water_deep": "#0a2a40", "fog_d": 0.022, "light": "#9ad0d8", "school": 260, "ammonites": 26, "motes": 3000},
+    "sea": {"water_top": "#2a7a98", "water_deep": "#0a2a40", "fog_d": 0.022, "light": "#9ad0d8", "school": 260, "ammonites": 9, "motes": 3000,
+            # banco: centro che vaga (m), semiassi lungo la rotta / in alto / di lato, distanza di fuga dall'ittiosauro
+            "school_c": [4, 7.5, -10], "school_wander": [6, 1.2, 4], "school_axes": [3.2, 1.1, 1.8], "school_flee": 3.5,
+            # ittiosauri: corsie che attraversano l'inquadratura durante la scena (da, a, quota, frazione della scena)
+            "ichthy_lanes": [[[-14, 5.0, 3], [14, 5.4, 2], [0.15, 0.8]], [[16, 6.5, -4], [-16, 6.0, -5], [0.0, 1.0]],
+                             [[-20, 4.0, -12], [20, 4.6, -13], [0.0, 1.0]], [[20, 8.5, -19], [-20, 8.0, -18], [0.3, 1.0]]],
+            "ichthy_beat": 1.6,
+            # ammoniti: poche, a mezz'acqua sotto il banco, avanzano a scatti con la conchiglia in avanti (propulsione a getto)
+            "ammo_box": [[-10, 1.0, -14], [10, 4.0, 2]], "ammo_pulse": 0.45, "ammo_step": 0.6},
     "planet_colors": {"crust": "#7a6a48", "crust_b": "#a8925e", "lava_a": "#ff5a12", "lava_b": "#ffd27a",
                       "ocean": "#163c62", "shallow": "#2c7a86", "steam": "#f0f0f0", "atmo": "#8ab8ff", "atmo_late": "#7fb0ff"},
     "sun_dir": [0.8, 0.3, 0.52],
@@ -111,7 +119,7 @@ SCENE = {
 
 DEFAULTS = {
     "r_set": 0.0, "r_mood": 0.0, "r_coelo": 0.0, "r_coelo_x": -172.0, "r_mammal": 0.0,
-    "r_sauro": 0.0, "r_sauro_x": -30.0, "r_hunt": 0.0, "r_hunt_p": 0.0, "r_ichthy": 0.0, "r_ptero": 0.0,
+    "r_sauro": 0.0, "r_sauro_x": -30.0, "r_hunt": 0.0, "r_hunt_p": 0.0, "r_ichthy": 0.0, "r_ichthy_p": 0.0, "r_ptero": 0.0,
     "r_archae": 0.0, "r_archae_p": 0.0, "r_flowers": 0.0, "r_trike": 0.0, "r_trike_x": -14.0, "r_meteor": 0.0,
     "r_pvis": 0.0, "r_rift": 0.0, "r_camp": 0.0, "r_dust": 0.0, "r_flies": 0.0,
     "r_tracks": 0.0, "r_coelo_z": 0.0, "r_mammal_run": 0.0, "r_stego": 0.0, "r_stego_x": -30.0,
@@ -218,7 +226,7 @@ BEATS = [
      "deep": "Gli ittiosauri comparvero all'inizio del Triassico e raggiunsero nel Giurassico una forma idrodinamica sorprendentemente simile a quella di delfini e tonni, un classico esempio di evoluzione convergente. Fossili di femmine con embrioni dimostrano che partorivano piccoli vivi. Intorno a loro nuotavano le ammoniti, molluschi con la conchiglia a spirale.",
      "sources": ["motani2005"],
      "keys": merge(cut([0, 4, 14], [0, 5, -4]), only(r_ichthy=1), k0(r_set=1),
-                   {"drift": [[0.0, 1.0, "linear"]]},
+                   {"drift": [[0.0, 1.0, "linear"]], "r_ichthy_p": [[0.0, 0, "linear"], [1.0, 1, "linear"]]},
                    cam(1.0, [-6, 5, 9]), look(1.0, [0, 5.5, -6]), fades())},
 
     {"id": "cielo", "dur": 10,
