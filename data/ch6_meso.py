@@ -238,7 +238,7 @@ BEATS = [
      "deep": "Archaeopteryx, dai calcari di Solnhofen in Germania (circa 150 milioni di anni fa), unisce caratteri di dinosauro teropode e di uccello. Dagli anni Novanta, in Cina, sono stati scoperti molti dinosauri piumati non volatori: le piume comparvero prima del volo. Che Archaeopteryx sapesse volare battendo le ali o solo planare è ancora discusso.",
      "sources": ["foth2014"],
      "keys": merge(cut([JX - 0.5, 1.5, JZ - 27.1], [JX + 0.8, 1.5, JZ - 29.2]), only(r_archae=1), k0(r_set=0, r_mood=8, fov=24),
-                   {"r_archae_p": [[0.0, 0, "linear"], [1.0, 1, "linear"]], "drift": [[0.0, 0.15, "linear"]]},
+                   {"r_archae_p": [[0.0, 0, "linear"], [1.0, 0.6, "linear"]], "drift": [[0.0, 0.15, "linear"]]},
                    cam(1.0, [JX - 0.1, 1.5, JZ - 27.6]), look(1.0, [JX + 0.9, 1.5, JZ - 29.4]), fades())},
 
     {"id": "fiori", "dur": 14,
