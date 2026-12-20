@@ -93,7 +93,7 @@ function analyseLegs(L) {
     const p = g.attributes.position;
     for (let i = 0; i < p.count; i += 2) {
       const y = p.getY(i), z = p.getZ(i);
-      all.push([y, z]);
+      all.push([y, z, p.getX(i)]);
       if (y < y0 + size.y * 0.05 && z > box.min.z + len * 0.3) feet.push(z);
     }
   });
@@ -106,8 +106,12 @@ function analyseLegs(L) {
     if (n0) c0 = s0 / n0; if (n1) c1 = s1 / n1;
   }
   const front = Math.max(c0, c1), rear = Math.min(c0, c1), mid = (front + rear) / 2;
+  // ventre: punto più basso sulla linea mediana (le zampe stanno ai lati; un arto a metà passo
+  // sotto il centro del corpo non va scambiato per la pancia)
+  const band = all.filter(([, z]) => Math.abs(z - mid) < len * 0.04);
+  const xs = band.map((v) => v[2]).sort((a, b) => a - b), cx = xs.length ? xs[xs.length >> 1] : 0;
   let belly = Infinity;
-  all.forEach(([y, z]) => { if (Math.abs(z - mid) < len * 0.04) belly = Math.min(belly, y); });
+  band.forEach(([y, , x]) => { if (Math.abs(x - cx) < size.x * 0.08) belly = Math.min(belly, y); });
   if (!isFinite(belly)) belly = y0 + size.y * 0.2;
   const legLen = Math.max(1e-4, belly - y0);
   return { front, rear, hip: belly + legLen * 0.1, legLen, width: Math.min(len * 0.14, (front - rear) * 0.42) };

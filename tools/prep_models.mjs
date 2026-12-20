@@ -5,7 +5,7 @@
 // Uscita: docs/assets/models/<id>.glb  (semplificato, texture WebP ridimensionate, compressione meshopt)
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extensions';
-import { dedup, prune, weld, simplify, textureCompress, resample, flatten, join } from '@gltf-transform/functions';
+import { dedup, prune, weld, simplify, textureCompress, resample, flatten, join, metalRough } from '@gltf-transform/functions';
 import { MeshoptSimplifier, MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
 import sharp from 'sharp';
 import { execFileSync } from 'node:child_process';
@@ -46,6 +46,26 @@ function countTris(doc) {
   return Math.round(n);
 }
 
+// alcuni export ripetono la stessa superficie più volte (strati sovrapposti con UV diverse):
+// si tiene la prima copia di ogni triangolo, altrimenti il semplificatore non riesce a ridurre nulla
+function dropDuplicateTris(doc) {
+  let removed = 0;
+  for (const m of doc.getRoot().listMeshes()) for (const pr of m.listPrimitives()) {
+    const pos = pr.getAttribute('POSITION'), idx = pr.getIndices();
+    if (!idx) continue;
+    const key = (i) => pos.getElement(i, []).map((x) => x.toFixed(4)).join(',');
+    const seen = new Set(), keep = [];
+    for (let t = 0; t < idx.getCount(); t += 3) {
+      const ii = [idx.getScalar(t), idx.getScalar(t + 1), idx.getScalar(t + 2)];
+      const k = ii.map(key).sort().join('|');
+      if (seen.has(k)) { removed++; continue; }
+      seen.add(k); keep.push(...ii);
+    }
+    idx.setArray(new Uint32Array(keep));
+  }
+  return removed;
+}
+
 async function prep(id, input) {
   const cfg = REG[id];
   if (!cfg) throw new Error(`id sconosciuto: ${id} (registro: ${Object.keys(REG).join(', ')})`);
@@ -55,20 +75,28 @@ async function prep(id, input) {
   });
   const src = findModel(input);
   const doc = await io.read(src);
+  // sorgenti che sono scene intere (terreno, fondali, comparse): si tengono solo i nodi dell'animale
+  if (cfg.keep_nodes) {
+    const keep = new RegExp(cfg.keep_nodes);
+    for (const n of doc.getRoot().listNodes()) if (n.getMesh() && !keep.test(n.getName())) n.setMesh(null);
+  }
   const before = countTris(doc);
   const skinned = doc.getRoot().listSkins().length > 0;
-  await doc.transform(dedup(), prune(), resample());
+  // three.js non legge più KHR_materials_pbrSpecularGlossiness: conversione a metallic-roughness
+  await doc.transform(metalRough(), dedup(), prune(), resample());
   if (!skinned) await doc.transform(flatten(), join());
+  if (cfg.dedup_tris) console.log(`   triangoli duplicati rimossi: ${dropDuplicateTris(doc)}`);
   await doc.transform(weld());
   const tris = countTris(doc);
   if (tris > cfg.max_tris) {
     // normali per faccia impediscono la saldatura dei vertici: si tolgono (il motore le ricalcola lisce)
-    for (const m of doc.getRoot().listMeshes()) for (const pr of m.listPrimitives()) pr.setAttribute('NORMAL', null);
+    for (const m of doc.getRoot().listMeshes()) for (const pr of m.listPrimitives()) { pr.setAttribute('NORMAL', null); pr.setAttribute('TANGENT', null); }
     await doc.transform(weld());
     // il rapporto si applica a ogni primitiva; si ripete finché si rientra nel budget
     for (let k = 0; k < 4 && countTris(doc) > cfg.max_tris; k++) {
       const ratio = Math.max(0.005, cfg.max_tris / countTris(doc));
       await doc.transform(simplify({ simplifier: MeshoptSimplifier, ratio, error: 0.002 + k * 0.004, lockBorder: false }));
+      if (process.env.PREP_DEBUG) console.log(`   simplify ${k}: ${countTris(doc)}`);
     }
   }
   await doc.transform(

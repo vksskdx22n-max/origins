@@ -95,6 +95,8 @@ MODELS = {
         "anim": "walk", "swim": {"amp": 0.015, "freq": 0.2, "waves": 0.5, "head": 0.3},
         "walk": {"stride": 0.3, "lift": 0.1},
         "max_tris": 70000, "tex": 1024,
+        "keep_nodes": r"^Object_1[012]$",  # il file è una scena: terreno, erba, fondale e uccelli esclusi
+        "dedup_tris": True,  # la pelle è ripetuta 4 volte (strati con UV diverse ma stessa tessitura)
     },
     "allosaurus": {
         "species": "Allosaurus fragilis", "title": "Allosaurus", "author": "PAndras",
