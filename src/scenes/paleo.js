@@ -9,6 +9,7 @@ import { NOISE3D } from '../glsl.js';
 import { particleSystem, floorMat } from './life.js';
 import * as CR from '../creatures.js';
 import { creature } from '../models.js';
+import { SunShadow, SHADOW_PARS, shadowsOn } from '../shadows.js';
 
 const C3 = (h) => new THREE.Color(h);
 
@@ -32,12 +33,15 @@ function mergeByMaterial(groups) {
 }
 
 const TERR_VERT = /* glsl */ `varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`;
+// terreno: normali lisce per vertice (le normali da derivate mostravano gli spigoli dei triangoli della griglia)
+const TERRN_VERT = /* glsl */ `varying vec3 vW; varying vec3 vN; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * w; }`;
 const TERR_FRAG = /* glsl */ `
   ${NOISE3D}
   uniform vec3 uA, uB, uSunDir, uSunCol, uHs, uHg, uFog; uniform float uSunI, uFogD, uGreen, uAsh, uTime;
-  varying vec3 vW;
+  varying vec3 vW; varying vec3 vN;
+  ${SHADOW_PARS}
   void main() {
-    vec3 n = normalize(cross(dFdx(vW), dFdy(vW))); if (n.y < 0.0) n = -n;
+    vec3 n = normalize(vN);
     float k = snoise(vW * 0.05) * 0.5 + snoise(vW * 0.3) * 0.3;
     vec3 c = mix(uA, uB, clamp(k + 0.5, 0.0, 1.0));
     float sand = smoothstep(0.6, 0.0, vW.y);
@@ -45,7 +49,7 @@ const TERR_FRAG = /* glsl */ `
     float moss = smoothstep(-0.2, 0.5, snoise(vW * 0.12) + uGreen * 1.2 - 0.6) * uGreen * (1.0 - sand * 0.7);
     c = mix(c, vec3(0.16, 0.3, 0.1) * (0.8 + 0.4 * k), moss);
     c = mix(c, vec3(0.28, 0.27, 0.26) * (0.8 + 0.3 * k), uAsh);
-    float nd = max(dot(n, uSunDir), 0.0);
+    float nd = max(dot(n, uSunDir), 0.0) * sunShadow(vW + n * 0.05);
     vec3 col = c * (uSunCol * nd * uSunI + mix(uHg, uHs, n.y * 0.5 + 0.5) * 0.9);
     float d = length(vW - cameraPosition);
     gl_FragColor = vec4(mix(col, uFog, 1.0 - exp(-pow(uFogD * d, 2.0))), 1.0);
@@ -97,6 +101,12 @@ export class PaleoScene {
     g.computeVertexNormals();
     this.seaFloor = new THREE.Mesh(g, floorMat({ a: '#6a604a', b: '#a8987a', fog: C.water_c, light: C.light, fogD: 0.03, caus: 1.3 }));
     S.add(this.seaFloor);
+    // ombre sul fondale: luce dall'alto (stessa direzione dell'illuminazione del fondale), morbide sott'acqua
+    this.seaSun = new THREE.DirectionalLight('#ffffff', 0); S.add(this.seaSun); S.add(this.seaSun.target);
+    this.seaShadow = new SunShadow(this.seaSun, this.preset.shadow_map || 0, 14);
+    this.seaShadow.setDir(new THREE.Vector3(0.2, 1.0, 0.1));
+    this.seaShadow.uniforms.uShadowDark.value = 0.5;
+    Object.assign(this.seaFloor.material.uniforms, this.seaShadow.uniforms);
     S.add(new THREE.AmbientLight('#7ab0b8', 0.9));
     const dl = new THREE.DirectionalLight('#e8f4f0', 1.3); dl.position.set(3, 20, 8); S.add(dl);
     // raggi di luce
@@ -147,6 +157,7 @@ export class PaleoScene {
     this.schoolData = Array.from({ length: ns }, () => ({ a: r() * Math.PI * 2, r: 3 + r() * 3, y: (r() - 0.5) * 3, w: 0.35 + r() * 0.15, o: [(r() - 0.5) * 2, (r() - 0.5) * 2] }));
     this.devon.add(this.school);
     S.add(this.devon);
+    shadowsOn(this.cambrian, true, true); shadowsOn(this.devon, true, true);
     this._m4 = new THREE.Matrix4(); this._q = new THREE.Quaternion(); this._e = new THREE.Euler();
   }
 
@@ -170,7 +181,11 @@ export class PaleoScene {
     g.computeVertexNormals();
     this.tU = { uA: { value: C3('#000') }, uB: { value: C3('#000') }, uSunDir: { value: new THREE.Vector3(0.4, 0.5, 0.75).normalize() }, uSunCol: { value: C3('#fff') },
       uHs: { value: C3('#fff') }, uHg: { value: C3('#000') }, uFog: { value: C3('#fff') }, uSunI: { value: 1 }, uFogD: { value: 0.01 }, uGreen: { value: 0 }, uAsh: { value: 0 }, uTime: { value: 0 } };
-    this.terrain = new THREE.Mesh(g, new THREE.ShaderMaterial({ vertexShader: TERR_VERT, fragmentShader: TERR_FRAG, uniforms: this.tU }));
+    this.sun = new THREE.DirectionalLight('#fff', 1); S.add(this.sun); S.add(this.sun.target);
+    this.shadow = new SunShadow(this.sun, this.preset.shadow_map || 0, 16);
+    this.shadow.setDir(this.tU.uSunDir.value);
+    Object.assign(this.tU, this.shadow.uniforms);
+    this.terrain = new THREE.Mesh(g, new THREE.ShaderMaterial({ vertexShader: TERRN_VERT, fragmentShader: TERR_FRAG, uniforms: this.tU }));
     S.add(this.terrain);
     const wg = new THREE.PlaneGeometry(L.size, L.size); wg.rotateX(-Math.PI / 2);
     this.wU = { uWater: { value: C3('#000') }, uSky: { value: C3('#fff') }, uSunDir: this.tU.uSunDir, uSunCol: this.tU.uSunCol, uFog: this.tU.uFog, uFogD: this.tU.uFogD, uTime: this.tU.uTime, uSunI: this.tU.uSunI };
@@ -180,7 +195,6 @@ export class PaleoScene {
     const sky = new THREE.Mesh(new THREE.SphereGeometry(700, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: this.skyU,
       vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); vec4 p = projectionMatrix*modelViewMatrix*vec4(position,1.0); gl_Position = p.xyww; }', fragmentShader: SKY_FRAG }));
     sky.renderOrder = -100; S.add(sky);
-    this.sun = new THREE.DirectionalLight('#fff', 1); this.sun.position.set(40, 50, 75); S.add(this.sun);
     this.hemi = new THREE.HemisphereLight('#fff', '#000', 0.8); S.add(this.hemi);
     S.fog = this.landFog = new THREE.FogExp2('#ffffff', 0.01);
     const place = (obj, x, z, sink = 0.05) => { obj.position.set(x, gAt(x, z) - sink, z); return obj; };
@@ -210,6 +224,9 @@ export class PaleoScene {
     this.ash = particleSystem(this.n(L.ash), r, null, { mode: 1, speed: 0.6, size: 0.08, color: '#b8aca0', origin: [0, 6, 8], box: [40, 14, 40] });
     S.add(this.ash);
     this.vglow = makeGlow('#ff6a2a', 0); this.vglow.position.fromArray(this.cfg.volc_glow_pos); S.add(this.vglow);
+    // ombre: animali e vegetazione proiettano, terreno (shader) e animali ricevono
+    [this.tik, this.dime, ...this.flies].forEach((o) => shadowsOn(o, true, true));
+    [this.plants, this.forest, this.conifers].forEach((o) => shadowsOn(o, true, false));
   }
 
   // ------------------------------------------------------------ pianeta
@@ -232,10 +249,18 @@ export class PaleoScene {
   _mood(m) {
     const M = this.cfg.moods, i = Math.min(M.length - 2, Math.max(0, Math.floor(m))), f = Math.min(1, Math.max(0, m - i));
     const a = M[i], b = M[i + 1], c = (k) => C3(a[k]).lerp(C3(b[k]), f), n = (k) => a[k] + (b[k] - a[k]) * f;
-    return { top: c('sky_top'), hor: c('sky_hor'), sun: c('sun'), sunI: n('sun_i'), hs: c('hemi_sky'), hg: c('hemi_gr'), fog: c('fog'), fogD: n('fog_d'), ga: c('ga'), gb: c('gb'), water: c('water') };
+    const D0 = [0.4, 0.5, 0.75], da = new THREE.Vector3(...(a.sun_dir || D0)), db = new THREE.Vector3(...(b.sun_dir || D0));
+    const sunDir = da.normalize().lerp(db.normalize(), f).normalize();
+    return { top: c('sky_top'), hor: c('sky_hor'), sun: c('sun'), sunI: n('sun_i'), hs: c('hemi_sky'), hg: c('hemi_gr'), fog: c('fog'), fogD: n('fog_d'), ga: c('ga'), gb: c('gb'), water: c('water'), sunDir };
   }
 
   gradeFog() { return new THREE.Color(0x2a2a22); }
+  get wantsAO() { return this.cur === 1; }
+  shadowPending() {
+    if (this.cur === 1) return this.shadow.enabled && !this.sun.shadow.map;
+    if (this.cur === 0) return this.seaShadow.enabled && !this.seaSun.shadow.map;
+    return false;
+  }
 
   update(s, t, camera, pixelRatio, bufferHeight) {
     this.cur = Math.min(2, Math.max(0, Math.round(s.pset)));
@@ -244,6 +269,7 @@ export class PaleoScene {
 
     if (this.cur === 0) {
       this.seaFloor.material.uniforms.uTime.value = t;
+      this.seaShadow.follow(camera, 7);
       P(this.motes, 0.35);
       this.cambrian.visible = s.q_cambrian > 0.01;
       if (this.cambrian.visible) {
@@ -287,7 +313,7 @@ export class PaleoScene {
       this.water.visible = s.q_desert < 0.5 && s.q_mood < 3.5;
       this.skyU.uTop.value.copy(M.top); this.skyU.uHor.value.copy(M.hor);
       this.landFog.color.copy(M.fog); this.landFog.density = M.fogD;
-      this.sun.color.copy(M.sun); this.sun.intensity = M.sunI * 1.6; this.hemi.color.copy(M.hs); this.hemi.groundColor.copy(M.hg);
+      this.sun.color.copy(M.sun); this.sun.intensity = M.sunI * 1.6; this.tU.uSunDir.value.copy(M.sunDir); this.shadow.setDir(M.sunDir); this.shadow.follow(camera, 9); this.hemi.color.copy(M.hs); this.hemi.groundColor.copy(M.hg);
       CR.BARK_MAT.uniforms.uFog.value.copy(M.fog); CR.BARK_MAT.uniforms.uFogD.value = M.fogD;
       CR.FROND_MAT.uniforms.uTime.value = t;
       this.plants.visible = s.q_plants > 0.01;

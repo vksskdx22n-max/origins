@@ -1,6 +1,7 @@
 // Capitolo 4 — Il soffio della vita: camini idrotermali, mondo microscopico (molecole, filo, membrana,
 // divisione, endosimbiosi), mare basso (stromatoliti, ossigeno, Ediacara), pianeta (ossidazione, palla di neve).
 import * as THREE from 'three';
+import { SunShadow, SHADOW_PARS, shadowsOn } from '../shadows.js';
 import { sessile } from '../models.js';
 import { mulberry32, gauss, inSphere } from '../rng.js';
 import { makeGlow, setGlow, valueNoise3 } from '../fx.js';
@@ -102,6 +103,7 @@ const FLOOR_FRAG = /* glsl */ `
   uniform vec3 uA, uB, uFog, uLight, uGlowCol; uniform float uFogD, uTime, uCaus, uBands, uGreen, uGlow;
   uniform vec3 uVents[5];
   varying vec3 vW; varying vec3 vN;
+  ${SHADOW_PARS}
   void main() {
     float n = snoise(vW * 0.08) * 0.5 + snoise(vW * 0.5) * 0.25;
     vec3 col = mix(uA, uB, clamp(n + 0.5, 0.0, 1.0));
@@ -115,7 +117,8 @@ const FLOOR_FRAG = /* glsl */ `
     float c1 = snoise(vec3(q, uTime * 0.5)), c2 = snoise(vec3(q * 1.7 + 4.0, uTime * 0.6));
     float caus = pow(max(1.0 - abs(c1 + c2) * 0.6, 0.0), 6.0);
     float lit = max(dot(normalize(vN), normalize(vec3(0.2, 1.0, 0.1))), 0.0);
-    vec3 c = col * (uLight * (0.25 + 0.75 * lit) + caus * uCaus * lit);
+    float shd = sunShadow(vW + vN * 0.05);
+    vec3 c = col * (uLight * (0.25 + 0.75 * lit * shd) + caus * uCaus * lit * shd);
     // bagliore dei camini
     float g = 0.0;
     for (int i = 0; i < 5; i++) { float d = length(vW.xz - uVents[i].xz); g += exp(-d * 0.09); }
@@ -131,6 +134,7 @@ export function floorMat(o) {
       uA: { value: C3(o.a) }, uB: { value: C3(o.b) }, uFog: { value: C3(o.fog) }, uLight: { value: C3(o.light) }, uGlowCol: { value: C3(o.glow || '#000000') },
       uFogD: { value: o.fogD }, uTime: { value: 0 }, uCaus: { value: o.caus || 0 }, uBands: { value: o.bands || 0 }, uGreen: { value: 0 }, uGlow: { value: 0 },
       uVents: { value: (o.vents || []).concat(Array(5).fill([0, -999, 0])).slice(0, 5).map((v) => new THREE.Vector3(v[0], v[1], v[2])) },
+      uShadowMap: { value: null }, uShadowMat: { value: new THREE.Matrix4() }, uShadowOn: { value: 0 }, uShadowTexel: { value: 0.001 }, uShadowDark: { value: 0.5 },
     },
   });
 }
@@ -145,6 +149,7 @@ export class LifeScene {
     this._deep(); this._micro(); this._shallow(); this._planet();
   }
   get scene() { return this.sets[this.cur]; }
+  shadowPending() { return this.cur === 2 && this.shShadow.enabled && !this.shSun.shadow.map; }
   n(b) { return Math.max(400, Math.round(b * this.k)); }
 
   _terrain(size, segs, amp, fx) {
@@ -320,6 +325,13 @@ export class LifeScene {
       this.edia.add(m);
     }
     S.add(this.edia);
+    // ombre delle fronde sul fondale (luce dall'alto, come la direzione d'illuminazione del fondale)
+    this.shSun = new THREE.DirectionalLight('#ffffff', 0); S.add(this.shSun); S.add(this.shSun.target);
+    this.shShadow = new SunShadow(this.shSun, this.preset.shadow_map || 0, 14);
+    this.shShadow.setDir(new THREE.Vector3(0.2, 1.0, 0.1));
+    this.shShadow.uniforms.uShadowDark.value = 0.45;
+    Object.assign(this.shFloor.material.uniforms, this.shShadow.uniforms);
+    shadowsOn(this.edia, true, true);
     // superficie dell'acqua vista da sotto e raggi di luce
     this.surf = new THREE.Mesh(new THREE.PlaneGeometry(800, 800, 1, 1), new THREE.ShaderMaterial({
       side: THREE.DoubleSide, transparent: true, depthWrite: false,
@@ -443,6 +455,7 @@ export class LifeScene {
 
     if (this.cur === 2) {
       const ed = s.s_ediacara;
+      this.shShadow.follow(camera, 8);
       const fogCol = this.shFogCol.clone().lerp(C3(this.cfg.shallow.ediacara_water), ed);
       this.shFog.color.copy(fogCol); this.sets[2].background.copy(fogCol);
       [this.shFloor.material, this.stromMat].forEach((m) => {

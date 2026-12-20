@@ -4,6 +4,7 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 
 const GradeShader = {
   uniforms: {
@@ -35,10 +36,21 @@ const GradeShader = {
 };
 
 export class Post {
-  constructor(renderer, scene, camera, w, h, bloomRes) {
+  constructor(renderer, scene, camera, w, h, bloomRes, aoOn = false) {
     this.composer = new EffectComposer(renderer);
     this.rp = new RenderPass(scene, camera);
     this.composer.addPass(this.rp);
+    // occlusione ambientale (GTAO): ombre di contatto sotto zampe, tra pieghe e alla base di tronchi e piante
+    this.ao = null;
+    if (aoOn) {
+      this.ao = new GTAOPass(scene, camera, w, h,
+        undefined,
+        { radius: 0.9, distanceExponent: 1.6, thickness: 1.5, scale: 1.4, samples: 16, distanceFallOff: 1.0, screenSpaceRadius: false },
+        { lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 });
+      this.ao.blendIntensity = 0.9;
+      this.ao.enabled = false;
+      this.composer.addPass(this.ao);
+    }
     this.bloom = new UnrealBloomPass(new THREE.Vector2(w * bloomRes, h * bloomRes), 1.2, 0.6, 0.0);
     this.composer.addPass(this.bloom);
     this.grade = new ShaderPass(GradeShader);
@@ -48,6 +60,7 @@ export class Post {
   }
   setSize(w, h) {
     this.composer.setSize(w, h);
+    this.ao?.setSize(w, h);
     this.bloom.setSize(w * this.bloomRes, h * this.bloomRes);
     this.grade.uniforms.uAspect.value = w / h;
   }
@@ -60,6 +73,6 @@ export class Post {
     u.uFlash.value = s.flash; u.uFade.value = s.fade;
     u.uGrain.value = s.grain; u.uVig.value = s.vignette; u.uTime.value = t;
   }
-  setScene(scene) { this.rp.scene = scene; }
+  setScene(scene, ao = false) { this.rp.scene = scene; if (this.ao) { this.ao.scene = scene; this.ao.enabled = ao; } }
   render() { this.composer.render(); }
 }

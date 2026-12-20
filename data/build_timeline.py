@@ -8,7 +8,7 @@ import json, math, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-VERSION = "0.10"
+VERSION = "0.11"
 ROOT = Path(__file__).resolve().parent.parent
 
 # ---------------------------------------------------------------- utilità
@@ -52,9 +52,9 @@ CERTAINTY = {
 
 # ---------------------------------------------------------------- preset render
 PRESETS = {
-    "light":  {"particles": 90000,  "pixel_ratio_max": 1.25, "bloom_res": 0.5, "nucleus_segments": 24, "particle_scale": 0.4},
-    "high":   {"particles": 220000, "pixel_ratio_max": 2.0,  "bloom_res": 0.5, "nucleus_segments": 40, "particle_scale": 1.0},
-    "cinema": {"particles": 450000, "pixel_ratio_max": 1.0,  "bloom_res": 1.0, "nucleus_segments": 64, "particle_scale": 2.0},
+    "light":  {"particles": 90000,  "pixel_ratio_max": 1.25, "bloom_res": 0.5, "nucleus_segments": 24, "particle_scale": 0.4, "shadow_map": 1024, "ao": False},
+    "high":   {"particles": 220000, "pixel_ratio_max": 2.0,  "bloom_res": 0.5, "nucleus_segments": 40, "particle_scale": 1.0, "shadow_map": 2048, "ao": True},
+    "cinema": {"particles": 450000, "pixel_ratio_max": 1.0,  "bloom_res": 1.0, "nucleus_segments": 64, "particle_scale": 2.0, "shadow_map": 4096, "ao": True},
 }
 
 # ---------------------------------------------------------------- parametri di regia

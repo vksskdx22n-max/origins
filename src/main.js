@@ -20,6 +20,8 @@ const timeline = new Timeline(data);
 const canvas = document.getElementById('stage');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: RENDER });
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMappingExposure = 1.0;
 
 const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 5000);
@@ -47,7 +49,7 @@ function build() {
   // una scena per ogni capitolo pronto
   scenes = {};
   timeline.chapters.forEach((c) => { scenes[c.id] = sceneFactories[c.scene](data, preset, c.scene_cfg); });
-  post = new Post(renderer, scenes[timeline.chapters[0].id].scene, camera, w * pr, h * pr, preset.bloom_res);
+  post = new Post(renderer, scenes[timeline.chapters[0].id].scene, camera, w * pr, h * pr, preset.bloom_res, !!preset.ao);
   post.setSize(w, h);
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
@@ -68,9 +70,12 @@ function frameAt(t) {
   if (Math.abs(camera.fov - s.fov) > 1e-3) { camera.fov = s.fov; camera.updateProjectionMatrix(); }
   const sc = scenes[loc.chapter.id];
   sc.update(s, t, camera, renderer.getPixelRatio(), renderer.domElement.height);
-  post.setScene(sc.scene);
+  post.setScene(sc.scene, !!sc.wantsAO);
   post.update(s, t, sc.gradeFog(s));
+  const warm = sc.shadowPending?.();
   post.render();
+  // la shadow map nasce al primo render: se mancava, si ripete il fotogramma (stesso t, risultato deterministico)
+  if (warm) { sc.update(s, t, camera, renderer.getPixelRatio(), renderer.domElement.height); post.render(); }
   ui.update(t, s, loc);
 }
 

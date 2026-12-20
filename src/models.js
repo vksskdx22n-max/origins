@@ -41,6 +41,8 @@ function fixMaterial(mat, cfg) {
   if (!o.keep_metal) { m.metalness = 0; m.metalnessMap = null; }
   if (o.rough != null) { m.roughness = o.rough; m.roughnessMap = null; }
   if (o.bump_from_map && m.map) { m.bumpMap = m.map; m.bumpScale = o.bump ?? 2; }
+  if (o.color_mul) m.color.multiply(new THREE.Color(...o.color_mul));
+  if (o.env != null) m.envMapIntensity = o.env;
   if (o.keep_map === false) m.map = null;
   m.side = THREE.DoubleSide;
   m.needsUpdate = true;
@@ -112,8 +114,10 @@ function analyseLegs(L) {
 }
 
 // deformazione nel vertex shader: ondulazione laterale (nuoto/andatura) o oscillazione dalla base (fronde)
-function deformable(mat, U) {
-  const m = mat.clone();
+function deformable(mat, U) { return injectDeform(mat.clone(), U); }
+// stessa deformazione nella mappa d'ombra: l'ombra segue zampe e corpo
+function deformDepth(U) { return injectDeform(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), U, 'origins-deform-depth'); }
+function injectDeform(m, U, key = 'origins-deform') {
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, U);
     sh.vertexShader = sh.vertexShader
@@ -146,7 +150,7 @@ function deformable(mat, U) {
           transformed.z += uDfAmp * 0.4 * uDfH * hN * hN * sin(uDfPh * 0.7 + 1.3);
         }`);
   };
-  m.customProgramCacheKey = () => 'origins-deform';
+  m.customProgramCacheKey = () => key;
   return m;
 }
 
@@ -184,7 +188,9 @@ function instance(id, ref, opts = {}) {
     L.parts.forEach(({ g, m }) => {
       const mm = Array.isArray(m) ? m.map((x) => tintMaterial(deformable(x, U), cfg.material?.tint && opts.tint, cfg.material?.tint_gain))
         : tintMaterial(deformable(m, U), cfg.material?.tint && opts.tint, cfg.material?.tint_gain);
-      inner.add(new THREE.Mesh(g, mm));
+      const me = new THREE.Mesh(g, mm);
+      me.customDepthMaterial = deformDepth(U); me.castShadow = true; me.receiveShadow = true;
+      inner.add(me);
     });
     const ph = (opts.phase || 0) * 6.28318, f = (sw.freq ?? 1) * 6.28318;
     animate = (t, k = 1) => { U.uDfPh.value = t * f * k + ph; };

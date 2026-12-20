@@ -13,21 +13,27 @@
    "pixel_ratio_max": 1.25,
    "bloom_res": 0.5,
    "nucleus_segments": 24,
-   "particle_scale": 0.4
+   "particle_scale": 0.4,
+   "shadow_map": 1024,
+   "ao": false
   },
   "high": {
    "particles": 220000,
    "pixel_ratio_max": 2.0,
    "bloom_res": 0.5,
    "nucleus_segments": 40,
-   "particle_scale": 1.0
+   "particle_scale": 1.0,
+   "shadow_map": 2048,
+   "ao": true
   },
   "cinema": {
    "particles": 450000,
    "pixel_ratio_max": 1.0,
    "bloom_res": 1.0,
    "nucleus_segments": 64,
-   "particle_scale": 2.0
+   "particle_scale": 2.0,
+   "shadow_map": 4096,
+   "ao": true
   }
  },
  "defaults": {
@@ -16680,6 +16686,11 @@
       "sky_hor": "#d4b48a",
       "sun": "#fff0d0",
       "sun_i": 1.0,
+      "sun_dir": [
+       -0.7,
+       0.42,
+       0.45
+      ],
       "hemi_sky": "#90a8c0",
       "hemi_gr": "#5a3020",
       "fog": "#bca484",
@@ -21225,7 +21236,16 @@
    "up": "+y",
    "yaw_deg": 0,
    "fit_scale": 1.0,
-   "material": null,
+   "material": {
+    "rough": 0.8,
+    "bump_from_map": true,
+    "bump": 1.2,
+    "color_mul": [
+     0.92,
+     0.88,
+     0.84
+    ]
+   },
    "clip": null,
    "walk": {
     "stride": 0.42,

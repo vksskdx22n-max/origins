@@ -40,7 +40,8 @@ SCENE = {
         {"sky_top": "#4a6a90", "sky_hor": "#b4a690", "sun": "#fff0d8", "sun_i": 0.9, "hemi_sky": "#8aa0b8", "hemi_gr": "#3a2e22", "fog": "#a49886", "fog_d": 0.01, "ga": "#5e5246", "gb": "#857462", "water": "#2e5262"},
         {"sky_top": "#3e6a98", "sky_hor": "#b2ae96", "sun": "#fff2d8", "sun_i": 0.9, "hemi_sky": "#8aa4b8", "hemi_gr": "#2e2e1e", "fog": "#9e9c86", "fog_d": 0.012, "ga": "#4e4a36", "gb": "#6e6a4a", "water": "#2a5058"},
         {"sky_top": "#6a8a86", "sky_hor": "#bcc4a2", "sun": "#fff4d0", "sun_i": 0.9, "hemi_sky": "#a0b890", "hemi_gr": "#2a3018", "fog": "#7e8e6c", "fog_d": 0.016, "ga": "#2e3420", "gb": "#4a4a2a", "water": "#2a4434"},
-        {"sky_top": "#5a80b0", "sky_hor": "#d4b48a", "sun": "#fff0d0", "sun_i": 1.0, "hemi_sky": "#90a8c0", "hemi_gr": "#5a3020", "fog": "#bca484", "fog_d": 0.008, "ga": "#9a5a36", "gb": "#c48a5a", "water": "#3a6a7a"},
+        # deserto permiano: sole radente da sinistra-davanti rispetto alla ripresa, per dare volume all'animale
+        {"sky_top": "#5a80b0", "sky_hor": "#d4b48a", "sun": "#fff0d0", "sun_i": 1.0, "sun_dir": [-0.7, 0.42, 0.45], "hemi_sky": "#90a8c0", "hemi_gr": "#5a3020", "fog": "#bca484", "fog_d": 0.008, "ga": "#9a5a36", "gb": "#c48a5a", "water": "#3a6a7a"},
         {"sky_top": "#2a1410", "sky_hor": "#8a3a1a", "sun": "#c86a3a", "sun_i": 0.35, "hemi_sky": "#6a3020", "hemi_gr": "#1a0c08", "fog": "#4a2216", "fog_d": 0.012, "ga": "#3a302c", "gb": "#4a3a32", "water": "#2a1e1a"},
     ],
     "planet_colors": {"crust": "#7a5a3c", "crust_b": "#a8865a", "lava_a": "#ff5a12", "lava_b": "#ffd27a",
