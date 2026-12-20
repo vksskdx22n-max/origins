@@ -14,7 +14,7 @@ import { SunShadow, SHADOW_PARS, shadowsOn } from '../shadows.js';
 const C3 = (h) => new THREE.Color(h);
 
 // unisce i figli di più gruppi per materiale: poche chiamate di disegno anche con centinaia di piante
-function mergeByMaterial(groups) {
+export function mergeByMaterial(groups) {
   const byMat = new Map();
   groups.forEach((g) => {
     g.updateMatrixWorld(true);
@@ -32,19 +32,19 @@ function mergeByMaterial(groups) {
   return out;
 }
 
-const TERR_VERT = /* glsl */ `varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`;
+export const TERR_VERT = /* glsl */ `varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`;
 // terreno: normali lisce per vertice (le normali da derivate mostravano gli spigoli dei triangoli della griglia)
-const TERRN_VERT = /* glsl */ `varying vec3 vW; varying vec3 vN; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * w; }`;
-const TERR_FRAG = /* glsl */ `
+export const TERRN_VERT = /* glsl */ `varying vec3 vW; varying vec3 vN; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * w; }`;
+export const TERR_FRAG = /* glsl */ `
   ${NOISE3D}
-  uniform vec3 uA, uB, uSunDir, uSunCol, uHs, uHg, uFog; uniform float uSunI, uFogD, uGreen, uAsh, uTime;
+  uniform vec3 uA, uB, uSunDir, uSunCol, uHs, uHg, uFog; uniform float uSunI, uFogD, uGreen, uAsh, uTime, uSandH;
   varying vec3 vW; varying vec3 vN;
   ${SHADOW_PARS}
   void main() {
     vec3 n = normalize(vN);
     float k = snoise(vW * 0.05) * 0.5 + snoise(vW * 0.3) * 0.3;
     vec3 c = mix(uA, uB, clamp(k + 0.5, 0.0, 1.0));
-    float sand = smoothstep(0.6, 0.0, vW.y);
+    float sand = smoothstep(uSandH, uSandH - 0.6, vW.y);
     c = mix(c, vec3(0.62, 0.56, 0.44), sand * 0.6);
     float moss = smoothstep(-0.2, 0.5, snoise(vW * 0.12) + uGreen * 1.2 - 0.6) * uGreen * (1.0 - sand * 0.7);
     c = mix(c, vec3(0.16, 0.3, 0.1) * (0.8 + 0.4 * k), moss);
@@ -55,7 +55,7 @@ const TERR_FRAG = /* glsl */ `
     gl_FragColor = vec4(mix(col, uFog, 1.0 - exp(-pow(uFogD * d, 2.0))), 1.0);
   }
 `;
-const WATER_FRAG = /* glsl */ `
+export const WATER_FRAG = /* glsl */ `
   ${NOISE3D}
   uniform vec3 uWater, uSky, uSunDir, uSunCol, uFog; uniform float uFogD, uTime, uSunI;
   varying vec3 vW;
@@ -69,7 +69,7 @@ const WATER_FRAG = /* glsl */ `
     gl_FragColor = vec4(mix(col, uFog, 1.0 - exp(-pow(uFogD * d, 2.0))), 1.0);
   }
 `;
-const SKY_FRAG = /* glsl */ `
+export const SKY_FRAG = /* glsl */ `
   uniform vec3 uTop, uHor, uSunDir, uSunCol, uFog; uniform float uSunI;
   varying vec3 vD;
   void main() { vec3 d = normalize(vD); float y = clamp(d.y, -0.2, 1.0);
@@ -180,7 +180,7 @@ export class PaleoScene {
     for (let i = 0; i < p.count; i++) p.setY(i, hAt(p.getX(i), p.getZ(i)));
     g.computeVertexNormals();
     this.tU = { uA: { value: C3('#000') }, uB: { value: C3('#000') }, uSunDir: { value: new THREE.Vector3(0.4, 0.5, 0.75).normalize() }, uSunCol: { value: C3('#fff') },
-      uHs: { value: C3('#fff') }, uHg: { value: C3('#000') }, uFog: { value: C3('#fff') }, uSunI: { value: 1 }, uFogD: { value: 0.01 }, uGreen: { value: 0 }, uAsh: { value: 0 }, uTime: { value: 0 } };
+      uHs: { value: C3('#fff') }, uHg: { value: C3('#000') }, uFog: { value: C3('#fff') }, uSunI: { value: 1 }, uFogD: { value: 0.01 }, uGreen: { value: 0 }, uAsh: { value: 0 }, uTime: { value: 0 }, uSandH: { value: 0.6 } };
     this.sun = new THREE.DirectionalLight('#fff', 1); S.add(this.sun); S.add(this.sun.target);
     this.shadow = new SunShadow(this.sun, this.preset.shadow_map || 0, 16);
     this.shadow.setDir(this.tU.uSunDir.value);

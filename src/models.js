@@ -80,7 +80,7 @@ function prepare(gltf, cfg) {
   }
   L.size = L.box.getSize(new THREE.Vector3());
   L.center = L.box.getCenter(new THREE.Vector3());
-  if (cfg.anim === 'walk' && L.parts) L.legs = analyseLegs(L);
+  if (cfg.anim === 'walk' && L.parts) L.legs = cfg.walk?.biped ? analyseBiped(L) : analyseLegs(L);
   return L;
 }
 
@@ -113,6 +113,28 @@ function analyseLegs(L) {
   return { front, rear, hip: belly + legLen * 0.1, legLen, width: Math.min(len * 0.14, (front - rear) * 0.42) };
 }
 
+// zampe di un bipede (teropode, testa verso +z): i piedi sono i vertici più bassi; l'anca sta sopra di loro,
+// a circa 3/4 dell'altezza del dorso in quel punto
+function analyseBiped(L) {
+  const { box, size } = L, len = size.z, y0 = box.min.y;
+  const feet = [];
+  L.parts.forEach(({ g }) => {
+    const p = g.attributes.position;
+    for (let i = 0; i < p.count; i += 2) if (p.getY(i) < y0 + size.y * 0.05) feet.push(p.getZ(i));
+  });
+  if (feet.length < 4) return null;
+  feet.sort((a, b) => a - b);
+  const hipZ = feet[Math.floor(feet.length / 2)];
+  let top = -Infinity;
+  L.parts.forEach(({ g }) => {
+    const p = g.attributes.position;
+    for (let i = 0; i < p.count; i += 2) if (Math.abs(p.getZ(i) - hipZ) < len * 0.05) top = Math.max(top, p.getY(i));
+  });
+  if (!isFinite(top)) top = box.max.y;
+  const hip = y0 + (top - y0) * 0.74;
+  return { front: hipZ, rear: hipZ, hip, legLen: Math.max(1e-4, hip - y0), width: len * 0.13, biped: true };
+}
+
 // deformazione nel vertex shader: ondulazione laterale (nuoto/andatura) o oscillazione dalla base (fronde)
 function deformable(mat, U) { return injectDeform(mat.clone(), U); }
 // stessa deformazione nella mappa d'ombra: l'ombra segue zampe e corpo
@@ -123,16 +145,27 @@ function injectDeform(m, U, key = 'origins-deform') {
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>
         uniform float uDfPh, uDfAmp, uDfWaves, uDfHead, uDfZ0, uDfLen, uDfY0, uDfH, uDfMode;
-        uniform vec2 uLegZ; uniform float uLegW, uHipY, uStride, uLift;`)
+        uniform vec2 uLegZ; uniform float uLegW, uHipY, uStride, uLift, uBiped, uMidX, uShoulder, uWingY;`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
-        if (uDfMode > 2.5) {
-          // camminata quadrupede a diagonali: zampe riconosciute per zona (anteriore/posteriore, lato)
-          float left = transformed.x < 0.0 ? 1.0 : 0.0;
+        if (uDfMode > 3.5) {
+          // battito d'ali: le parti oltre la spalla ruotano attorno all'asse del corpo (z)
+          float dx = transformed.x - uMidX, ax = abs(dx);
+          if (ax > uShoulder) {
+            float a = uDfAmp * sin(uDfPh) * smoothstep(uShoulder, uShoulder * 2.0, ax), c = cos(a), s = sin(a);
+            vec2 q = vec2(ax - uShoulder, transformed.y - uWingY);
+            q = vec2(c * q.x - s * q.y, s * q.x + c * q.y);
+            transformed.x = uMidX + sign(dx) * (uShoulder + q.x); transformed.y = uWingY + q.y;
+          }
+          float sN = clamp((uDfZ0 - transformed.z) / uDfLen, 0.0, 1.0);
+          transformed.y += uDfHead * uDfLen * 0.1 * sin(uDfPh - sN * 3.0) * sN;
+        } else if (uDfMode > 2.5) {
+          // camminata quadrupede a diagonali (o bipede alternata): zampe riconosciute per zona (anteriore/posteriore, lato)
+          float left = transformed.x < uMidX ? 1.0 : 0.0;
           float dF = abs(transformed.z - uLegZ.x), dR = abs(transformed.z - uLegZ.y);
           float isF = dF < dR ? 1.0 : 0.0;
           float zone = 1.0 - smoothstep(uLegW * 0.55, uLegW, min(dF, dR));
           float w = clamp((uHipY - transformed.y) / max(uHipY - uDfY0, 1e-5), 0.0, 1.0) * zone;
-          float ph = uDfPh + (abs(isF - left) < 0.5 ? 0.0 : 3.14159);
+          float ph = uDfPh + (uBiped > 0.5 ? left * 3.14159 : (abs(isF - left) < 0.5 ? 0.0 : 3.14159));
           float pz = isF > 0.5 ? uLegZ.x : uLegZ.y;
           float a = uStride * sin(ph) * w, c = cos(a), s = sin(a);
           vec2 q = vec2(transformed.z - pz, transformed.y - uHipY);
@@ -176,7 +209,7 @@ function instance(id, ref, opts = {}) {
   } else {
     inner = new THREE.Group();
     const legs = cfg.anim === 'walk' ? L.legs : null;
-    const mode = cfg.anim === 'sway' ? 2 : legs ? 3 : 1;
+    const mode = cfg.anim === 'fly' ? 4 : cfg.anim === 'sway' ? 2 : legs ? 3 : 1;
     const amp = cfg.anim === 'static' ? 0 : (sw.amp ?? 0.05);
     const U = {
       uDfPh: { value: 0 }, uDfAmp: { value: amp }, uDfWaves: { value: sw.waves ?? 1 }, uDfHead: { value: sw.head ?? 0.1 },
@@ -184,6 +217,8 @@ function instance(id, ref, opts = {}) {
       uDfY0: { value: L.box.min.y }, uDfH: { value: Math.max(1e-6, L.size.y) }, uDfMode: { value: mode },
       uLegZ: { value: new THREE.Vector2(legs?.front ?? 0, legs?.rear ?? 0) }, uLegW: { value: legs?.width ?? 1 },
       uHipY: { value: legs?.hip ?? 0 }, uStride: { value: cfg.walk?.stride ?? 0.4 }, uLift: { value: (legs?.legLen ?? 0) * (cfg.walk?.lift ?? 0.15) },
+      uBiped: { value: legs?.biped ? 1 : 0 }, uMidX: { value: L.center.x },
+      uShoulder: { value: L.size.x * (cfg.fly?.shoulder ?? 0.07) }, uWingY: { value: L.center.y },
     };
     L.parts.forEach(({ g, m }) => {
       const mm = Array.isArray(m) ? m.map((x) => tintMaterial(deformable(x, U), cfg.material?.tint && opts.tint, cfg.material?.tint_gain))
@@ -201,7 +236,7 @@ function instance(id, ref, opts = {}) {
     }
   }
   // adattamento: stessa lunghezza (asse z) del riferimento, appoggiato alla sua base, centrato
-  const ax = opts.fitAxis || 'z';
+  const ax = opts.fitAxis || cfg.fit_axis || 'z';
   const s = ((ref.max[ax] - ref.min[ax]) / Math.max(1e-6, L.size[ax])) * (cfg.fit_scale || 1);
   const rc = ref.getCenter(new THREE.Vector3());
   inner.scale.setScalar(s);

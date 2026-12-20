@@ -4,7 +4,8 @@ Ogni voce descrive come trattare un modello glTF scaricato:
   forward / up  asse del modello che punta in avanti (testa) e in alto, es. "+z", "-x"
   yaw_deg       rotazione extra attorno all'asse verticale dopo l'allineamento
   fit_scale     correzione della dimensione rispetto al segnaposto procedurale (1 = stessa lunghezza)
-  anim          swim (ondulazione laterale) | sway (oscillazione dalla base) | walk (quadrupede) | crawl | rigged | static
+  anim          swim (ondulazione laterale) | sway (oscillazione dalla base) | walk (quadrupede; walk.biped = bipede) | fly (battito d'ali) | crawl | rigged | static
+  fit_axis      asse usato per adattare la scala al segnaposto (default z = lunghezza; x = apertura alare)
   walk          stride (ampiezza angolare del passo, rad), lift (sollevamento del piede, frazione della zampa)
   material      sovrascritture del materiale (colore moltiplicato, rugosità, metallo, mappa)
   max_tris      triangoli massimi dopo la semplificazione
@@ -76,6 +77,76 @@ MODELS = {
         "anim": "sway", "swim": {"amp": 0.06, "freq": 0.13, "waves": 0.5, "head": 0.0},
         "max_tris": 20000, "tex": 1024,
     },
+    # ---- capitolo 6 (Mesozoico): orientamento e scala da verificare all'arrivo dei file
+    "coelophysis": {
+        "species": "Coelophysis bauri", "title": "Coelophysis", "author": "Matthew Schroyer",
+        "url": "https://sketchfab.com/3d-models/coelophysis-c8fee7a21dbc465d8fae98a0df4d190e",
+        "license": CC_BY, "chapters": ["c6"],
+        "forward": "+z", "up": "+y", "yaw_deg": 0, "fit_scale": 1.0,
+        "anim": "walk", "swim": {"amp": 0.02, "freq": 0.5, "waves": 0.6, "head": 0.2},
+        "walk": {"stride": 0.5, "lift": 0.2, "biped": True},
+        "max_tris": 50000, "tex": 1024,
+    },
+    "brontosaurus": {
+        "species": "Brontosaurus", "title": "Brontosaurus", "author": "PAndras",
+        "url": "https://sketchfab.com/3d-models/brontosaurus-d6f0c59430c346c6adcfb07fb5424756",
+        "license": CC_BY, "chapters": ["c6"],
+        "forward": "+z", "up": "+y", "yaw_deg": 0, "fit_scale": 1.0,
+        "anim": "walk", "swim": {"amp": 0.015, "freq": 0.2, "waves": 0.5, "head": 0.3},
+        "walk": {"stride": 0.3, "lift": 0.1},
+        "max_tris": 70000, "tex": 1024,
+    },
+    "allosaurus": {
+        "species": "Allosaurus fragilis", "title": "Allosaurus", "author": "PAndras",
+        "url": "https://sketchfab.com/3d-models/allosaurus-6c5142e093a147bdb86e0eeb837b476c",
+        "license": CC_BY, "chapters": ["c6"],
+        "forward": "+z", "up": "+y", "yaw_deg": 0, "fit_scale": 1.0,
+        "anim": "walk", "swim": {"amp": 0.02, "freq": 0.4, "waves": 0.6, "head": 0.2},
+        "walk": {"stride": 0.45, "lift": 0.16, "biped": True},
+        "max_tris": 60000, "tex": 1024,
+    },
+    "stegosaurus": {
+        "species": "Stegosaurus", "title": "Stegosaur dinosaur", "author": "wojciechmiedziocha",
+        "url": "https://sketchfab.com/3d-models/stegosaur-dinosaur-34e641dcf62c437c844156d7ad2e68b8",
+        "license": CC_BY, "chapters": ["c6"],
+        "forward": "+z", "up": "+y", "yaw_deg": 0, "fit_scale": 1.0,
+        "anim": "walk", "swim": {"amp": 0.03, "freq": 0.3, "waves": 0.5, "head": 0.1},
+        "walk": {"stride": 0.3, "lift": 0.12},
+        "max_tris": 40000, "tex": 1024,
+    },
+    "ichthyosaurus": {
+        "species": "Ichthyosaurus", "title": "ichthyosaurus", "author": "FreddyFoxFreddy (Julian Johnson-Mortimer)",
+        "url": "https://sketchfab.com/3d-models/ichthyosaurus-ef8609f5efa84984bc1800bdb36aac3c",
+        "license": CC_BY, "chapters": ["c6"],
+        "forward": "+z", "up": "+y", "yaw_deg": 0, "fit_scale": 1.0,
+        "anim": "swim", "swim": {"amp": 0.05, "freq": 0.9, "waves": 0.9, "head": 0.05},
+        "max_tris": 50000, "tex": 1024,
+    },
+    "pteranodon": {
+        "species": "Pteranodon", "title": "pteranodon dinosaur", "author": "Paleo Modelist",
+        "url": "https://sketchfab.com/3d-models/pteranodon-dinosaur-4784638c08f045e3b92de2819e823984",
+        "license": CC_BY, "chapters": ["c6"],
+        "forward": "+z", "up": "+y", "yaw_deg": 0, "fit_scale": 1.0, "fit_axis": "x",
+        "anim": "fly", "swim": {"amp": 0.35, "freq": 0.35, "waves": 0, "head": 0.18},
+        "max_tris": 40000, "tex": 1024,
+    },
+    "archaeopteryx": {
+        "species": "Archaeopteryx", "title": "Archaeopteryx", "author": "khata",
+        "url": "https://sketchfab.com/3d-models/archaeopteryx-cbec5591c584438392824d13fbef401b",
+        "license": CC_BY, "chapters": ["c6"],
+        "forward": "+z", "up": "+y", "yaw_deg": 0, "fit_scale": 1.0,
+        "anim": "fly", "swim": {"amp": 0.6, "freq": 3.0, "waves": 0, "head": 0.15},
+        "max_tris": 40000, "tex": 1024,
+    },
+    "triceratops": {
+        "species": "Triceratops", "title": "Triceratops dinosaur", "author": "wojciechmiedziocha",
+        "url": "https://sketchfab.com/3d-models/triceratops-dinosaur-87527079bad44917ab1b98a456b46c7e",
+        "license": CC_BY, "chapters": ["c6"],
+        "forward": "+z", "up": "+y", "yaw_deg": 0, "fit_scale": 1.0,
+        "anim": "walk", "swim": {"amp": 0.02, "freq": 0.3, "waves": 0.5, "head": 0.1},
+        "walk": {"stride": 0.32, "lift": 0.12},
+        "max_tris": 40000, "tex": 1024,
+    },
 }
 
 
@@ -88,7 +159,7 @@ def runtime(version):
         out[mid] = {
             "available": avail, "anim": m["anim"], "swim": m["swim"],
             "forward": m["forward"], "up": m["up"], "yaw_deg": m["yaw_deg"], "fit_scale": m["fit_scale"],
-            "material": m.get("material"), "clip": m.get("clip"), "walk": m.get("walk"),
+            "material": m.get("material"), "clip": m.get("clip"), "walk": m.get("walk"), "fit_axis": m.get("fit_axis"),
         }
         if avail:
             credits.append({

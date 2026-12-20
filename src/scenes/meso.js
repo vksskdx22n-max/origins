@@ -1,0 +1,386 @@
+// Capitolo 6 — Mesozoico: terraferma a zone (piana triassica, foresta giurassica, costa, prateria cretacica),
+// mare giurassico (ittiosauri e ammoniti), pianeta (spaccatura della Pangea).
+import * as THREE from 'three';
+import { mulberry32, inSphere } from '../rng.js';
+import { makeGlow, setGlow, valueNoise3 } from '../fx.js';
+import { Planet } from '../planet.js';
+import { particleSystem, floorMat } from './life.js';
+import { mergeByMaterial, TERR_VERT, TERRN_VERT, TERR_FRAG, WATER_FRAG, SKY_FRAG } from './paleo.js';
+import * as CR from '../creatures.js';
+import * as MZ from '../creatures_meso.js';
+import { creature } from '../models.js';
+import { SunShadow, shadowsOn } from '../shadows.js';
+
+const C3 = (h) => new THREE.Color(h);
+const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+
+export class MesoScene {
+  constructor(data, preset, cfg) {
+    this.d = data; this.cfg = cfg; this.preset = preset; this.k = preset.particle_scale;
+    this.rng = mulberry32(cfg.seed); this.nz = valueNoise3(cfg.seed);
+    this.Z = cfg.zones;
+    this.sets = [new THREE.Scene(), new THREE.Scene(), new THREE.Scene()];
+    this.cur = 0;
+    this._land(); this._sea(); this._planet();
+  }
+  get scene() { return this.sets[this.cur]; }
+  n(b) { return Math.max(200, Math.round(b * this.k)); }
+
+  // ------------------------------------------------------------ terraferma
+  _land() {
+    const S = this.sets[0], L = this.cfg.land, r = this.rng, nz = this.nz, Z = this.Z;
+    const zones = Object.values(Z);
+    // quasi piano attorno ai centri delle zone (la regia usa quote assolute), colline più lontano, costa a est
+    const hAt = (x, z) => {
+      let dmin = Infinity; zones.forEach(([zx, zz]) => { dmin = Math.min(dmin, Math.hypot(x - zx, z - zz)); });
+      const hills = nz(x * 0.012, 1, z * 0.012, 4) * 9 + nz(x * 0.05, 2, z * 0.05, 3) * 1.5;
+      const micro = nz(x * 0.35, 3, z * 0.35, 2) * 0.05;
+      const coast = ss(L.coast_x - L.coast_w, L.coast_x + L.coast_w, x) * 7;
+      return Math.max(-3, hills * ss(28, 90, dmin) + micro + 0.02 - coast);
+    };
+    const cell = L.size / L.segments, h0 = -L.size / 2;
+    const gAt = (x, z) => {
+      const ix = Math.floor((x - h0) / cell), iz = Math.floor((z - h0) / cell);
+      const x0 = h0 + ix * cell, z0 = h0 + iz * cell, fx = (x - x0) / cell, fz = (z - z0) / cell;
+      const ha = hAt(x0, z0), hb = hAt(x0, z0 + cell), hc = hAt(x0 + cell, z0 + cell), hd = hAt(x0 + cell, z0);
+      return fx + fz <= 1 ? ha + (hd - ha) * fx + (hb - ha) * fz : hc + (hb - hc) * (1 - fx) + (hd - hc) * (1 - fz);
+    };
+    this.hAt = gAt;
+    const g = new THREE.PlaneGeometry(L.size, L.size, L.segments, L.segments); g.rotateX(-Math.PI / 2);
+    const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) p.setY(i, hAt(p.getX(i), p.getZ(i)));
+    g.computeVertexNormals();
+    this.tU = { uA: { value: C3('#000') }, uB: { value: C3('#000') }, uSunDir: { value: new THREE.Vector3(0.4, 0.5, 0.75).normalize() }, uSunCol: { value: C3('#fff') },
+      uHs: { value: C3('#fff') }, uHg: { value: C3('#000') }, uFog: { value: C3('#fff') }, uSunI: { value: 1 }, uFogD: { value: 0.01 }, uGreen: { value: 0 }, uAsh: { value: 0 }, uTime: { value: 0 }, uSandH: { value: -0.25 } };
+    this.sun = new THREE.DirectionalLight('#fff', 1); S.add(this.sun); S.add(this.sun.target);
+    this.shadow = new SunShadow(this.sun, this.preset.shadow_map || 0, 18);
+    this.shadow.setDir(this.tU.uSunDir.value);
+    Object.assign(this.tU, this.shadow.uniforms);
+    this.terrain = new THREE.Mesh(g, new THREE.ShaderMaterial({ vertexShader: TERRN_VERT, fragmentShader: TERR_FRAG, uniforms: this.tU }));
+    S.add(this.terrain);
+    const wg = new THREE.PlaneGeometry(L.size, L.size); wg.rotateX(-Math.PI / 2); wg.translate(0, -0.6, 0);
+    this.wU = { uWater: { value: C3('#000') }, uSky: { value: C3('#fff') }, uSunDir: this.tU.uSunDir, uSunCol: this.tU.uSunCol, uFog: this.tU.uFog, uFogD: this.tU.uFogD, uTime: this.tU.uTime, uSunI: this.tU.uSunI };
+    this.water = new THREE.Mesh(wg, new THREE.ShaderMaterial({ vertexShader: TERR_VERT, fragmentShader: WATER_FRAG, uniforms: this.wU }));
+    S.add(this.water);
+    this.skyU = { uTop: { value: C3('#000') }, uHor: { value: C3('#000') }, uSunDir: this.tU.uSunDir, uSunCol: this.tU.uSunCol, uFog: this.tU.uFog, uSunI: this.tU.uSunI };
+    this.sky = new THREE.Mesh(new THREE.SphereGeometry(700, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: this.skyU,
+      vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); vec4 p = projectionMatrix*modelViewMatrix*vec4(position,1.0); gl_Position = p.xyww; }', fragmentShader: SKY_FRAG }));
+    this.sky.renderOrder = -100; S.add(this.sky);
+    // stelle della notte (visibili solo con il cielo scuro)
+    const ns = 2500, sp = new Float32Array(ns * 3);
+    for (let i = 0; i < ns; i++) { const d = inSphere(r); d[1] = Math.abs(d[1]) + 0.05; const l = Math.hypot(...d) || 1; sp.set(d.map((v) => (v / l) * 650), i * 3); }
+    const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(sp, 3));
+    this.stars = new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xdfe6ff, size: 1.3, sizeAttenuation: false, transparent: true, opacity: 0, depthWrite: false, fog: false }));
+    this.stars.renderOrder = -99; S.add(this.stars);
+    this.hemi = new THREE.HemisphereLight('#fff', '#000', 0.8); S.add(this.hemi);
+    S.fog = this.landFog = new THREE.FogExp2('#ffffff', 0.01);
+    const place = (obj, x, z, sink = 0.05) => { obj.position.set(x, gAt(x, z) - sink, z); return obj; };
+    const hide = (obj) => { obj.visible = false; return obj; };
+    const ring = (cx, cz, r0, r1) => { const a = r() * Math.PI * 2, d = r0 + Math.pow(r(), 0.7) * (r1 - r0); return [cx + Math.cos(a) * d, cz + Math.sin(a) * d]; };
+    const veg = [], vegNear = [];
+    const clear = (this.cfg.clear || []);
+    const free = (x, z) => clear.every(([cx, cz, rr]) => Math.hypot(x - cx, z - cz) > rr);
+    const place0 = place;
+    const [TX, TZ] = Z.triassic, [JX, JZ] = Z.jurassic, [CX, CZ] = Z.coast, [KX, KZ] = Z.cretaceous;
+    // --- piana triassica: poche conifere, cicadee, equiseti
+    for (let i = 0; i < L.conifers_t; i++) { const [x, z] = ring(TX, TZ, 25, 140); const t = place(MZ.araucaria(9 + r() * 8, r), x, z, 0.2); t.rotation.y = r() * 6; veg.push(t); }
+    for (let i = 0; i < L.cycads * 0.35; i++) { const [x, z] = ring(TX, TZ, 6, 60); if (Math.abs(z - TZ) < 4) continue; const t = place(MZ.cycad(0.6 + r() * 1.0, r), x, z, 0.05); t.rotation.y = r() * 6; veg.push(t); }
+    for (let i = 0; i < L.horsetails * 0.4; i++) { const [x, z] = ring(TX, TZ, 3, 40); if (Math.abs(z - TZ) < 3) continue; veg.push(place(MZ.horsetail(0.9 + r() * 0.9, r), x, z, 0.0)); }
+    // riparo notturno dei primi mammiferi: felci ed equiseti attorno all'inquadratura ravvicinata
+    // solo dietro e ai lati dell'animale (la camera guarda da +x, +z)
+    for (let i = 0; i < 9; i++) { const a = Math.PI * (0.55 + r() * 1.05), d = 0.7 + r() * 1.4; const t = place(CR.fernClump(0.3 + r() * 0.25, 7, r), TX + Math.cos(a) * d, TZ + 9.9 + Math.sin(a) * d, 0.02); t.rotation.y = r() * 6; vegNear.push(t); }
+    for (let i = 0; i < 6; i++) { const a = Math.PI * (0.6 + r() * 0.9), d = 0.8 + r() * 1.2; vegNear.push(place(MZ.horsetail(0.5 + r() * 0.4, r), TX + Math.cos(a) * d, TZ + 9.9 + Math.sin(a) * d, 0)); }
+    // --- foresta giurassica: araucarie fitte, radure per i sauropodi (z 18-45) e per la caccia (attorno a x+8, z-16)
+    for (let i = 0; i < L.conifers_j; i++) {
+      const [x, z] = ring(JX, JZ, 12, 150);
+      if (z > JZ + 14 && z < JZ + 48 && x > JX - 60 && x < JX + 20) continue;
+      if (Math.hypot(x - (JX + 8), z - (JZ - 15)) < 16) continue;
+      if (Math.hypot(x - (JX - 12), z - (JZ + 3)) < 8) continue;
+      const t = place(MZ.araucaria(18 + r() * 16, r), x, z, 0.3); t.rotation.y = r() * 6; veg.push(t);
+    }
+    for (let i = 0; i < L.cycads * 0.45; i++) { const [x, z] = ring(JX, JZ, 4, 70); const t = place(MZ.cycad(0.8 + r() * 1.4, r), x, z, 0.05); t.rotation.y = r() * 6; veg.push(t); }
+    for (let i = 0; i < L.ferns * 0.6; i++) { const [x, z] = ring(JX, JZ, 2, 70); const t = place(CR.fernClump(0.5 + r() * 0.6, 6, r), x, z, 0.03); t.rotation.y = r() * 6; veg.push(t); }
+    // ceppo dell'Archaeopteryx
+    this.perch = new THREE.Vector3(JX + 0.8, 0, JZ - 29.2); this.perch.y = gAt(this.perch.x, this.perch.z) + 1.35;
+    const stump = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.24, 1.4, 10), new THREE.MeshStandardMaterial({ color: '#4e3e2c', roughness: 0.95 }));
+    place(stump, this.perch.x, this.perch.z, -0.7); vegNear.push(stump);
+    // --- costa
+    for (let i = 0; i < 26; i++) { const [x, z] = ring(CX - 30, CZ, 10, 80); if (x > L.coast_x - 18) continue; const t = place(MZ.araucaria(12 + r() * 10, r), x, z, 0.3); veg.push(t); }
+    for (let i = 0; i < L.cycads * 0.2; i++) { const [x, z] = ring(CX - 10, CZ, 2, 30); if (x > L.coast_x - 10) continue; veg.push(place(MZ.cycad(0.7 + r() * 1.0, r), x, z, 0.05)); }
+    // --- prateria cretacica: magnolie, felci, conifere lontane; i fiori sono istanze
+    for (let i = 0; i < L.magnolias; i++) { const [x, z] = ring(KX, KZ, 5, 45); if (z > KZ + 18 && z < KZ + 34) continue; const t = place(MZ.magnolia(1.0 + r() * 1.2, r), x, z, 0.05); t.rotation.y = r() * 6; veg.push(t); }
+    for (let i = 0; i < 40; i++) { const [x, z] = ring(KX, KZ, 50, 150); veg.push(place(MZ.araucaria(14 + r() * 12, r), x, z, 0.3)); }
+    for (let i = 0; i < L.ferns * 0.3; i++) { const [x, z] = ring(KX, KZ, 3, 50); if (z > KZ + 18 && z < KZ + 34) continue; const t = place(CR.fernClump(0.4 + r() * 0.5, 6, r), x, z, 0.03); t.rotation.y = r() * 6; veg.push(t); }
+    this.veg = mergeByMaterial(veg.filter((o) => free(o.position.x, o.position.z))); S.add(this.veg);
+    this.vegNear = mergeByMaterial(vegNear); S.add(this.vegNear);
+    shadowsOn(this.veg, true, false); shadowsOn(this.vegNear, true, true);
+    // fiori: istanze con colori diversi, più fitti vicino alla camera del beat "fiori"
+    const nf = this.n(L.flowers), fg = MZ.flowerGeometry(0.11);
+    this.flowers = new THREE.InstancedMesh(fg, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, side: THREE.DoubleSide }), nf);
+    this.flowers.frustumCulled = false;
+    const pal = ['#f2ead8', '#f0c8d0', '#f4e08a', '#e8eef8', '#d8a8c8'].map(C3);
+    this.flowerData = [];
+    for (let i = 0; i < nf; i++) {
+      const near = i < nf * 0.55;
+      const [x, z] = near ? ring(KX + 2, KZ + 1, 0.3, 7) : ring(KX, KZ + 10, 2, 40);
+      if (!near && z > KZ + 20 && z < KZ + 32 && Math.abs(x - KX) < 30) continue;
+      const y = gAt(x, z), s = 0.7 + r() * 0.8;
+      this.flowerData.push({ x, y, z, s, h: 0.12 + r() * 0.22, ph: r() * 6.28, grow: r() * 0.6 });
+      this.flowers.setColorAt(this.flowerData.length - 1, pal[Math.floor(r() * pal.length)]);
+    }
+    this.flowers.count = this.flowerData.length;
+    S.add(this.flowers);
+    this._m4 = new THREE.Matrix4(); this._q = new THREE.Quaternion(); this._e = new THREE.Euler(); this._v = new THREE.Vector3(); this._s = new THREE.Vector3();
+    // ---- animali
+    this.coelos = Array.from({ length: 5 }, (_, i) => {
+      const c = creature('coelophysis', () => MZ.theropod({ len: 3.0, hip: 0.72, top: '#7a5a34', belly: '#d0b88a', stripes: 0.35 }), { phase: i * 0.31 });
+      c.userData.off = [[0, 0], [-3.5, 1.6], [-5.5, -1.2], [-9, 0.6], [-12, 2.2]][i];
+      S.add(c); return c;
+    });
+    this.mammal = creature('mammal', () => MZ.earlyMammal()); S.add(this.mammal);
+    this.sauros = Array.from({ length: 3 }, (_, i) => {
+      const c = creature('brontosaurus', () => MZ.sauropod({ len: 22, hip: 4.2 }), { phase: i * 0.4 });
+      c.userData.off = [[0, 0], [-16, 9], [-30, 3]][i]; c.scale.setScalar([1, 0.9, 0.75][i]);
+      S.add(c); return c;
+    });
+    this.allo = creature('allosaurus', () => MZ.theropod({ len: 8.5, hip: 2.3, rad: 0.62, top: '#5a4a36', belly: '#b8a080', stripes: 0.4, headH: 0.95, headY: 1.22 }));
+    this.stego = creature('stegosaurus', () => MZ.stegosaurus({ len: 7, hip: 2.3 }));
+    S.add(this.allo, this.stego);
+    this.pteros = Array.from({ length: 3 }, (_, i) => { const c = creature('pteranodon', () => MZ.pterosaur({ span: 6 }), { phase: i * 0.27, fitAxis: 'x' }); c.userData.ph = i * 2.1; c.userData.rad = 9 + i * 5; c.userData.h = 8 + i * 2.2; S.add(c); return c; });
+    this.archae = creature('archaeopteryx', () => MZ.archaeopteryx()); S.add(this.archae);
+    this.trikes = Array.from({ length: 4 }, (_, i) => {
+      const c = creature('triceratops', () => MZ.triceratops({ len: 8, hip: 2.0 }), { phase: i * 0.3 });
+      c.userData.off = [[0, 0], [-9, 4], [-15, -2.5], [-22, 2]][i]; c.scale.setScalar([1, 0.95, 0.7, 0.9][i]);
+      S.add(c); return c;
+    });
+    [...this.coelos, this.mammal, ...this.sauros, this.allo, this.stego, ...this.pteros, this.archae, ...this.trikes].forEach((o) => shadowsOn(o, true, true));
+    // polvere e insetti, luna, il punto luminoso
+    this.dust = particleSystem(this.n(L.dust), r, null, { mode: 1, speed: 0.15, size: 0.05, color: '#e8d8b8', origin: [0, 3, 0], box: [30, 8, 30] });
+    S.add(this.dust);
+    this.moon = makeGlow('#cfdcff', 0); S.add(this.moon);
+    this.meteor = makeGlow('#fff4e0', 0); S.add(this.meteor);
+  }
+
+  // ------------------------------------------------------------ mare giurassico
+  _sea() {
+    const S = this.sets[1], C = this.cfg.sea, r = this.rng;
+    S.background = C3(C.water_deep);
+    S.fog = new THREE.FogExp2(C.water_top, C.fog_d);
+    // fondale lontano (profondità), luce dall'alto
+    const fg = new THREE.PlaneGeometry(500, 500, 100, 100); fg.rotateX(-Math.PI / 2);
+    const fp = fg.attributes.position;
+    for (let i = 0; i < fp.count; i++) fp.setY(i, -9 + this.nz(fp.getX(i) * 0.03, 1, fp.getZ(i) * 0.03, 3) * 3);
+    fg.computeVertexNormals();
+    this.floor = new THREE.Mesh(fg, floorMat({ a: '#5a5a4a', b: '#8a8468', fog: C.water_top, light: C.light, fogD: C.fog_d, caus: 1.0 }));
+    S.add(this.floor);
+    S.add(new THREE.AmbientLight('#8ab8c8', 1.0));
+    const dl = new THREE.DirectionalLight('#e8f8ff', 1.6); dl.position.set(3, 20, 6); S.add(dl);
+    // superficie vista da sotto
+    const sg = new THREE.PlaneGeometry(600, 600); sg.rotateX(Math.PI / 2);
+    this.surfU = { uTime: { value: 0 } };
+    const surf = new THREE.Mesh(sg, new THREE.ShaderMaterial({ uniforms: this.surfU, side: THREE.DoubleSide, fog: false,
+      vertexShader: 'varying vec3 vW; void main(){ vec4 w = modelMatrix*vec4(position,1.0); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }',
+      fragmentShader: `varying vec3 vW; uniform float uTime;
+        void main(){ float d = length(vW.xz - cameraPosition.xz);
+          float r = sin(vW.x * 0.7 + uTime) * sin(vW.z * 0.6 - uTime * 0.8) * 0.5 + 0.5;
+          vec3 c = mix(vec3(0.55, 0.85, 0.9), vec3(0.16, 0.48, 0.6), smoothstep(10.0, 120.0, d)) * (0.85 + 0.3 * r);
+          gl_FragColor = vec4(c, 1.0); }` }));
+    surf.position.y = 22; S.add(surf);
+    const rayMat = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+      vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+      fragmentShader: 'varying vec2 vUv; void main(){ float a = pow(vUv.y, 1.5) * (1.0 - pow(abs(vUv.x - 0.5) * 2.0, 2.0)); gl_FragColor = vec4(vec3(0.55, 0.85, 0.85) * a * 0.09, 1.0); }',
+    });
+    for (let i = 0; i < 14; i++) {
+      const rg = new THREE.PlaneGeometry(2 + r() * 4, 40); rg.translate(0, -20, 0);
+      const m = new THREE.Mesh(rg, rayMat); m.position.set((r() - 0.5) * 50, 22, (r() - 0.5) * 40 - 6); m.rotation.set(0.25, r() * Math.PI, 0.15); S.add(m);
+    }
+    this.seaMotes = particleSystem(this.n(C.motes), r, null, { mode: 1, speed: 0.15, size: 0.07, color: '#d8f0f0', origin: [0, 6, -4], box: [50, 24, 50], additive: true });
+    S.add(this.seaMotes);
+    this.ichthys = Array.from({ length: 4 }, (_, i) => {
+      const c = creature('ichthyosaurus', () => MZ.ichthyosaur({ len: 2.6 }), { phase: i * 0.23 });
+      c.userData.ph = i * 1.7; c.userData.rad = 5 + i * 2.2; c.userData.h = 4.5 + (i % 2) * 2.5; c.userData.sp = 0.32 - i * 0.04;
+      S.add(c); return c;
+    });
+    this.ammos = Array.from({ length: C.ammonites }, (_, i) => {
+      const a = MZ.ammonite(0.25 + r() * 0.4, ['#b89a6a', '#a8805a', '#c8aa7a'][i % 3]);
+      a.userData.p = new THREE.Vector3((r() - 0.5) * 30, 1 + r() * 12, -6 + (r() - 0.5) * 24); a.userData.ph = r() * 6.28;
+      S.add(a); return a;
+    });
+    const ns = this.n(C.school);
+    this.school = new THREE.InstancedMesh(CR.fishGeometry(0.35, 0.05), new THREE.MeshStandardMaterial({ color: '#c8d4d4', metalness: 0.4, roughness: 0.35, side: THREE.DoubleSide }), ns);
+    this.school.frustumCulled = false;
+    this.schoolData = Array.from({ length: ns }, () => ({ a: r() * Math.PI * 2, r: 2.5 + r() * 2.5, y: (r() - 0.5) * 2.5, w: 0.4 + r() * 0.15, o: [(r() - 0.5) * 2, (r() - 0.5) * 2] }));
+    S.add(this.school);
+  }
+
+  // ------------------------------------------------------------ pianeta
+  _planet() {
+    const S = this.sets[2], r = this.rng;
+    const ns = 4000, sp = new Float32Array(ns * 3);
+    for (let i = 0; i < ns; i++) { const d = inSphere(r); const l = Math.hypot(...d) || 1; sp.set(d.map((v) => (v / l) * 3500), i * 3); }
+    const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(sp, 3));
+    S.add(new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xbfbfbf, size: 1.0, sizeAttenuation: false, transparent: true, opacity: 0.7, depthWrite: false })));
+    this.sunDir = new THREE.Vector3(...this.cfg.sun_dir).normalize();
+    this.sunGlow = makeGlow('#fff0d0'); this.sunGlow.material.depthTest = true; this.sunGlow.renderOrder = 0;
+    this.sunGlow.position.copy(this.sunDir.clone().multiplyScalar(3200)); S.add(this.sunGlow);
+    this.planet = new Planet(this.cfg.planet_colors, 4.4, this.preset.nucleus_segments * 2);
+    this.planet.group.scale.setScalar(100);
+    this.planet.surfU.uPCenter.value.set(...this.cfg.pangea_center);
+    this.planet.surfU.uVCenter.value.set(...this.cfg.camp_center);
+    this.planet.surfU.uRiftN.value.set(...this.cfg.rift_normal);
+    S.add(this.planet.group);
+  }
+
+  _mood(m) {
+    const M = this.cfg.moods, i = Math.min(M.length - 2, Math.max(0, Math.floor(m))), f = Math.min(1, Math.max(0, m - i));
+    const a = M[i], b = M[i + 1], c = (k) => C3(a[k]).lerp(C3(b[k]), f), n = (k) => a[k] + (b[k] - a[k]) * f;
+    const sunDir = new THREE.Vector3(...a.sun_dir).normalize().lerp(new THREE.Vector3(...b.sun_dir).normalize(), f).normalize();
+    return { top: c('sky_top'), hor: c('sky_hor'), sun: c('sun'), sunI: n('sun_i'), hs: c('hemi_sky'), hg: c('hemi_gr'), fog: c('fog'), fogD: n('fog_d'),
+      ga: c('ga'), gb: c('gb'), water: c('water'), green: n('green'), sunDir, night: i === 0 ? f : i === 1 ? 1 - f : 0 };
+  }
+
+  gradeFog() { return new THREE.Color(0x2a2a22); }
+  get wantsAO() { return this.cur === 0; }
+  shadowPending() { return this.cur === 0 && this.shadow.enabled && !this.sun.shadow.map; }
+
+  // cammina lungo x: posizione sul terreno, rivolto verso +x, passo legato alla distanza
+  _walkX(o, x, z, k = 1) {
+    o.position.set(x, this.hAt(x, z) - 0.02, z); o.rotation.y = Math.PI / 2;
+    o.userData.walk?.(x * k); o.userData.animate?.(0);
+  }
+
+  update(s, t, camera, pixelRatio, bufferHeight) {
+    this.cur = Math.min(2, Math.max(0, Math.round(s.r_set)));
+    const pr = bufferHeight / this.cfg.point_ref_height;
+    const P = (p, op) => { p.visible = op > 0.001; p.material.uniforms.uOp.value = op; p.material.uniforms.uTime.value = t; p.material.uniforms.uPR.value = pr; };
+
+    if (this.cur === 0) {
+      const M = this._mood(s.r_mood), U = this.tU;
+      U.uA.value.copy(M.ga); U.uB.value.copy(M.gb); U.uSunCol.value.copy(M.sun); U.uSunI.value = M.sunI; U.uHs.value.copy(M.hs); U.uHg.value.copy(M.hg);
+      U.uFog.value.copy(M.fog); U.uFogD.value = M.fogD; U.uGreen.value = M.green; U.uAsh.value = 0; U.uTime.value = t;
+      this.wU.uWater.value.copy(M.water); this.wU.uSky.value.copy(M.hor);
+      this.skyU.uTop.value.copy(M.top); this.skyU.uHor.value.copy(M.hor);
+      this.landFog.color.copy(M.fog); this.landFog.density = M.fogD;
+      this.sun.color.copy(M.sun); this.sun.intensity = M.sunI * 1.6; U.uSunDir.value.copy(M.sunDir); this.shadow.setDir(M.sunDir); this.shadow.follow(camera, 10);
+      this.hemi.color.copy(M.hs); this.hemi.groundColor.copy(M.hg); this.hemi.intensity = 0.8;
+      CR.FROND_MAT.uniforms.uTime.value = t;
+      CR.FROND_MAT.uniforms.uCol.value.set('#3f6a2a').multiplyScalar(0.35 + 0.65 * (1 - M.night * 0.8));
+      this.stars.material.opacity = M.night * 0.9 + s.r_meteor * 0.5;
+      this.stars.position.copy(camera.position);
+      this.sky.position.copy(camera.position);
+      // luna nella notte triassica
+      this.moon.position.copy(camera.position).addScaledVector(M.sunDir, 500);
+      setGlow(this.moon, camera, M.night * 0.9, 60, t);
+      // il punto luminoso: cresce nel crepuscolo finale
+      const md = new THREE.Vector3(...this.cfg.meteor_dir).normalize();
+      this.meteor.position.copy(camera.position).addScaledVector(md, 500);
+      setGlow(this.meteor, camera, Math.min(1, s.r_meteor * 1.6) * (0.9 + 0.1 * Math.sin(t * 7)), 18 + s.r_meteor * 50, t);
+      // polvere: segue l'inquadratura
+      this.dust.material.uniforms.uOrigin.value.set(s.look_x, s.look_y, s.look_z);
+      P(this.dust, Math.max(s.r_dust * 0.5, s.r_flies * 0.25));
+      this.dust.material.uniforms.uCol.value.set(s.r_flies > 0.5 ? '#9ab0d0' : '#e8d8b8');
+
+      this.coelos.forEach((c, i) => {
+        c.visible = s.r_coelo > 0.01; if (!c.visible) return;
+        const [dx, dz] = c.userData.off, [TX, TZ] = this.Z.triassic;
+        this._walkX(c, s.r_coelo_x + dx, TZ + dz, 1); c.userData.animate(t + i);
+      });
+      this.mammal.visible = s.r_mammal > 0.01;
+      if (this.mammal.visible) {
+        // fiuta il terreno a scatti, avanzando di pochi centimetri
+        // posizione limitata (il tempo assoluto è grande): va e viene di pochi centimetri, a scatti
+        const [TX, TZ] = this.Z.triassic, k = t * 0.9, sm = k - Math.sin(k * 6.28318) / 6.28318;
+        const x = TX - 0.04 + Math.sin(sm * 0.45) * 0.07, z = TZ + 9.98;
+        this.mammal.position.set(x, this.hAt(x, z) - 0.002, z);
+        this.mammal.rotation.y = Math.PI / 2 + 0.35 + Math.sin(t * 0.7) * 0.25;
+        this.mammal.userData.walk?.(sm * 0.07); this.mammal.userData.animate(t);
+      }
+      this.sauros.forEach((c, i) => {
+        c.visible = s.r_sauro > 0.01; if (!c.visible) return;
+        const [dx, dz] = c.userData.off, [JX, JZ] = this.Z.jurassic;
+        this._walkX(c, s.r_sauro_x + dx, JZ + 30 + dz, 1); c.userData.animate(t + i * 3);
+      });
+      const hunt = s.r_hunt > 0.01;
+      this.allo.visible = hunt; this.stego.visible = hunt;
+      if (hunt) {
+        const [JX, JZ] = this.Z.jurassic, p = s.r_hunt_p;
+        // l'Allosaurus gira attorno allo Stegosaurus cercando un'apertura; lo Stegosaurus ruota la coda verso di lui
+        const sx = JX + 7, sz = JZ - 18;
+        const ang = -2.4 + p * 1.5, R = 9.5 - p * 2.0;
+        const ax = sx + Math.cos(ang) * R, az = sz + Math.sin(ang) * R;
+        this.allo.position.set(ax, this.hAt(ax, az) - 0.02, az);
+        // direzione: tangente al cerchio, piegata verso la preda
+        const tx = -Math.sin(ang) * 0.6 + (sx - ax) / R * 0.4, tz = Math.cos(ang) * 0.6 + (sz - az) / R * 0.4;
+        this.allo.rotation.y = Math.atan2(tx, tz);
+        this.allo.userData.walk?.(p * R * 1.5); this.allo.userData.animate(t);
+        this.stego.position.set(sx, this.hAt(sx, sz) - 0.02, sz);
+        const toAllo = Math.atan2(ax - sx, az - sz);
+        this.stego.rotation.y = toAllo + Math.PI * (0.65 + 0.15 * Math.sin(t * 0.8));
+        this.stego.userData.walk?.(Math.sin(t * 0.5) * 0.4); this.stego.userData.animate(t);
+      }
+      this.pteros.forEach((c) => {
+        c.visible = s.r_ptero > 0.01; if (!c.visible) return;
+        const [CX, CZ] = this.Z.coast, u = c.userData, a = t * (6.5 / u.rad) + u.ph;
+        c.position.set(CX + 14 + Math.cos(a) * u.rad, u.h + Math.sin(t * 0.4 + u.ph) * 1.2, CZ + 2 + Math.sin(a) * u.rad);
+        c.rotation.set(0, -a, 0); c.rotateZ(-0.3);
+        c.userData.animate(t);
+      });
+      this.archae.visible = s.r_archae > 0.01;
+      if (this.archae.visible) {
+        const p = s.r_archae_p, P0 = this.perch, k = ss(0.62, 1.0, p);
+        const fl = k > 0 ? 1 : 0.35 * Math.max(0, Math.sin(t * 1.3)) * (p > 0.2 ? 1 : 0);
+        this.archae.userData.flap = fl;
+        // sul ceppo, poi decolla verso la foresta (lontano dalla camera)
+        this.archae.position.set(P0.x + k * 5, P0.y + k * k * 4 + Math.sin(t * 9) * 0.02 * k, P0.z - k * 6);
+        this.archae.rotation.y = -0.4 + Math.sin(t * 0.5) * 0.3 * (1 - k) + k * 2.6;
+        this.archae.userData.animate(t);
+      }
+      this.flowers.visible = s.r_flowers > 0.01;
+      if (this.flowers.visible) {
+        this.flowerData.forEach((f, i) => {
+          const g = ss(f.grow, f.grow + 0.4, s.r_flowers);
+          this._e.set(Math.sin(t * 1.2 + f.ph) * 0.08, f.ph, Math.cos(t + f.ph) * 0.06); this._q.setFromEuler(this._e);
+          this._v.set(f.x, f.y + f.h * g, f.z); this._s.set(f.s * g + 1e-4, f.h * g + 1e-4, f.s * g + 1e-4);
+          // il gambo è lungo 1 nella geometria: scala verticale = altezza; petali appiattiti dal rapporto
+          this._m4.compose(this._v, this._q, this._s);
+          this.flowers.setMatrixAt(i, this._m4);
+        });
+        this.flowers.instanceMatrix.needsUpdate = true;
+      }
+      this.trikes.forEach((c, i) => {
+        c.visible = s.r_trike > 0.01; if (!c.visible) return;
+        const [dx, dz] = c.userData.off, [KX, KZ] = this.Z.cretaceous;
+        this._walkX(c, s.r_trike_x + dx, KZ + 26 + dz, 1); c.userData.animate(t + i * 2);
+      });
+    }
+
+    if (this.cur === 1) {
+      this.floor.material.uniforms.uTime.value = t; this.surfU.uTime.value = t;
+      P(this.seaMotes, 0.35);
+      this.ichthys.forEach((c) => {
+        c.visible = s.r_ichthy > 0.01; if (!c.visible) return;
+        const u = c.userData, a = t * u.sp + u.ph;
+        c.position.set(Math.cos(a) * u.rad, u.h + Math.sin(t * 0.5 + u.ph) * 0.6, Math.sin(a) * u.rad - 6);
+        c.rotation.set(Math.cos(t * 0.5 + u.ph) * 0.08, -a, Math.sin(t * 0.3) * 0.1);
+        c.userData.animate(t);
+      });
+      this.ammos.forEach((a) => { const u = a.userData; a.position.set(u.p.x + Math.sin(t * 0.2 + u.ph) * 0.5, u.p.y + Math.sin(t * 0.5 + u.ph) * 0.2, u.p.z); a.rotation.set(0, u.ph + t * 0.1, Math.sin(t + u.ph) * 0.1); });
+      this.schoolData.forEach((f, i) => {
+        const ang = f.a + t * f.w;
+        const x = Math.cos(ang) * f.r + f.o[0] + 4, z = Math.sin(ang) * f.r + f.o[1] - 10, y = 8 + f.y + Math.sin(t + i) * 0.2;
+        this._e.set(0, -ang + Math.sin(t * 8 + i) * 0.15, 0); this._q.setFromEuler(this._e);
+        this._m4.compose(this._v.set(x, y, z), this._q, this._s.set(1, 1, 1));
+        this.school.setMatrixAt(i, this._m4);
+      });
+      this.school.instanceMatrix.needsUpdate = true;
+    }
+
+    if (this.cur === 2) {
+      setGlow(this.sunGlow, camera, 1.0, 260, t);
+      this.planet.group.rotation.y = Math.sin(t * 0.02) * 0.08;
+      this.planet.set({ sun: this.sunDir, magma: 0, crust: 1, ocean: 1, impacts: 0, time: t, vis: s.r_pvis, steam: 0.2,
+        steamCol: C3('#eeeeee'), atmo: 0.35, atmoMix: 1, pangea: 1, volc: s.r_camp, rust: 0.25, rift: s.r_rift });
+    }
+  }
+}

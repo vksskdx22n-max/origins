@@ -15,8 +15,8 @@ const VERT = /* glsl */ `
 
 const SURF = /* glsl */ `
   ${NOISE3D}
-  uniform vec3 uSun; uniform float uMagma, uCrust, uOcean, uImpacts, uTime, uVis, uSeed, uImpRate, uIce, uRust, uPangea, uVolc;
-  uniform vec3 uPCenter, uVCenter;
+  uniform vec3 uSun; uniform float uMagma, uCrust, uOcean, uImpacts, uTime, uVis, uSeed, uImpRate, uIce, uRust, uPangea, uVolc, uRift;
+  uniform vec3 uPCenter, uVCenter, uRiftN;
   uniform vec3 cCrust, cCrustB, cLavaA, cLavaB, cOcean, cShallow;
   varying vec3 vN; varying vec3 vP; varying vec3 vView;
   float fbm(vec3 p) { float v = 0.0, a = 0.5; for (int i = 0; i < 5; i++) { v += a * snoise(p); p *= 2.02; a *= 0.5; } return v; }
@@ -26,6 +26,9 @@ const SURF = /* glsl */ `
     float h = fbm(p * 2.0 + uSeed);
     // supercontinente unico (Pangea): massa di terra attorno a un centro
     float pg = (dot(p, normalize(uPCenter)) - 0.42) * 1.1 + fbm(p * 3.0 + 7.0) * 0.28;
+    // spaccatura della Pangea: un canale che si allarga lungo un piano (nasce un oceano)
+    float rd = abs(dot(p, normalize(uRiftN)) + fbm(p * 5.0 + 3.0) * 0.05);
+    pg -= uRift * (1.0 - smoothstep(0.0, 0.02 + 0.14 * uRift, rd)) * 1.4;
     h = mix(h, pg + 0.28, uPangea);
     float cells = snoise(p * 4.5 + vec3(0.0, uTime * 0.04, uSeed));
     float crackW = mix(0.6, 0.06, uCrust);
@@ -97,7 +100,7 @@ export class Planet {
     this.group = new THREE.Group();
     this.surfU = {
       uSun: { value: new THREE.Vector3(1, 0, 0) }, uMagma: { value: 1 }, uCrust: { value: 0 }, uOcean: { value: 0 },
-      uImpacts: { value: 0 }, uTime: { value: 0 }, uVis: { value: 1 }, uSeed: { value: seed }, uImpRate: { value: 0.35 }, uIce: { value: 0 }, uRust: { value: 0 }, uPangea: { value: 0 }, uVolc: { value: 0 },
+      uImpacts: { value: 0 }, uTime: { value: 0 }, uVis: { value: 1 }, uSeed: { value: seed }, uImpRate: { value: 0.35 }, uIce: { value: 0 }, uRust: { value: 0 }, uPangea: { value: 0 }, uVolc: { value: 0 }, uRift: { value: 0 }, uRiftN: { value: new THREE.Vector3(0, 0, 1) },
       uPCenter: { value: new THREE.Vector3(0.3, 0.1, 1) }, uVCenter: { value: new THREE.Vector3(0.2, 0.75, 0.6) },
       cCrust: { value: C(colors.crust) }, cCrustB: { value: C(colors.crust_b) }, cLavaA: { value: C(colors.lava_a) },
       cLavaB: { value: C(colors.lava_b) }, cOcean: { value: C(colors.ocean || '#12355e') }, cShallow: { value: C(colors.shallow || '#2a6f8a') },
@@ -116,7 +119,7 @@ export class Planet {
     const u = this.surfU;
     if (o.sun) u.uSun.value.copy(o.sun).normalize();
     if (o.steamCol) this.cloudU.cSteam.value.set(o.steamCol);
-    ['magma', 'crust', 'ocean', 'impacts', 'time', 'vis', 'ice', 'rust', 'pangea', 'volc'].forEach((k) => {
+    ['magma', 'crust', 'ocean', 'impacts', 'time', 'vis', 'ice', 'rust', 'pangea', 'volc', 'rift'].forEach((k) => {
       if (o[k] !== undefined) u['u' + k[0].toUpperCase() + k.slice(1)].value = o[k];
     });
     if (o.steam !== undefined) this.cloudU.uSteam.value = o.steam;

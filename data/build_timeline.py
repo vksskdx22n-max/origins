@@ -8,7 +8,7 @@ import json, math, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-VERSION = "0.11"
+VERSION = "0.12"
 ROOT = Path(__file__).resolve().parent.parent
 
 # ---------------------------------------------------------------- utilità
@@ -17,6 +17,7 @@ import ch2_stars  # noqa: E402
 import ch3_fire  # noqa: E402
 import ch4_life  # noqa: E402
 import ch5_paleo  # noqa: E402
+import ch6_meso  # noqa: E402
 import models  # noqa: E402
 
 # ---------------------------------------------------------------- fonti
@@ -317,6 +318,8 @@ DEFAULTS.update(ch4_life.DEFAULTS)
 SOURCES.update(ch4_life.SOURCES)
 DEFAULTS.update(ch5_paleo.DEFAULTS)
 SOURCES.update(ch5_paleo.SOURCES)
+DEFAULTS.update(ch6_meso.DEFAULTS)
+SOURCES.update(ch6_meso.SOURCES)
 
 AUDIO_MASTER = {"gain": 0.8, "reverb_seconds": 5.5, "reverb_decay": 2.6, "reverb_mix": 0.42,
                 "compressor": {"threshold": -18, "ratio": 3.5, "attack": 0.02, "release": 0.4},
@@ -329,7 +332,7 @@ CHAPTERS_PLAN = [
     {"id": "c3", "n": 3, "title": "Il pianeta di fuoco", "subtitle": "Adeano, Theia, la Luna", "status": "ready"},
     {"id": "c4", "n": 4, "title": "Il soffio della vita", "subtitle": "Archeano e Proterozoico", "status": "ready"},
     {"id": "c5", "n": 5, "title": "L'esplosione della vita", "subtitle": "Paleozoico", "status": "ready"},
-    {"id": "c6", "n": 6, "title": "L'era dei giganti", "subtitle": "Mesozoico", "status": "planned", "plan_s": 180},
+    {"id": "c6", "n": 6, "title": "L'era dei giganti", "subtitle": "Mesozoico", "status": "ready"},
     {"id": "c7", "n": 7, "title": "Il giorno dell'impatto", "subtitle": "Chicxulub", "status": "planned", "plan_s": 120},
     {"id": "c8", "n": 8, "title": "Il tempo dei mammiferi", "subtitle": "Cenozoico", "status": "planned", "plan_s": 90},
     {"id": "c9", "n": 9, "title": "Noi", "subtitle": "L'evoluzione umana", "status": "planned", "plan_s": 240},
@@ -392,6 +395,7 @@ READY = {
     "c3": {"beats": ch3_fire.BEATS, "audio": ch3_fire.AUDIO, "scene": "fire", "scene_cfg": ch3_fire.SCENE},
     "c4": {"beats": ch4_life.BEATS, "audio": ch4_life.AUDIO, "scene": "life", "scene_cfg": ch4_life.SCENE},
     "c5": {"beats": ch5_paleo.BEATS, "audio": ch5_paleo.AUDIO, "scene": "paleo", "scene_cfg": ch5_paleo.SCENE},
+    "c6": {"beats": ch6_meso.BEATS, "audio": ch6_meso.AUDIO, "scene": "meso", "scene_cfg": ch6_meso.SCENE},
 }
 
 def build():
