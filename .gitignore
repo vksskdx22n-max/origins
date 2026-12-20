@@ -3,3 +3,4 @@ build/
 *.mp4
 .DS_Store
 __pycache__/
+textures_src/

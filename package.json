@@ -5,8 +5,8 @@
   "scripts": {
     "build": "python3 build.py",
     "models": "node tools/prep_models.mjs --all",
-    "render": "node render/render_mp4.mjs --html docs/origins_v0.15.html",
-    "stills": "node render/render_mp4.mjs --html docs/origins_v0.15.html --w 960 --h 540 --preset light --stills 672,708,755,770,830"
+    "render": "node render/render_mp4.mjs --html docs/origins_v0.16.html",
+    "stills": "node render/render_mp4.mjs --html docs/origins_v0.16.html --w 960 --h 540 --preset light --stills 672,708,755,770,830"
   },
   "keywords": [],
   "author": "",

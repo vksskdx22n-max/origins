@@ -8,7 +8,7 @@ import json, math, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-VERSION = "0.15"
+VERSION = "0.16"
 ROOT = Path(__file__).resolve().parent.parent
 
 # ---------------------------------------------------------------- utilità
@@ -19,6 +19,7 @@ import ch4_life  # noqa: E402
 import ch5_paleo  # noqa: E402
 import ch6_meso  # noqa: E402
 import models  # noqa: E402
+import textures  # noqa: E402
 
 # ---------------------------------------------------------------- fonti
 SOURCES = {
@@ -411,6 +412,7 @@ def build():
         chapters.append(cc)
     total_plan = sum(c["duration_s"] for c in chapters)
     model_cfg, credits = models.runtime(VERSION)
+    tex_cfg, tex_credits = textures.runtime()
     data = {
         "meta": {"title": "ORIGINS", "subtitle": "Dal Big Bang all'uomo", "version": VERSION,
                  "lang": "it", "total_planned_s": total_plan,
@@ -422,6 +424,7 @@ def build():
         "certainty": CERTAINTY, "sources": SOURCES,
         "chapters": chapters,
         "models": model_cfg, "credits": credits,
+        "textures": tex_cfg, "texture_credits": tex_credits,
     }
     return data
 

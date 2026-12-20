@@ -9,7 +9,58 @@ import { mergeByMaterial, TERR_VERT, TERRN_VERT, TERR_FRAG, WATER_FRAG, SKY_FRAG
 import * as CR from '../creatures.js';
 import * as MZ from '../creatures_meso.js';
 import { creature } from '../models.js';
-import { SunShadow, shadowsOn } from '../shadows.js';
+import { SunShadow, SHADOW_PARS, shadowsOn } from '../shadows.js';
+import { NOISE3D } from '../glsl.js';
+import { tex, hasTextures } from '../textures.js';
+
+// suolo fotografico: quattro materiali (lettiera, fango, secco, bagnato) pesati per zona, quota e pendenza;
+// due scale di campionamento mescolate dal rumore per nascondere la ripetizione; normal map in spazio XZ
+const GROUND_FRAG = /* glsl */ `
+  ${NOISE3D}
+  uniform sampler2D tD0, tN0, tD1, tN1, tD2, tN2, tD3, tN3;
+  uniform vec2 uZc0, uZc1, uZc2, uZc3; uniform float uZr, uTile, uTileFar, uNorm, uPatch, uWetH, uSlope, uTint;
+  uniform vec3 uA, uB, uSunDir, uSunCol, uHs, uHg, uFog; uniform float uSunI, uFogD, uAmb;
+  varying vec3 vW; varying vec3 vN;
+  ${SHADOW_PARS}
+  vec3 sampleD(sampler2D t, vec2 a, vec2 b, float m) { return mix(texture2D(t, a).rgb, texture2D(t, b).rgb, m); }
+  vec3 sampleN(sampler2D t, vec2 a, vec2 b, float m) { return mix(texture2D(t, a).xyz, texture2D(t, b).xyz, m) * 2.0 - 1.0; }
+  void main() {
+    vec3 gn = normalize(vN);
+    float d = length(vW - cameraPosition);
+    // coordinate: scala vicina e una seconda ruotata, scelte dal rumore
+    vec2 uv = vW.xz / uTile;
+    vec2 uv2 = mat2(0.8, -0.6, 0.6, 0.8) * vW.xz / (uTile * 1.37) + 0.37;
+    float m = smoothstep(-0.25, 0.25, snoise(vec3(vW.xz * 0.08, 1.7)));
+    // pesi delle zone (vicinanza ai centri)
+    vec4 w = vec4(exp(-pow(length(vW.xz - uZc0) / uZr, 2.0)), exp(-pow(length(vW.xz - uZc1) / uZr, 2.0)),
+                  exp(-pow(length(vW.xz - uZc2) / uZr, 2.0)), exp(-pow(length(vW.xz - uZc3) / uZr, 2.0)));
+    // macchie: fango nella foresta, lettiera nel Cretaceo, chiazze secche ovunque
+    float pn = snoise(vec3(vW.xz * 0.05, 4.1)) * 0.6 + snoise(vec3(vW.xz * 0.21, 9.3)) * 0.4;
+    // canali = zone (0 Triassico, 1 Giurassico, 2 costa, 3 Cretaceo), ognuno con il suo suolo
+    vec4 k = w / max(1e-4, w.x + w.y + w.z + w.w);
+    float pj = uPatch * smoothstep(0.1, 0.6, pn), pk = uPatch * smoothstep(0.2, 0.7, -pn);
+    k = vec4(k.x, k.y * (1.0 - pj) + k.w * pk, k.z, k.w * (1.0 - pk) + k.y * pj);
+    // pendii: suolo secco (canale 0); zone basse: suolo bagnato (canale 2)
+    float slope = 1.0 - gn.y;
+    k = mix(k, vec4(1.0, 0.0, 0.0, 0.0), smoothstep(uSlope, uSlope + 0.12, slope));
+    k = mix(k, vec4(0.0, 0.0, 1.0, 0.0), smoothstep(uWetH, uWetH - 0.5, vW.y));
+    k /= max(1e-4, k.x + k.y + k.z + k.w);
+    vec3 c = sampleD(tD0, uv, uv2, m) * k.x + sampleD(tD1, uv, uv2, m) * k.y + sampleD(tD2, uv, uv2, m) * k.z + sampleD(tD3, uv, uv2, m) * k.w;
+    vec3 tn = sampleN(tN0, uv, uv2, m) * k.x + sampleN(tN1, uv, uv2, m) * k.y + sampleN(tN2, uv, uv2, m) * k.z + sampleN(tN3, uv, uv2, m) * k.w;
+    // lontano: variazione su grande scala al posto del dettaglio (che sfarfalla)
+    vec2 uvf = vW.xz / uTileFar;
+    vec3 cf = texture2D(tD0, uvf).rgb * k.x + texture2D(tD1, uvf).rgb * k.y + texture2D(tD2, uvf).rgb * k.z + texture2D(tD3, uvf).rgb * k.w;
+    float far = smoothstep(25.0, 90.0, d);
+    c = mix(c, mix(c, cf, 0.5), far) * (0.85 + 0.3 * (snoise(vec3(vW.xz * 0.012, 2.0)) * 0.5 + 0.5));
+    // tinta dell'atmosfera (colori della mood) in piccola parte
+    c = mix(c, c * (uA + uB) * 1.6, uTint);
+    vec3 n = normalize(gn + vec3(tn.x, 0.0, tn.y) * uNorm * (1.0 - far * 0.7));
+    float nd = max(dot(n, uSunDir), 0.0) * sunShadow(vW + gn * 0.05);
+    float ao = mix(1.0, tn.z * 0.5 + 0.5, 0.35);
+    vec3 col = c * (uSunCol * nd * uSunI + mix(uHg, uHs, n.y * 0.5 + 0.5) * uAmb * ao);
+    gl_FragColor = vec4(mix(col, uFog, 1.0 - exp(-pow(uFogD * d, 2.0))), 1.0);
+  }
+`;
 
 const C3 = (h) => new THREE.Color(h);
 const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -56,7 +107,22 @@ export class MesoScene {
     this.shadow = new SunShadow(this.sun, this.preset.shadow_map || 0, 18);
     this.shadow.setDir(this.tU.uSunDir.value);
     Object.assign(this.tU, this.shadow.uniforms);
-    this.terrain = new THREE.Mesh(g, new THREE.ShaderMaterial({ vertexShader: TERRN_VERT, fragmentShader: TERR_FRAG, uniforms: this.tU }));
+    const G = L.ground, LT = L.light || { ambient: 0.9, sun_gain: 1.6 };
+    this.light = LT;
+    let terrMat;
+    // canali dello shader nell'ordine delle zone; il suolo di ciascuna viene dal registro dei dati
+    const zk = ['triassic', 'jurassic', 'coast', 'cretaceous'], chan = G ? zk.map((z) => G.zone_tex[z]) : [];
+    if (G && hasTextures(...chan)) {
+      const zc = zk.map((k) => new THREE.Vector2(...Z[k]));
+      Object.assign(this.tU, {
+        uZc0: { value: zc[0] }, uZc1: { value: zc[1] }, uZc2: { value: zc[2] }, uZc3: { value: zc[3] },
+        uZr: { value: G.zone_r }, uTile: { value: G.tile_m }, uTileFar: { value: G.tile_far_m }, uNorm: { value: G.normal },
+        uPatch: { value: G.patch }, uWetH: { value: G.wet_h }, uSlope: { value: G.slope_dry }, uTint: { value: G.tint }, uAmb: { value: LT.ambient },
+      });
+      chan.forEach((id, i) => { this.tU[`tD${i}`] = { value: tex(id, 'diff') }; this.tU[`tN${i}`] = { value: tex(id, 'nor') }; });
+      terrMat = new THREE.ShaderMaterial({ vertexShader: TERRN_VERT, fragmentShader: GROUND_FRAG, uniforms: this.tU });
+    } else terrMat = new THREE.ShaderMaterial({ vertexShader: TERRN_VERT, fragmentShader: TERR_FRAG, uniforms: this.tU });
+    this.terrain = new THREE.Mesh(g, terrMat);
     S.add(this.terrain);
     const wg = new THREE.PlaneGeometry(L.size, L.size); wg.rotateX(-Math.PI / 2); wg.translate(0, -0.6, 0);
     this.wU = { uWater: { value: C3('#000') }, uSky: { value: C3('#fff') }, uSunDir: this.tU.uSunDir, uSunCol: this.tU.uSunCol, uFog: this.tU.uFog, uFogD: this.tU.uFogD, uTime: this.tU.uTime, uSunI: this.tU.uSunI };
@@ -262,8 +328,8 @@ export class MesoScene {
       this.wU.uWater.value.copy(M.water); this.wU.uSky.value.copy(M.hor);
       this.skyU.uTop.value.copy(M.top); this.skyU.uHor.value.copy(M.hor);
       this.landFog.color.copy(M.fog); this.landFog.density = M.fogD;
-      this.sun.color.copy(M.sun); this.sun.intensity = M.sunI * 1.6; U.uSunDir.value.copy(M.sunDir); this.shadow.setDir(M.sunDir); this.shadow.follow(camera, 10);
-      this.hemi.color.copy(M.hs); this.hemi.groundColor.copy(M.hg); this.hemi.intensity = 0.8;
+      this.sun.color.copy(M.sun); this.sun.intensity = M.sunI * this.light.sun_gain; U.uSunDir.value.copy(M.sunDir); this.shadow.setDir(M.sunDir); this.shadow.follow(camera, 10);
+      this.hemi.color.copy(M.hs); this.hemi.groundColor.copy(M.hg); this.hemi.intensity = 0.8 * this.light.ambient / 0.9;
       CR.FROND_MAT.uniforms.uTime.value = t;
       CR.FROND_MAT.uniforms.uCol.value.set('#3f6a2a').multiplyScalar(0.35 + 0.65 * (1 - M.night * 0.8));
       this.stars.material.opacity = M.night * 0.9 + s.r_meteor * 0.5;
