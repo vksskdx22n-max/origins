@@ -4,8 +4,8 @@
   "subtitle": "Dal Big Bang all'uomo",
   "version": "0.16",
   "lang": "it",
-  "total_planned_s": 1492.0,
-  "ready_s": 1042.0
+  "total_planned_s": 1496.0,
+  "ready_s": 1046.0
  },
  "presets": {
   "light": {
@@ -183,7 +183,12 @@
   "r_rift": 0.0,
   "r_camp": 0.0,
   "r_dust": 0.0,
-  "r_flies": 0.0
+  "r_flies": 0.0,
+  "r_tracks": 0.0,
+  "r_coelo_z": 0.0,
+  "r_mammal_run": 0.0,
+  "r_stego": 0.0,
+  "r_stego_x": -30.0
  },
  "palettes": {
   "temp": [
@@ -477,6 +482,14 @@
    "label": "Sun et al. (2002), Archaefructaceae, a new basal angiosperm family, Science 296, 899",
    "url": "https://doi.org/10.1126/science.1069439"
   },
+  "carpenter2005": {
+   "label": "Carpenter, Sanders, McWhinney, Wood (2005), Evidence for predator-prey relationships: examples for Allosaurus and Stegosaurus, in: K. Carpenter (ed.), The Carnivorous Dinosaurs, Indiana University Press, 325-350",
+   "url": "https://iupress.org/9780253345394/the-carnivorous-dinosaurs/"
+  },
+  "sellers2013": {
+   "label": "Sellers, Margetts, Coria, Manning (2013), March of the Titans: the locomotor capabilities of sauropod dinosaurs, PLoS ONE 8, e78733",
+   "url": "https://doi.org/10.1371/journal.pone.0078733"
+  },
   "renne2013": {
    "label": "Renne et al. (2013), Time scales of critical events around the Cretaceous-Paleogene boundary, Science 339, 684",
    "url": "https://doi.org/10.1126/science.1230492"
@@ -709,7 +722,12 @@
       "r_rift": 0.0,
       "r_camp": 0.0,
       "r_dust": 0.0,
-      "r_flies": 0.0
+      "r_flies": 0.0,
+      "r_tracks": 0.0,
+      "r_coelo_z": 0.0,
+      "r_mammal_run": 0.0,
+      "r_stego": 0.0,
+      "r_stego_x": -30.0
      }
     },
     {
@@ -935,7 +953,12 @@
       "r_rift": 0.0,
       "r_camp": 0.0,
       "r_dust": 0.0,
-      "r_flies": 0.0
+      "r_flies": 0.0,
+      "r_tracks": 0.0,
+      "r_coelo_z": 0.0,
+      "r_mammal_run": 0.0,
+      "r_stego": 0.0,
+      "r_stego_x": -30.0
      }
     },
     {
@@ -1159,7 +1182,12 @@
       "r_rift": 0.0,
       "r_camp": 0.0,
       "r_dust": 0.0,
-      "r_flies": 0.0
+      "r_flies": 0.0,
+      "r_tracks": 0.0,
+      "r_coelo_z": 0.0,
+      "r_mammal_run": 0.0,
+      "r_stego": 0.0,
+      "r_stego_x": -30.0
      }
     },
     {
@@ -1546,7 +1574,12 @@
       "r_rift": 0.0,
       "r_camp": 0.0,
       "r_dust": 0.0,
-      "r_flies": 0.0
+      "r_flies": 0.0,
+      "r_tracks": 0.0,
+      "r_coelo_z": 0.0,
+      "r_mammal_run": 0.0,
+      "r_stego": 0.0,
+      "r_stego_x": -30.0
      }
     },
     {
@@ -1822,7 +1855,12 @@
       "r_rift": 0.0,
       "r_camp": 0.0,
       "r_dust": 0.0,
-      "r_flies": 0.0
+      "r_flies": 0.0,
+      "r_tracks": 0.0,
+      "r_coelo_z": 0.0,
+      "r_mammal_run": 0.0,
+      "r_stego": 0.0,
+      "r_stego_x": -30.0
      }
     },
     {
@@ -2126,7 +2164,12 @@
       "r_rift": 0.0,
       "r_camp": 0.0,
       "r_dust": 0.0,
-      "r_flies": 0.0
+      "r_flies": 0.0,
+      "r_tracks": 0.0,
+      "r_coelo_z": 0.0,
+      "r_mammal_run": 0.0,
+      "r_stego": 0.0,
+      "r_stego_x": -30.0
      }
     },
     {
@@ -2483,7 +2526,12 @@
       "r_rift": 0.0,
       "r_camp": 0.0,
       "r_dust": 0.0,
-      "r_flies": 0.0
+      "r_flies": 0.0,
+      "r_tracks": 0.0,
+      "r_coelo_z": 0.0,
+      "r_mammal_run": 0.0,
+      "r_stego": 0.0,
+      "r_stego_x": -30.0
      }
     },
     {
@@ -2759,7 +2807,12 @@
       "r_rift": 0.0,
       "r_camp": 0.0,
       "r_dust": 0.0,
-      "r_flies": 0.0
+      "r_flies": 0.0,
+      "r_tracks": 0.0,
+      "r_coelo_z": 0.0,
+      "r_mammal_run": 0.0,
+      "r_stego": 0.0,
+      "r_stego_x": -30.0
      }
     },
     {
@@ -3048,7 +3101,12 @@
       "r_rift": 0.0,
       "r_camp": 0.0,
       "r_dust": 0.0,
-      "r_flies": 0.0
+      "r_flies": 0.0,
+      "r_tracks": 0.0,
+      "r_coelo_z": 0.0,
+      "r_mammal_run": 0.0,
+      "r_stego": 0.0,
+      "r_stego_x": -30.0
      }
     },
     {
@@ -3343,7 +3401,12 @@
       "r_rift": 0.0,
       "r_camp": 0.0,
       "r_dust": 0.0,
-      "r_flies": 0.0
+      "r_flies": 0.0,
+      "r_tracks": 0.0,
+      "r_coelo_z": 0.0,
+      "r_mammal_run": 0.0,
+      "r_stego": 0.0,
+      "r_stego_x": -30.0
      }
     },
     {
@@ -3651,7 +3714,12 @@
       "r_rift": 0.0,
       "r_camp": 0.0,
       "r_dust": 0.0,
-      "r_flies": 0.0
+      "r_flies": 0.0,
+      "r_tracks": 0.0,
+      "r_coelo_z": 0.0,
+      "r_mammal_run": 0.0,
+      "r_stego": 0.0,
+      "r_stego_x": -30.0
      }
     },
     {
@@ -3972,7 +4040,12 @@
       "r_rift": 0.0,
       "r_camp": 0.0,
       "r_dust": 0.0,
-      "r_flies": 0.0
+      "r_flies": 0.0,
+      "r_tracks": 0.0,
+      "r_coelo_z": 0.0,
+      "r_mammal_run": 0.0,
+      "r_stego": 0.0,
+      "r_stego_x": -30.0
      }
     }
    ],
@@ -4720,7 +4793,12 @@
       "r_rift": 0.0,
       "r_camp": 0.0,
       "r_dust": 0.0,
-      "r_flies": 0.0
+      "r_flies": 0.0,
+      "r_tracks": 0.0,
+      "r_coelo_z": 0.0,
+      "r_mammal_run": 0.0,
+      "r_stego": 0.0,
+      "r_stego_x": -30.0
      }
     },
     {
@@ -5047,7 +5125,12 @@
       "r_rift": 0.0,
       "r_camp": 0.0,
       "r_dust": 0.0,
-      "r_flies": 0.0
+      "r_flies": 0.0,
+      "r_tracks": 0.0,
+      "r_coelo_z": 0.0,
+      "r_mammal_run": 0.0,
+      "r_stego": 0.0,
+      "r_stego_x": -30.0
      }
     },
     {
@@ -5328,7 +5411,12 @@
       "r_rift": 0.0,
       "r_camp": 0.0,
       "r_dust": 0.0,
-      "r_flies": 0.0
+      "r_flies": 0.0,
+      "r_tracks": 0.0,
+      "r_coelo_z": 0.0,
+      "r_mammal_run": 0.0,
+      "r_stego": 0.0,
+      "r_stego_x": -30.0
      }
     },
     {
@@ -5734,7 +5822,12 @@
       "r_rift": 0.0,
       "r_camp": 0.0,
       "r_dust": 0.0,
-      "r_flies": 0.0
+      "r_flies": 0.0,
+      "r_tracks": 0.0,
+      "r_coelo_z": 0.0,
+      "r_mammal_run": 0.0,
+      "r_stego": 0.0,
+      "r_stego_x": -30.0
      }
     },
     {
@@ -6044,7 +6137,12 @@
       "r_rift": 0.0,
       "r_camp": 0.0,
       "r_dust": 0.0,
-      "r_flies": 0.0
+      "r_flies": 0.0,
+      "r_tracks": 0.0,
+      "r_coelo_z": 0.0,
+      "r_mammal_run": 0.0,
+      "r_stego": 0.0,
+      "r_stego_x": -30.0
      }
     },
     {
@@ -6391,7 +6489,12 @@
       "r_rift": 0.0,
       "r_camp": 0.0,
       "r_dust": 0.0,
-      "r_flies": 0.0
+      "r_flies": 0.0,
+      "r_tracks": 0.0,
+      "r_coelo_z": 0.0,
+      "r_mammal_run": 0.0,
+      "r_stego": 0.0,
+      "r_stego_x": -30.0
      }
     },
     {
@@ -6740,7 +6843,12 @@
       "r_rift": 0.0,
       "r_camp": 0.0,
       "r_dust": 0.0,
-      "r_flies": 0.0
+      "r_flies": 0.0,
+      "r_tracks": 0.0,
+      "r_coelo_z": 0.0,
+      "r_mammal_run": 0.0,
+      "r_stego": 0.0,
+      "r_stego_x": -30.0
      }
     },
     {
@@ -7044,7 +7152,12 @@
       "r_rift": 0.0,
       "r_camp": 0.0,
       "r_dust": 0.0,
-      "r_flies": 0.0
+      "r_flies": 0.0,
+      "r_tracks": 0.0,
+      "r_coelo_z": 0.0,
+      "r_mammal_run": 0.0,
+      "r_stego": 0.0,
+      "r_stego_x": -30.0
      }
     },
     {
@@ -7393,7 +7506,12 @@
       "r_rift": 0.0,
       "r_camp": 0.0,
       "r_dust": 0.0,
-      "r_flies": 0.0
+      "r_flies": 0.0,
+      "r_tracks": 0.0,
+      "r_coelo_z": 0.0,
+      "r_mammal_run": 0.0,
+      "r_stego": 0.0,
+      "r_stego_x": -30.0
      }
     },
     {
@@ -7786,7 +7904,12 @@
       "r_rift": 0.0,
       "r_camp": 0.0,
       "r_dust": 0.0,
-      "r_flies": 0.0
+      "r_flies": 0.0,
+      "r_tracks": 0.0,
+      "r_coelo_z": 0.0,
+      "r_mammal_run": 0.0,
+      "r_stego": 0.0,
+      "r_stego_x": -30.0
      }
     },
     {
@@ -8094,7 +8217,12 @@
       "r_rift": 0.0,
       "r_camp": 0.0,
       "r_dust": 0.0,
-      "r_flies": 0.0
+      "r_flies": 0.0,
+      "r_tracks": 0.0,
+      "r_coelo_z": 0.0,
+      "r_mammal_run": 0.0,
+      "r_stego": 0.0,
+      "r_stego_x": -30.0
      }
     },
     {
@@ -8463,7 +8591,12 @@
       "r_rift": 0.0,
       "r_camp": 0.0,
       "r_dust": 0.0,
-      "r_flies": 0.0
+      "r_flies": 0.0,
+      "r_tracks": 0.0,
+      "r_coelo_z": 0.0,
+      "r_mammal_run": 0.0,
+      "r_stego": 0.0,
+      "r_stego_x": -30.0
      }
     }
    ],
@@ -9252,7 +9385,12 @@
       "r_rift": 0.0,
       "r_camp": 0.0,
       "r_dust": 0.0,
-      "r_flies": 0.0
+      "r_flies": 0.0,
+      "r_tracks": 0.0,
+      "r_coelo_z": 0.0,
+      "r_mammal_run": 0.0,
+      "r_stego": 0.0,
+      "r_stego_x": -30.0
      }
     },
     {
@@ -9516,7 +9654,12 @@
       "r_rift": 0.0,
       "r_camp": 0.0,
       "r_dust": 0.0,
-      "r_flies": 0.0
+      "r_flies": 0.0,
+      "r_tracks": 0.0,
+      "r_coelo_z": 0.0,
+      "r_mammal_run": 0.0,
+      "r_stego": 0.0,
+      "r_stego_x": -30.0
      }
     },
     {
@@ -9840,7 +9983,12 @@
       "r_rift": 0.0,
       "r_camp": 0.0,
       "r_dust": 0.0,
-      "r_flies": 0.0
+      "r_flies": 0.0,
+      "r_tracks": 0.0,
+      "r_coelo_z": 0.0,
+      "r_mammal_run": 0.0,
+      "r_stego": 0.0,
+      "r_stego_x": -30.0
      }
     },
     {
@@ -10244,7 +10392,12 @@
       "r_rift": 0.0,
       "r_camp": 0.0,
       "r_dust": 0.0,
-      "r_flies": 0.0
+      "r_flies": 0.0,
+      "r_tracks": 0.0,
+      "r_coelo_z": 0.0,
+      "r_mammal_run": 0.0,
+      "r_stego": 0.0,
+      "r_stego_x": -30.0
      }
     },
     {
@@ -10600,7 +10753,12 @@
       "r_rift": 0.0,
       "r_camp": 0.0,
       "r_dust": 0.0,
-      "r_flies": 0.0
+      "r_flies": 0.0,
+      "r_tracks": 0.0,
+      "r_coelo_z": 0.0,
+      "r_mammal_run": 0.0,
+      "r_stego": 0.0,
+      "r_stego_x": -30.0
      }
     },
     {
@@ -10924,7 +11082,12 @@
       "r_rift": 0.0,
       "r_camp": 0.0,
       "r_dust": 0.0,
-      "r_flies": 0.0
+      "r_flies": 0.0,
+      "r_tracks": 0.0,
+      "r_coelo_z": 0.0,
+      "r_mammal_run": 0.0,
+      "r_stego": 0.0,
+      "r_stego_x": -30.0
      }
     },
     {
@@ -11307,7 +11470,12 @@
       "r_rift": 0.0,
       "r_camp": 0.0,
       "r_dust": 0.0,
-      "r_flies": 0.0
+      "r_flies": 0.0,
+      "r_tracks": 0.0,
+      "r_coelo_z": 0.0,
+      "r_mammal_run": 0.0,
+      "r_stego": 0.0,
+      "r_stego_x": -30.0
      }
     },
     {
@@ -11803,7 +11971,12 @@
       "r_rift": 0.0,
       "r_camp": 0.0,
       "r_dust": 0.0,
-      "r_flies": 0.0
+      "r_flies": 0.0,
+      "r_tracks": 0.0,
+      "r_coelo_z": 0.0,
+      "r_mammal_run": 0.0,
+      "r_stego": 0.0,
+      "r_stego_x": -30.0
      }
     },
     {
@@ -12223,7 +12396,12 @@
       "r_rift": 0.0,
       "r_camp": 0.0,
       "r_dust": 0.0,
-      "r_flies": 0.0
+      "r_flies": 0.0,
+      "r_tracks": 0.0,
+      "r_coelo_z": 0.0,
+      "r_mammal_run": 0.0,
+      "r_stego": 0.0,
+      "r_stego_x": -30.0
      }
     },
     {
@@ -12531,7 +12709,12 @@
       "r_rift": 0.0,
       "r_camp": 0.0,
       "r_dust": 0.0,
-      "r_flies": 0.0
+      "r_flies": 0.0,
+      "r_tracks": 0.0,
+      "r_coelo_z": 0.0,
+      "r_mammal_run": 0.0,
+      "r_stego": 0.0,
+      "r_stego_x": -30.0
      }
     },
     {
@@ -12849,7 +13032,12 @@
       "r_rift": 0.0,
       "r_camp": 0.0,
       "r_dust": 0.0,
-      "r_flies": 0.0
+      "r_flies": 0.0,
+      "r_tracks": 0.0,
+      "r_coelo_z": 0.0,
+      "r_mammal_run": 0.0,
+      "r_stego": 0.0,
+      "r_stego_x": -30.0
      }
     }
    ],
@@ -13733,7 +13921,12 @@
       "r_rift": 0.0,
       "r_camp": 0.0,
       "r_dust": 0.0,
-      "r_flies": 0.0
+      "r_flies": 0.0,
+      "r_tracks": 0.0,
+      "r_coelo_z": 0.0,
+      "r_mammal_run": 0.0,
+      "r_stego": 0.0,
+      "r_stego_x": -30.0
      }
     },
     {
@@ -14002,7 +14195,12 @@
       "r_rift": 0.0,
       "r_camp": 0.0,
       "r_dust": 0.0,
-      "r_flies": 0.0
+      "r_flies": 0.0,
+      "r_tracks": 0.0,
+      "r_coelo_z": 0.0,
+      "r_mammal_run": 0.0,
+      "r_stego": 0.0,
+      "r_stego_x": -30.0
      }
     },
     {
@@ -14349,7 +14547,12 @@
       "r_rift": 0.0,
       "r_camp": 0.0,
       "r_dust": 0.0,
-      "r_flies": 0.0
+      "r_flies": 0.0,
+      "r_tracks": 0.0,
+      "r_coelo_z": 0.0,
+      "r_mammal_run": 0.0,
+      "r_stego": 0.0,
+      "r_stego_x": -30.0
      }
     },
     {
@@ -14713,7 +14916,12 @@
       "r_rift": 0.0,
       "r_camp": 0.0,
       "r_dust": 0.0,
-      "r_flies": 0.0
+      "r_flies": 0.0,
+      "r_tracks": 0.0,
+      "r_coelo_z": 0.0,
+      "r_mammal_run": 0.0,
+      "r_stego": 0.0,
+      "r_stego_x": -30.0
      }
     },
     {
@@ -15094,7 +15302,12 @@
       "r_rift": 0.0,
       "r_camp": 0.0,
       "r_dust": 0.0,
-      "r_flies": 0.0
+      "r_flies": 0.0,
+      "r_tracks": 0.0,
+      "r_coelo_z": 0.0,
+      "r_mammal_run": 0.0,
+      "r_stego": 0.0,
+      "r_stego_x": -30.0
      }
     },
     {
@@ -15404,7 +15617,12 @@
       "r_rift": 0.0,
       "r_camp": 0.0,
       "r_dust": 0.0,
-      "r_flies": 0.0
+      "r_flies": 0.0,
+      "r_tracks": 0.0,
+      "r_coelo_z": 0.0,
+      "r_mammal_run": 0.0,
+      "r_stego": 0.0,
+      "r_stego_x": -30.0
      }
     },
     {
@@ -15780,7 +15998,12 @@
       "r_rift": 0.0,
       "r_camp": 0.0,
       "r_dust": 0.0,
-      "r_flies": 0.0
+      "r_flies": 0.0,
+      "r_tracks": 0.0,
+      "r_coelo_z": 0.0,
+      "r_mammal_run": 0.0,
+      "r_stego": 0.0,
+      "r_stego_x": -30.0
      }
     },
     {
@@ -16199,7 +16422,12 @@
       "r_rift": 0.0,
       "r_camp": 0.0,
       "r_dust": 0.0,
-      "r_flies": 0.0
+      "r_flies": 0.0,
+      "r_tracks": 0.0,
+      "r_coelo_z": 0.0,
+      "r_mammal_run": 0.0,
+      "r_stego": 0.0,
+      "r_stego_x": -30.0
      }
     },
     {
@@ -16604,7 +16832,12 @@
       "r_rift": 0.0,
       "r_camp": 0.0,
       "r_dust": 0.0,
-      "r_flies": 0.0
+      "r_flies": 0.0,
+      "r_tracks": 0.0,
+      "r_coelo_z": 0.0,
+      "r_mammal_run": 0.0,
+      "r_stego": 0.0,
+      "r_stego_x": -30.0
      }
     },
     {
@@ -17028,7 +17261,12 @@
       "r_rift": 0.0,
       "r_camp": 0.0,
       "r_dust": 0.0,
-      "r_flies": 0.0
+      "r_flies": 0.0,
+      "r_tracks": 0.0,
+      "r_coelo_z": 0.0,
+      "r_mammal_run": 0.0,
+      "r_stego": 0.0,
+      "r_stego_x": -30.0
      }
     },
     {
@@ -17309,7 +17547,12 @@
       "r_rift": 0.0,
       "r_camp": 0.0,
       "r_dust": 0.0,
-      "r_flies": 0.0
+      "r_flies": 0.0,
+      "r_tracks": 0.0,
+      "r_coelo_z": 0.0,
+      "r_mammal_run": 0.0,
+      "r_stego": 0.0,
+      "r_stego_x": -30.0
      }
     }
    ],
@@ -18179,7 +18422,12 @@
       "r_rift": 0.0,
       "r_camp": 0.0,
       "r_dust": 0.0,
-      "r_flies": 0.0
+      "r_flies": 0.0,
+      "r_tracks": 0.0,
+      "r_coelo_z": 0.0,
+      "r_mammal_run": 0.0,
+      "r_stego": 0.0,
+      "r_stego_x": -30.0
      }
     },
     {
@@ -18462,7 +18710,12 @@
       "r_rift": 0.0,
       "r_camp": 0.0,
       "r_dust": 0.0,
-      "r_flies": 0.0
+      "r_flies": 0.0,
+      "r_tracks": 0.0,
+      "r_coelo_z": 0.0,
+      "r_mammal_run": 0.0,
+      "r_stego": 0.0,
+      "r_stego_x": -30.0
      }
     },
     {
@@ -18753,7 +19006,12 @@
       "r_rift": 0.0,
       "r_camp": 0.0,
       "r_dust": 0.0,
-      "r_flies": 0.0
+      "r_flies": 0.0,
+      "r_tracks": 0.0,
+      "r_coelo_z": 0.0,
+      "r_mammal_run": 0.0,
+      "r_stego": 0.0,
+      "r_stego_x": -30.0
      }
     },
     {
@@ -19144,7 +19402,12 @@
       "r_rift": 0.0,
       "r_camp": 0.0,
       "r_dust": 0.0,
-      "r_flies": 0.0
+      "r_flies": 0.0,
+      "r_tracks": 0.0,
+      "r_coelo_z": 0.0,
+      "r_mammal_run": 0.0,
+      "r_stego": 0.0,
+      "r_stego_x": -30.0
      }
     },
     {
@@ -19489,7 +19752,12 @@
       "r_rift": 0.0,
       "r_camp": 0.0,
       "r_dust": 0.0,
-      "r_flies": 0.0
+      "r_flies": 0.0,
+      "r_tracks": 0.0,
+      "r_coelo_z": 0.0,
+      "r_mammal_run": 0.0,
+      "r_stego": 0.0,
+      "r_stego_x": -30.0
      }
     },
     {
@@ -19887,7 +20155,12 @@
       "r_rift": 0.0,
       "r_camp": 0.0,
       "r_dust": 0.0,
-      "r_flies": 0.0
+      "r_flies": 0.0,
+      "r_tracks": 0.0,
+      "r_coelo_z": 0.0,
+      "r_mammal_run": 0.0,
+      "r_stego": 0.0,
+      "r_stego_x": -30.0
      }
     },
     {
@@ -20234,7 +20507,12 @@
       "r_rift": 0.0,
       "r_camp": 0.0,
       "r_dust": 0.0,
-      "r_flies": 0.0
+      "r_flies": 0.0,
+      "r_tracks": 0.0,
+      "r_coelo_z": 0.0,
+      "r_mammal_run": 0.0,
+      "r_stego": 0.0,
+      "r_stego_x": -30.0
      }
     },
     {
@@ -20520,7 +20798,12 @@
       "r_rift": 0.0,
       "r_camp": 0.0,
       "r_dust": 0.0,
-      "r_flies": 0.0
+      "r_flies": 0.0,
+      "r_tracks": 0.0,
+      "r_coelo_z": 0.0,
+      "r_mammal_run": 0.0,
+      "r_stego": 0.0,
+      "r_stego_x": -30.0
      }
     },
     {
@@ -20903,7 +21186,12 @@
       "r_rift": 0.0,
       "r_camp": 0.0,
       "r_dust": 0.0,
-      "r_flies": 0.0
+      "r_flies": 0.0,
+      "r_tracks": 0.0,
+      "r_coelo_z": 0.0,
+      "r_mammal_run": 0.0,
+      "r_stego": 0.0,
+      "r_stego_x": -30.0
      }
     },
     {
@@ -21313,7 +21601,12 @@
       "r_rift": 0.0,
       "r_camp": 0.0,
       "r_dust": 0.0,
-      "r_flies": 0.0
+      "r_flies": 0.0,
+      "r_tracks": 0.0,
+      "r_coelo_z": 0.0,
+      "r_mammal_run": 0.0,
+      "r_stego": 0.0,
+      "r_stego_x": -30.0
      }
     },
     {
@@ -21724,7 +22017,12 @@
       "r_rift": 0.0,
       "r_camp": 0.0,
       "r_dust": 0.0,
-      "r_flies": 0.0
+      "r_flies": 0.0,
+      "r_tracks": 0.0,
+      "r_coelo_z": 0.0,
+      "r_mammal_run": 0.0,
+      "r_stego": 0.0,
+      "r_stego_x": -30.0
      }
     },
     {
@@ -22117,7 +22415,12 @@
       "r_rift": 0.0,
       "r_camp": 0.0,
       "r_dust": 0.0,
-      "r_flies": 0.0
+      "r_flies": 0.0,
+      "r_tracks": 0.0,
+      "r_coelo_z": 0.0,
+      "r_mammal_run": 0.0,
+      "r_stego": 0.0,
+      "r_stego_x": -30.0
      }
     }
    ],
@@ -22474,7 +22777,7 @@
    "title": "L'era dei giganti",
    "subtitle": "Mesozoico",
    "status": "ready",
-   "duration_s": 173.0,
+   "duration_s": 177.0,
    "scene": "meso",
    "scene_cfg": {
     "seed": 6066,
@@ -22510,6 +22813,13 @@
      "magnolias": 24,
      "dust": 3000,
      "fireflies": 400,
+     "ginkgos": 0,
+     "conifer_h_share": 0.0,
+     "plant_slim": {
+      "conifer_m": 0.55,
+      "conifer_h": 0.5,
+      "ginkgo": 0.8
+     },
      "ground": {
       "zone_tex": {
        "triassic": "dry",
@@ -22702,6 +23012,63 @@
       "gb": "#6a6444",
       "water": "#2a5a62",
       "green": 0.85
+     },
+     {
+      "sky_top": "#3a4a78",
+      "sky_hor": "#f0a868",
+      "sun": "#ffb878",
+      "sun_i": 0.9,
+      "sun_dir": [
+       -0.1,
+       0.12,
+       -0.99
+      ],
+      "hemi_sky": "#8a90b0",
+      "hemi_gr": "#4a3022",
+      "fog": "#d8a078",
+      "fog_d": 0.006,
+      "ga": "#8a5a3c",
+      "gb": "#b07a52",
+      "water": "#4a5a6a",
+      "green": 0.1
+     },
+     {
+      "sky_top": "#4a74b0",
+      "sky_hor": "#f0d0a0",
+      "sun": "#ffe0b0",
+      "sun_i": 1.0,
+      "sun_dir": [
+       0.85,
+       0.22,
+       0.3
+      ],
+      "hemi_sky": "#9ab0c8",
+      "hemi_gr": "#3a3a2a",
+      "fog": "#e0c8a8",
+      "fog_d": 0.0035,
+      "ga": "#7a6a50",
+      "gb": "#a08a68",
+      "water": "#3a6a80",
+      "green": 0.5
+     },
+     {
+      "sky_top": "#5a86b8",
+      "sky_hor": "#d8d0b0",
+      "sun": "#fff0d0",
+      "sun_i": 0.95,
+      "sun_dir": [
+       0.55,
+       0.3,
+       -0.75
+      ],
+      "hemi_sky": "#9ab8c8",
+      "hemi_gr": "#2a3420",
+      "fog": "#b8b8a0",
+      "fog_d": 0.005,
+      "ga": "#4e4a34",
+      "gb": "#6a6444",
+      "water": "#2a5a62",
+      "green": 0.85
      }
     ],
     "sea": {
@@ -22750,6 +23117,98 @@
      0.84
     ],
     "point_ref_height": 900,
+    "tracks": {
+     "from": [
+      -151.2,
+      2.5
+     ],
+     "to": [
+      -155,
+      -30
+     ],
+     "count": 34,
+     "gauge": 0.18,
+     "len": 0.22,
+     "color": "#3a2c22",
+     "reflect": 0.75
+    },
+    "mammal_eye": "#d8f0c0",
+    "argento": {
+     "len": 32,
+     "z": 136,
+     "off": [
+      [
+       0,
+       0
+      ],
+      [
+       -26,
+       7
+      ]
+     ],
+     "scale": [
+      1.0,
+      0.7
+     ],
+     "cycle_m": 8.0
+    },
+    "herd": {
+     "len": 7,
+     "z": 30,
+     "off": [
+      [
+       0,
+       0
+      ],
+      [
+       -7,
+       3
+      ],
+      [
+       -13,
+       -2.5
+      ],
+      [
+       -19,
+       1.5
+      ]
+     ],
+     "scale": [
+      1.0,
+      0.9,
+      1.05,
+      0.6
+     ],
+     "cycle_m": 2.6,
+     "walk_clip": "Walk",
+     "whip_clip": "TailWhip",
+     "alert_clip": "IdleA",
+     "hunt_at": [
+      8,
+      -16
+     ],
+     "hunt_yaw": -0.785
+    },
+    "pteros": {
+     "rad0": 15,
+     "rad_step": 6,
+     "h0": 11,
+     "h_step": 3
+    },
+    "corridors": [
+     [
+      -80,
+      124,
+      20,
+      148
+     ],
+     [
+      -30,
+      146,
+      -16,
+      171
+     ]
+    ],
     "clear": [
      [
       -154,
@@ -22795,6 +23254,21 @@
       0,
       156,
       3
+     ],
+     [
+      -21,
+      168,
+      6
+     ],
+     [
+      -151,
+      4.5,
+      3
+     ],
+     [
+      -18,
+      16,
+      4
      ]
     ]
    },
@@ -23073,6 +23547,42 @@
         "linear"
        ]
       ],
+      "r_tracks": [
+       [
+        0.0,
+        0.0,
+        "linear"
+       ],
+       [
+        0.0,
+        0,
+        "linear"
+       ]
+      ],
+      "r_stego": [
+       [
+        0.0,
+        0.0,
+        "linear"
+       ],
+       [
+        0.0,
+        0,
+        "linear"
+       ]
+      ],
+      "r_mammal_run": [
+       [
+        0.0,
+        0.0,
+        "linear"
+       ],
+       [
+        0.0,
+        0,
+        "linear"
+       ]
+      ],
       "r_set": [
        [
         0.0,
@@ -23317,7 +23827,12 @@
       "r_rift": 0.0,
       "r_camp": 0.0,
       "r_dust": 0.0,
-      "r_flies": 0.0
+      "r_flies": 0.0,
+      "r_tracks": 0.0,
+      "r_coelo_z": 0.0,
+      "r_mammal_run": 0.0,
+      "r_stego": 0.0,
+      "r_stego_x": -30.0
      }
     },
     {
@@ -23328,9 +23843,9 @@
      "certainty": "misurato",
      "caption": {
       "title": "I primi dinosauri",
-      "text": "Sulla terra svuotata dalla Grande Moria compaiono animali nuovi: corrono su due zampe, leggeri e veloci, con le zampe dritte sotto il corpo. Sono i primi dinosauri. Per ora sono piccoli, e niente fa pensare che domineranno il pianeta."
+      "text": "All'alba, nel fango di una riva, restano impronte a tre dita. Le ha lasciate un animale nuovo: corre su due zampe, leggero e veloce, con le zampe dritte sotto il corpo. È uno dei primi dinosauri. Per ora sono piccoli, e niente fa pensare che domineranno il pianeta."
      },
-     "deep": "I più antichi dinosauri certi, come Eoraptor e Herrerasaurus in Argentina, hanno circa 230 milioni di anni. Per tutto il Triassico restarono una parte minore della fauna, accanto ai parenti dei coccodrilli. Coelophysis, mostrato in scena, visse più tardi, circa 215–203 milioni di anni fa: un predatore leggero lungo circa 3 metri, noto da centinaia di scheletri trovati a Ghost Ranch, nel Nuovo Messico.",
+     "deep": "I più antichi dinosauri certi, come Eoraptor e Herrerasaurus in Argentina, hanno circa 230 milioni di anni. Per tutto il Triassico restarono una parte minore della fauna, accanto ai parenti dei coccodrilli. Impronte a tre dita lasciate da piccoli teropodi sono comuni nei sedimenti del tardo Triassico. Le sagome in lontananza ricordano Coelophysis, un predatore leggero lungo circa 3 metri, vissuto circa 215–203 milioni di anni fa.",
      "sources": [
       "brusatte2010"
      ],
@@ -23343,12 +23858,17 @@
        ],
        [
         0.0,
-        -153,
+        -150.6,
         "linear"
        ],
        [
+        0.25,
+        -150.6,
+        "inOutSine"
+       ],
+       [
         1.0,
-        -147,
+        -151.0,
         "inOutSine"
        ]
       ],
@@ -23360,12 +23880,17 @@
        ],
        [
         0.0,
-        0.85,
+        0.45,
         "linear"
        ],
        [
+        0.25,
+        0.45,
+        "inOutSine"
+       ],
+       [
         1.0,
-        0.95,
+        1.3,
         "inOutSine"
        ]
       ],
@@ -23377,8 +23902,13 @@
        ],
        [
         0.0,
-        5.2,
+        4.2,
         "linear"
+       ],
+       [
+        0.25,
+        4.2,
+        "inOutSine"
        ],
        [
         1.0,
@@ -23394,12 +23924,17 @@
        ],
        [
         0.0,
-        -156,
+        -152.0,
         "linear"
        ],
        [
+        0.25,
+        -152.0,
+        "inOutSine"
+       ],
+       [
         1.0,
-        -143,
+        -155,
         "inOutSine"
        ]
       ],
@@ -23411,12 +23946,17 @@
        ],
        [
         0.0,
-        0.7,
+        0.0,
         "linear"
        ],
        [
+        0.25,
+        0.0,
+        "inOutSine"
+       ],
+       [
         1.0,
-        0.7,
+        1.0,
         "inOutSine"
        ]
       ],
@@ -23428,12 +23968,17 @@
        ],
        [
         0.0,
-        0,
+        -1.0,
         "linear"
        ],
        [
+        0.25,
+        -1.0,
+        "inOutSine"
+       ],
+       [
         1.0,
-        0,
+        -26,
         "inOutSine"
        ]
       ],
@@ -23593,6 +24138,78 @@
         "linear"
        ]
       ],
+      "r_tracks": [
+       [
+        0.0,
+        0,
+        "linear"
+       ],
+       [
+        0.0,
+        1,
+        "linear"
+       ]
+      ],
+      "r_stego": [
+       [
+        0.0,
+        0,
+        "linear"
+       ],
+       [
+        0.0,
+        0,
+        "linear"
+       ]
+      ],
+      "r_mammal_run": [
+       [
+        0.0,
+        0,
+        "linear"
+       ],
+       [
+        0.0,
+        0,
+        "linear"
+       ]
+      ],
+      "bloom_strength": [
+       [
+        0.0,
+        0.45,
+        "linear"
+       ],
+       [
+        0.0,
+        0.45,
+        "linear"
+       ]
+      ],
+      "bloom_threshold": [
+       [
+        0.0,
+        0.5,
+        "linear"
+       ],
+       [
+        0.0,
+        0.5,
+        "linear"
+       ]
+      ],
+      "bloom_radius": [
+       [
+        0.0,
+        0.45,
+        "linear"
+       ],
+       [
+        0.0,
+        0.45,
+        "linear"
+       ]
+      ],
       "r_set": [
        [
         0.0,
@@ -23613,7 +24230,31 @@
        ],
        [
         0.0,
-        0,
+        9,
+        "linear"
+       ]
+      ],
+      "fov": [
+       [
+        0.0,
+        50.0,
+        "linear"
+       ],
+       [
+        0.0,
+        30,
+        "linear"
+       ]
+      ],
+      "r_coelo_z": [
+       [
+        0.0,
+        0.0,
+        "linear"
+       ],
+       [
+        0.0,
+        -26,
         "linear"
        ]
       ],
@@ -23625,12 +24266,12 @@
        ],
        [
         0.0,
-        -162,
+        -176,
         "linear"
        ],
        [
         1.0,
-        -130,
+        -146,
         "linear"
        ]
       ],
@@ -23642,7 +24283,7 @@
        ],
        [
         0.0,
-        0.3,
+        0.15,
         "linear"
        ]
       ],
@@ -23823,7 +24464,12 @@
       "r_rift": 0.0,
       "r_camp": 0.0,
       "r_dust": 1,
-      "r_flies": 0
+      "r_flies": 0,
+      "r_tracks": 0,
+      "r_coelo_z": 0.0,
+      "r_mammal_run": 0,
+      "r_stego": 0,
+      "r_stego_x": -30.0
      }
     },
     {
@@ -23834,9 +24480,9 @@
      "certainty": "misurato",
      "caption": {
       "title": "Nel buio, i nostri antenati",
-      "text": "Di notte, tra le felci, si muove un animale lungo dieci centimetri. Ha il pelo, il sangue caldo, e allatta i piccoli. È tra i primi mammiferi. Per i prossimi centoquaranta milioni di anni i suoi discendenti resteranno piccoli, nascosti nell'ombra dei dinosauri."
+      "text": "Di notte, tra le felci, brillano due occhi. Appartengono a un animale lungo dieci centimetri: ha il pelo, il sangue caldo, e allatta i piccoli. È tra i primi mammiferi. Per i prossimi centoquaranta milioni di anni i suoi discendenti resteranno piccoli, nascosti nell'ombra dei dinosauri."
      },
-     "deep": "I primi mammaliaformi, come Morganucodon, compaiono nel tardo Triassico e nel primo Giurassico, circa 205 milioni di anni fa. Erano piccoli insettivori, probabilmente notturni: diverse caratteristiche del nostro corpo, come l'udito fine e la scarsa visione dei colori, potrebbero risalire a questa lunga vita notturna. Questo collegamento è un'ipotesi discussa.",
+     "deep": "I primi mammaliaformi, come Morganucodon, compaiono nel tardo Triassico e nel primo Giurassico, circa 205 milioni di anni fa. Erano piccoli insettivori, probabilmente notturni: diverse caratteristiche del nostro corpo, come l'udito fine e la scarsa visione dei colori, potrebbero risalire a questa lunga vita notturna. Questo collegamento è un'ipotesi discussa. Gli occhi che riflettono la luce sono una licenza visiva: non sappiamo se questi animali li avessero.",
      "sources": [
       "luo2007"
      ],
@@ -23844,7 +24490,7 @@
       "cam_x": [
        [
         0.0,
-        -147,
+        -151.0,
         "linear"
        ],
        [
@@ -23861,7 +24507,7 @@
       "cam_y": [
        [
         0.0,
-        0.95,
+        1.3,
         "linear"
        ],
        [
@@ -23895,7 +24541,7 @@
       "look_x": [
        [
         0.0,
-        -143,
+        -155,
         "linear"
        ],
        [
@@ -23912,7 +24558,7 @@
       "look_y": [
        [
         0.0,
-        0.7,
+        1.0,
         "linear"
        ],
        [
@@ -23929,7 +24575,7 @@
       "look_z": [
        [
         0.0,
-        0,
+        -26,
         "linear"
        ],
        [
@@ -24099,6 +24745,57 @@
         "linear"
        ]
       ],
+      "r_tracks": [
+       [
+        0.0,
+        1,
+        "linear"
+       ],
+       [
+        0.0,
+        0,
+        "linear"
+       ]
+      ],
+      "r_stego": [
+       [
+        0.0,
+        0,
+        "linear"
+       ],
+       [
+        0.0,
+        0,
+        "linear"
+       ]
+      ],
+      "r_mammal_run": [
+       [
+        0.0,
+        0,
+        "linear"
+       ],
+       [
+        0.0,
+        0,
+        "linear"
+       ],
+       [
+        0.0,
+        0,
+        "linear"
+       ],
+       [
+        0.72,
+        0,
+        "linear"
+       ],
+       [
+        1.0,
+        1,
+        "inQuad"
+       ]
+      ],
       "r_set": [
        [
         0.0,
@@ -24114,7 +24811,7 @@
       "r_mood": [
        [
         0.0,
-        0,
+        9,
         "linear"
        ],
        [
@@ -24126,7 +24823,7 @@
       "drift": [
        [
         0.0,
-        0.3,
+        0.15,
         "linear"
        ],
        [
@@ -24206,14 +24903,14 @@
       "bloom_threshold": 0.5,
       "shake": 0.0,
       "title": 0,
-      "cam_x": -147,
-      "cam_y": 0.95,
+      "cam_x": -151.0,
+      "cam_y": 1.3,
       "cam_z": 5.0,
-      "look_x": -143,
-      "look_y": 0.7,
-      "look_z": 0,
-      "fov": 50.0,
-      "drift": 0.3,
+      "look_x": -155,
+      "look_y": 1.0,
+      "look_z": -26,
+      "fov": 30,
+      "drift": 0.15,
       "gas": 0.0,
       "bubbles": 0.0,
       "bubble_main": 0.0,
@@ -24304,9 +25001,9 @@
       "q_volc": 0.0,
       "q_haze": 0.0,
       "r_set": 0,
-      "r_mood": 0,
+      "r_mood": 9,
       "r_coelo": 1,
-      "r_coelo_x": -130,
+      "r_coelo_x": -146,
       "r_mammal": 0,
       "r_sauro": 0,
       "r_sauro_x": -30.0,
@@ -24324,7 +25021,12 @@
       "r_rift": 0.0,
       "r_camp": 0.0,
       "r_dust": 1,
-      "r_flies": 0
+      "r_flies": 0,
+      "r_tracks": 1,
+      "r_coelo_z": -26,
+      "r_mammal_run": 0,
+      "r_stego": 0,
+      "r_stego_x": -30.0
      }
     },
     {
@@ -24626,6 +25328,42 @@
         "linear"
        ]
       ],
+      "r_tracks": [
+       [
+        0.0,
+        0,
+        "linear"
+       ],
+       [
+        0.0,
+        0,
+        "linear"
+       ]
+      ],
+      "r_stego": [
+       [
+        0.0,
+        0,
+        "linear"
+       ],
+       [
+        0.0,
+        0,
+        "linear"
+       ]
+      ],
+      "r_mammal_run": [
+       [
+        0.0,
+        1,
+        "linear"
+       ],
+       [
+        0.0,
+        0,
+        "linear"
+       ]
+      ],
       "r_set": [
        [
         0.0,
@@ -24754,7 +25492,7 @@
       "look_x": -150.05,
       "look_y": 0.045,
       "look_z": 9.96,
-      "fov": 50.0,
+      "fov": 30,
       "drift": 0.02,
       "gas": 0.0,
       "bubbles": 0.0,
@@ -24848,7 +25586,7 @@
       "r_set": 0,
       "r_mood": 1,
       "r_coelo": 0,
-      "r_coelo_x": -130,
+      "r_coelo_x": -146,
       "r_mammal": 1,
       "r_sauro": 0,
       "r_sauro_x": -30.0,
@@ -24866,22 +25604,27 @@
       "r_rift": 0.0,
       "r_camp": 0.0,
       "r_dust": 0,
-      "r_flies": 1
+      "r_flies": 1,
+      "r_tracks": 0,
+      "r_coelo_z": -26,
+      "r_mammal_run": 1,
+      "r_stego": 0,
+      "r_stego_x": -30.0
      }
     },
     {
-     "id": "giganti",
+     "id": "giurassico",
      "start": 54.0,
-     "dur": 18,
+     "dur": 16,
      "date": "~150 milioni di anni fa: Giurassico superiore",
      "certainty": "misurato",
      "caption": {
-      "title": "I giganti",
-      "text": "Nelle foreste di conifere camminano gli animali più grandi che abbiano mai calpestato la Terra. Un Brontosaurus è lungo ventidue metri e pesa quanto quattro elefanti. Il collo lungo gli permette di brucare senza muoversi, su un'area enorme."
+      "title": "Il Giurassico",
+      "text": "Le foreste di conifere coprono le terre emerse. Tra i tronchi avanza un gruppo di Stegosaurus: fino a nove metri di lunghezza, grandi placche ossee sul dorso e un cervello sorprendentemente piccolo. Nella stessa pianura vivono sauropodi giganteschi e grandi predatori."
      },
-     "deep": "I sauropodi del Giurassico superiore, come Brontosaurus, Diplodocus e Brachiosaurus della Formazione Morrison (Stati Uniti occidentali, circa 155–150 milioni di anni fa), raggiungevano 20–25 metri. Le stime di peso dipendono dai metodi e variano molto: per Brontosaurus si va da circa 15 a oltre 20 tonnellate. Ossa cave e sacche d'aria, come negli uccelli, alleggerivano lo scheletro.",
+     "deep": "Stegosaurus visse nel Giurassico superiore, circa 155–150 milioni di anni fa, nella Formazione Morrison degli Stati Uniti occidentali, insieme a sauropodi come Brontosaurus e Diplodocus e al predatore Allosaurus. La funzione delle placche dorsali, esibizione, riconoscimento o termoregolazione, è ancora discussa. Non sappiamo se gli Stegosaurus vivessero in gruppo: la scena è un'ipotesi.",
      "sources": [
-      "tschopp2015"
+      "carpenter2005"
      ],
      "tracks": {
       "cam_x": [
@@ -24897,7 +25640,7 @@
        ],
        [
         1.0,
-        -12,
+        -15,
         "inOutSine"
        ]
       ],
@@ -24909,12 +25652,12 @@
        ],
        [
         0.0,
-        1.7,
+        1.5,
         "linear"
        ],
        [
         1.0,
-        2.2,
+        1.4,
         "inOutSine"
        ]
       ],
@@ -24926,12 +25669,12 @@
        ],
        [
         0.0,
-        6,
+        16,
         "linear"
        ],
        [
         1.0,
-        2,
+        17,
         "inOutSine"
        ]
       ],
@@ -24943,12 +25686,12 @@
        ],
        [
         0.0,
-        -4,
+        -26,
         "linear"
        ],
        [
         1.0,
-        -14,
+        -19,
         "inOutSine"
        ]
       ],
@@ -24960,12 +25703,12 @@
        ],
        [
         0.0,
-        6.0,
+        2.0,
         "linear"
        ],
        [
         1.0,
-        6.5,
+        1.8,
         "inOutSine"
        ]
       ],
@@ -25018,7 +25761,7 @@
        ],
        [
         0.0,
-        1,
+        0,
         "linear"
        ]
       ],
@@ -25142,6 +25885,42 @@
         "linear"
        ]
       ],
+      "r_tracks": [
+       [
+        0.0,
+        0,
+        "linear"
+       ],
+       [
+        0.0,
+        0,
+        "linear"
+       ]
+      ],
+      "r_stego": [
+       [
+        0.0,
+        0,
+        "linear"
+       ],
+       [
+        0.0,
+        1,
+        "linear"
+       ]
+      ],
+      "r_mammal_run": [
+       [
+        0.0,
+        0,
+        "linear"
+       ],
+       [
+        0.0,
+        0,
+        "linear"
+       ]
+      ],
       "r_set": [
        [
         0.0,
@@ -25166,7 +25945,7 @@
         "linear"
        ]
       ],
-      "r_sauro_x": [
+      "r_stego_x": [
        [
         0.0,
         -30.0,
@@ -25174,12 +25953,12 @@
        ],
        [
         0.0,
-        -36,
+        -40,
         "linear"
        ],
        [
         1.0,
-        -6,
+        -14,
         "linear"
        ]
       ],
@@ -25191,7 +25970,7 @@
        ],
        [
         0.0,
-        0.5,
+        0.3,
         "linear"
        ]
       ],
@@ -25260,7 +26039,7 @@
       "look_x": 0,
       "look_y": 0,
       "look_z": 0,
-      "fov": 50.0,
+      "fov": 30,
       "drift": 3.0,
       "gas": 0.0,
       "bubbles": 0.0,
@@ -25354,7 +26133,7 @@
       "r_set": 2,
       "r_mood": 1,
       "r_coelo": 0,
-      "r_coelo_x": -130,
+      "r_coelo_x": -146,
       "r_mammal": 0,
       "r_sauro": 0,
       "r_sauro_x": -30.0,
@@ -25372,28 +26151,33 @@
       "r_rift": 1,
       "r_camp": 0,
       "r_dust": 0,
-      "r_flies": 0
+      "r_flies": 0,
+      "r_tracks": 0,
+      "r_coelo_z": -26,
+      "r_mammal_run": 0,
+      "r_stego": 0,
+      "r_stego_x": -30.0
      }
     },
     {
      "id": "predatore",
-     "start": 72.0,
-     "dur": 16,
+     "start": 70.0,
+     "dur": 14,
      "date": "~150 milioni di anni fa: Formazione Morrison",
      "certainty": "misurato",
      "caption": {
-      "title": "Il predatore",
-      "text": "Allosaurus è il cacciatore più temuto del Giurassico: nove metri, mascelle armate di denti seghettati. Ma uno Stegosaurus adulto non è una preda facile. Le placche sul dorso lo fanno sembrare enorme, e la coda porta quattro spuntoni lunghi quasi un metro."
+      "title": "La difesa",
+      "text": "Allosaurus, il grande predatore del Giurassico, cacciava anche gli Stegosaurus. Ma la preda sapeva difendersi: la coda porta quattro spuntoni lunghi quasi un metro. Una vertebra di Allosaurus trafitta da uno di questi spuntoni dimostra che i colpi andavano a segno."
      },
-     "deep": "Allosaurus e Stegosaurus vivevano nello stesso ambiente. Una vertebra caudale di Allosaurus con un foro compatibile con uno spuntone di Stegosaurus mostra che gli scontri tra i due avvenivano davvero. La funzione delle placche dorsali, esibizione, riconoscimento o termoregolazione, è ancora discussa.",
+     "deep": "Carpenter e colleghi (2005) hanno descritto una vertebra della coda di Allosaurus con un foro della forma e delle dimensioni di uno spuntone caudale di Stegosaurus, e una placca di Stegosaurus con un morso compatibile con le mascelle di Allosaurus. Gli scontri tra i due avvenivano davvero. Il predatore qui resta fuori campo.",
      "sources": [
-      "brusatte2010"
+      "carpenter2005"
      ],
      "tracks": {
       "cam_x": [
        [
         0.0,
-        -12,
+        -15,
         "linear"
        ],
        [
@@ -25410,24 +26194,24 @@
       "cam_y": [
        [
         0.0,
-        2.2,
+        1.4,
         "linear"
        ],
        [
         0.0,
-        2.6,
+        2.0,
         "linear"
        ],
        [
         1.0,
-        2.0,
+        1.6,
         "inOutSine"
        ]
       ],
       "cam_z": [
        [
         0.0,
-        2,
+        17,
         "linear"
        ],
        [
@@ -25437,14 +26221,14 @@
        ],
        [
         1.0,
-        -8,
+        -7,
         "inOutSine"
        ]
       ],
       "look_x": [
        [
         0.0,
-        -14,
+        -19,
         "linear"
        ],
        [
@@ -25461,17 +26245,17 @@
       "look_y": [
        [
         0.0,
-        6.5,
+        1.8,
         "linear"
        ],
        [
         0.0,
-        2.2,
+        1.8,
         "linear"
        ],
        [
         1.0,
-        2.0,
+        1.6,
         "inOutSine"
        ]
       ],
@@ -25488,7 +26272,7 @@
        ],
        [
         1.0,
-        -17,
+        -16,
         "inOutSine"
        ]
       ],
@@ -25519,7 +26303,7 @@
       "r_sauro": [
        [
         0.0,
-        1,
+        0,
         "linear"
        ],
        [
@@ -25632,11 +26416,47 @@
        ],
        [
         0.0,
-        0,
+        1,
         "linear"
        ]
       ],
       "r_flies": [
+       [
+        0.0,
+        0,
+        "linear"
+       ],
+       [
+        0.0,
+        0,
+        "linear"
+       ]
+      ],
+      "r_tracks": [
+       [
+        0.0,
+        0,
+        "linear"
+       ],
+       [
+        0.0,
+        0,
+        "linear"
+       ]
+      ],
+      "r_stego": [
+       [
+        0.0,
+        1,
+        "linear"
+       ],
+       [
+        0.0,
+        0,
+        "linear"
+       ]
+      ],
+      "r_mammal_run": [
        [
         0.0,
         0,
@@ -25672,7 +26492,19 @@
         "linear"
        ]
       ],
-      "r_hunt_p": [
+      "drift": [
+       [
+        0.0,
+        0.3,
+        "linear"
+       ],
+       [
+        0.0,
+        0.3,
+        "linear"
+       ]
+      ],
+      "shake": [
        [
         0.0,
         0.0,
@@ -25684,20 +26516,18 @@
         "linear"
        ],
        [
-        1.0,
-        1,
-        "inOutSine"
-       ]
-      ],
-      "drift": [
-       [
-        0.0,
-        0.5,
+        0.45,
+        0,
         "linear"
        ],
        [
-        0.0,
-        0.4,
+        0.5,
+        0.25,
+        "linear"
+       ],
+       [
+        0.6,
+        0,
         "linear"
        ]
       ],
@@ -25760,14 +26590,14 @@
       "bloom_threshold": 0.8,
       "shake": 0.0,
       "title": 0,
-      "cam_x": -12,
-      "cam_y": 2.2,
-      "cam_z": 2,
-      "look_x": -14,
-      "look_y": 6.5,
+      "cam_x": -15,
+      "cam_y": 1.4,
+      "cam_z": 17,
+      "look_x": -19,
+      "look_y": 1.8,
       "look_z": 30,
-      "fov": 50.0,
-      "drift": 0.5,
+      "fov": 30,
+      "drift": 0.3,
       "gas": 0.0,
       "bubbles": 0.0,
       "bubble_main": 0.0,
@@ -25860,10 +26690,10 @@
       "r_set": 0,
       "r_mood": 2,
       "r_coelo": 0,
-      "r_coelo_x": -130,
+      "r_coelo_x": -146,
       "r_mammal": 0,
-      "r_sauro": 1,
-      "r_sauro_x": -6,
+      "r_sauro": 0,
+      "r_sauro_x": -30.0,
       "r_hunt": 0,
       "r_hunt_p": 0.0,
       "r_ichthy": 0,
@@ -25878,12 +26708,17 @@
       "r_rift": 1,
       "r_camp": 0,
       "r_dust": 0,
-      "r_flies": 0
+      "r_flies": 0,
+      "r_tracks": 0,
+      "r_coelo_z": -26,
+      "r_mammal_run": 0,
+      "r_stego": 1,
+      "r_stego_x": -14
      }
     },
     {
      "id": "mari",
-     "start": 88.0,
+     "start": 84.0,
      "dur": 15,
      "date": "Giurassico: i rettili marini",
      "certainty": "misurato",
@@ -25916,7 +26751,7 @@
       "cam_y": [
        [
         0.0,
-        2.0,
+        1.6,
         "linear"
        ],
        [
@@ -25933,7 +26768,7 @@
       "cam_z": [
        [
         0.0,
-        -8,
+        -7,
         "linear"
        ],
        [
@@ -25967,7 +26802,7 @@
       "look_y": [
        [
         0.0,
-        2.0,
+        1.6,
         "linear"
        ],
        [
@@ -25984,7 +26819,7 @@
       "look_z": [
        [
         0.0,
-        -17,
+        -16,
         "linear"
        ],
        [
@@ -26133,7 +26968,7 @@
       "r_dust": [
        [
         0.0,
-        0,
+        1,
         "linear"
        ],
        [
@@ -26143,6 +26978,42 @@
        ]
       ],
       "r_flies": [
+       [
+        0.0,
+        0,
+        "linear"
+       ],
+       [
+        0.0,
+        0,
+        "linear"
+       ]
+      ],
+      "r_tracks": [
+       [
+        0.0,
+        0,
+        "linear"
+       ],
+       [
+        0.0,
+        0,
+        "linear"
+       ]
+      ],
+      "r_stego": [
+       [
+        0.0,
+        0,
+        "linear"
+       ],
+       [
+        0.0,
+        0,
+        "linear"
+       ]
+      ],
+      "r_mammal_run": [
        [
         0.0,
         0,
@@ -26169,7 +27040,7 @@
       "drift": [
        [
         0.0,
-        0.4,
+        0.3,
         "linear"
        ],
        [
@@ -26235,16 +27106,16 @@
       "bloom_strength": 0.45,
       "bloom_radius": 0.45,
       "bloom_threshold": 0.8,
-      "shake": 0.0,
+      "shake": 0,
       "title": 0,
       "cam_x": 17,
-      "cam_y": 2.0,
-      "cam_z": -8,
+      "cam_y": 1.6,
+      "cam_z": -7,
       "look_x": 8,
-      "look_y": 2.0,
-      "look_z": -17,
-      "fov": 50.0,
-      "drift": 0.4,
+      "look_y": 1.6,
+      "look_z": -16,
+      "fov": 30,
+      "drift": 0.3,
       "gas": 0.0,
       "bubbles": 0.0,
       "bubble_main": 0.0,
@@ -26337,12 +27208,12 @@
       "r_set": 0,
       "r_mood": 7,
       "r_coelo": 0,
-      "r_coelo_x": -130,
+      "r_coelo_x": -146,
       "r_mammal": 0,
       "r_sauro": 0,
-      "r_sauro_x": -6,
+      "r_sauro_x": -30.0,
       "r_hunt": 1,
-      "r_hunt_p": 1,
+      "r_hunt_p": 0.0,
       "r_ichthy": 0,
       "r_ptero": 0,
       "r_archae": 0,
@@ -26354,14 +27225,19 @@
       "r_pvis": 0,
       "r_rift": 1,
       "r_camp": 0,
-      "r_dust": 0,
-      "r_flies": 0
+      "r_dust": 1,
+      "r_flies": 0,
+      "r_tracks": 0,
+      "r_coelo_z": -26,
+      "r_mammal_run": 0,
+      "r_stego": 0,
+      "r_stego_x": -14
      }
     },
     {
      "id": "cielo",
-     "start": 103.0,
-     "dur": 14,
+     "start": 99.0,
+     "dur": 10,
      "date": "Cretaceo: pterosauri",
      "certainty": "misurato",
      "caption": {
@@ -26449,12 +27325,12 @@
        ],
        [
         0.0,
-        9,
+        6,
         "linear"
        ],
        [
         1.0,
-        10,
+        7,
         "inOutSine"
        ]
       ],
@@ -26628,6 +27504,78 @@
        [
         0.0,
         0,
+        "linear"
+       ]
+      ],
+      "r_tracks": [
+       [
+        0.0,
+        0,
+        "linear"
+       ],
+       [
+        0.0,
+        0,
+        "linear"
+       ]
+      ],
+      "r_stego": [
+       [
+        0.0,
+        0,
+        "linear"
+       ],
+       [
+        0.0,
+        0,
+        "linear"
+       ]
+      ],
+      "r_mammal_run": [
+       [
+        0.0,
+        0,
+        "linear"
+       ],
+       [
+        0.0,
+        0,
+        "linear"
+       ]
+      ],
+      "bloom_strength": [
+       [
+        0.0,
+        0.45,
+        "linear"
+       ],
+       [
+        0.0,
+        0.45,
+        "linear"
+       ]
+      ],
+      "bloom_threshold": [
+       [
+        0.0,
+        0.8,
+        "linear"
+       ],
+       [
+        0.0,
+        0.5,
+        "linear"
+       ]
+      ],
+      "bloom_radius": [
+       [
+        0.0,
+        0.45,
+        "linear"
+       ],
+       [
+        0.0,
+        0.45,
         "linear"
        ]
       ],
@@ -26724,7 +27672,7 @@
       "bloom_strength": 0.45,
       "bloom_radius": 0.45,
       "bloom_threshold": 0.8,
-      "shake": 0.0,
+      "shake": 0,
       "title": 0,
       "cam_x": -6,
       "cam_y": 5,
@@ -26732,7 +27680,7 @@
       "look_x": 0,
       "look_y": 5.5,
       "look_z": -6,
-      "fov": 50.0,
+      "fov": 30,
       "drift": 1.0,
       "gas": 0.0,
       "bubbles": 0.0,
@@ -26826,12 +27774,12 @@
       "r_set": 1,
       "r_mood": 7,
       "r_coelo": 0,
-      "r_coelo_x": -130,
+      "r_coelo_x": -146,
       "r_mammal": 0,
       "r_sauro": 0,
-      "r_sauro_x": -6,
+      "r_sauro_x": -30.0,
       "r_hunt": 0,
-      "r_hunt_p": 1,
+      "r_hunt_p": 0.0,
       "r_ichthy": 1,
       "r_ptero": 0,
       "r_archae": 0,
@@ -26844,12 +27792,17 @@
       "r_rift": 1,
       "r_camp": 0,
       "r_dust": 0,
-      "r_flies": 0
+      "r_flies": 0,
+      "r_tracks": 0,
+      "r_coelo_z": -26,
+      "r_mammal_run": 0,
+      "r_stego": 0,
+      "r_stego_x": -14
      }
     },
     {
      "id": "piume",
-     "start": 117.0,
+     "start": 109.0,
      "dur": 14,
      "date": "~150 milioni di anni fa: Archaeopteryx",
      "certainty": "misurato",
@@ -26870,12 +27823,12 @@
        ],
        [
         0.0,
-        -1.6,
+        -0.5,
         "linear"
        ],
        [
         1.0,
-        -1.1,
+        -0.1,
         "inOutSine"
        ]
       ],
@@ -26887,7 +27840,7 @@
        ],
        [
         0.0,
-        1.55,
+        1.5,
         "linear"
        ],
        [
@@ -26904,12 +27857,12 @@
        ],
        [
         0.0,
-        -26.0,
+        -27.1,
         "linear"
        ],
        [
         1.0,
-        -26.4,
+        -27.6,
         "inOutSine"
        ]
       ],
@@ -26926,14 +27879,14 @@
        ],
        [
         1.0,
-        1.3,
+        0.9,
         "inOutSine"
        ]
       ],
       "look_y": [
        [
         0.0,
-        10,
+        7,
         "linear"
        ],
        [
@@ -26943,7 +27896,7 @@
        ],
        [
         1.0,
-        1.65,
+        1.5,
         "inOutSine"
        ]
       ],
@@ -26960,7 +27913,7 @@
        ],
        [
         1.0,
-        -29.6,
+        -29.4,
         "inOutSine"
        ]
       ],
@@ -27120,6 +28073,42 @@
         "linear"
        ]
       ],
+      "r_tracks": [
+       [
+        0.0,
+        0,
+        "linear"
+       ],
+       [
+        0.0,
+        0,
+        "linear"
+       ]
+      ],
+      "r_stego": [
+       [
+        0.0,
+        0,
+        "linear"
+       ],
+       [
+        0.0,
+        0,
+        "linear"
+       ]
+      ],
+      "r_mammal_run": [
+       [
+        0.0,
+        0,
+        "linear"
+       ],
+       [
+        0.0,
+        0,
+        "linear"
+       ]
+      ],
       "r_set": [
        [
         0.0,
@@ -27147,7 +28136,7 @@
       "fov": [
        [
         0.0,
-        50.0,
+        30,
         "linear"
        ],
        [
@@ -27241,16 +28230,16 @@
       "vignette": 0.55,
       "bloom_strength": 0.45,
       "bloom_radius": 0.45,
-      "bloom_threshold": 0.8,
-      "shake": 0.0,
+      "bloom_threshold": 0.5,
+      "shake": 0,
       "title": 0,
       "cam_x": 148,
       "cam_y": 5,
       "cam_z": -13,
       "look_x": 166,
-      "look_y": 10,
+      "look_y": 7,
       "look_z": 2,
-      "fov": 50.0,
+      "fov": 30,
       "drift": 0.8,
       "gas": 0.0,
       "bubbles": 0.0,
@@ -27344,12 +28333,12 @@
       "r_set": 0,
       "r_mood": 3,
       "r_coelo": 0,
-      "r_coelo_x": -130,
+      "r_coelo_x": -146,
       "r_mammal": 0,
       "r_sauro": 0,
-      "r_sauro_x": -6,
+      "r_sauro_x": -30.0,
       "r_hunt": 0,
-      "r_hunt_p": 1,
+      "r_hunt_p": 0.0,
       "r_ichthy": 0,
       "r_ptero": 1,
       "r_archae": 0,
@@ -27362,12 +28351,17 @@
       "r_rift": 1,
       "r_camp": 0,
       "r_dust": 0,
-      "r_flies": 0
+      "r_flies": 0,
+      "r_tracks": 0,
+      "r_coelo_z": -26,
+      "r_mammal_run": 0,
+      "r_stego": 0,
+      "r_stego_x": -14
      }
     },
     {
      "id": "fiori",
-     "start": 131.0,
+     "start": 123.0,
      "dur": 14,
      "date": "~125 milioni di anni fa: le prime piante con fiori",
      "certainty": "misurato",
@@ -27383,7 +28377,7 @@
       "cam_x": [
        [
         0.0,
-        -1.1,
+        -0.1,
         "linear"
        ],
        [
@@ -27417,7 +28411,7 @@
       "cam_z": [
        [
         0.0,
-        -26.4,
+        -27.6,
         "linear"
        ],
        [
@@ -27434,7 +28428,7 @@
       "look_x": [
        [
         0.0,
-        1.3,
+        0.9,
         "linear"
        ],
        [
@@ -27451,7 +28445,7 @@
       "look_y": [
        [
         0.0,
-        1.65,
+        1.5,
         "linear"
        ],
        [
@@ -27468,7 +28462,7 @@
       "look_z": [
        [
         0.0,
-        -29.6,
+        -29.4,
         "linear"
        ],
        [
@@ -27648,6 +28642,42 @@
         "linear"
        ]
       ],
+      "r_tracks": [
+       [
+        0.0,
+        0,
+        "linear"
+       ],
+       [
+        0.0,
+        0,
+        "linear"
+       ]
+      ],
+      "r_stego": [
+       [
+        0.0,
+        0,
+        "linear"
+       ],
+       [
+        0.0,
+        0,
+        "linear"
+       ]
+      ],
+      "r_mammal_run": [
+       [
+        0.0,
+        0,
+        "linear"
+       ],
+       [
+        0.0,
+        0,
+        "linear"
+       ]
+      ],
       "r_set": [
        [
         0.0,
@@ -27752,15 +28782,15 @@
       "vignette": 0.55,
       "bloom_strength": 0.45,
       "bloom_radius": 0.45,
-      "bloom_threshold": 0.8,
-      "shake": 0.0,
+      "bloom_threshold": 0.5,
+      "shake": 0,
       "title": 0,
-      "cam_x": -1.1,
+      "cam_x": -0.1,
       "cam_y": 1.5,
-      "cam_z": -26.4,
-      "look_x": 1.3,
-      "look_y": 1.65,
-      "look_z": -29.6,
+      "cam_z": -27.6,
+      "look_x": 0.9,
+      "look_y": 1.5,
+      "look_z": -29.4,
       "fov": 24,
       "drift": 0.15,
       "gas": 0.0,
@@ -27855,12 +28885,12 @@
       "r_set": 0,
       "r_mood": 8,
       "r_coelo": 0,
-      "r_coelo_x": -130,
+      "r_coelo_x": -146,
       "r_mammal": 0,
       "r_sauro": 0,
-      "r_sauro_x": -6,
+      "r_sauro_x": -30.0,
       "r_hunt": 0,
-      "r_hunt_p": 1,
+      "r_hunt_p": 0.0,
       "r_ichthy": 0,
       "r_ptero": 0,
       "r_archae": 1,
@@ -27873,22 +28903,27 @@
       "r_rift": 1,
       "r_camp": 0,
       "r_dust": 0,
-      "r_flies": 0
+      "r_flies": 0,
+      "r_tracks": 0,
+      "r_coelo_z": -26,
+      "r_mammal_run": 0,
+      "r_stego": 0,
+      "r_stego_x": -14
      }
     },
     {
-     "id": "cretaceo",
-     "start": 145.0,
-     "dur": 16,
-     "date": "~68 milioni di anni fa: Cretaceo superiore",
-     "certainty": "misurato",
+     "id": "giganti",
+     "start": 137.0,
+     "dur": 14,
+     "date": "~95 milioni di anni fa: Cretaceo, Patagonia",
+     "certainty": "stima",
      "caption": {
-      "title": "L'ultimo tramonto",
-      "text": "Un branco di Triceratops attraversa la pianura al tramonto. Tre corna, un collare osseo, otto metri e sei tonnellate. I dinosauri esistono da oltre centosessanta milioni di anni. Sembra un mondo destinato a durare per sempre."
+      "title": "I giganti",
+      "text": "Nel Cretaceo i sauropodi raggiungono dimensioni mai viste. In Patagonia vive Argentinosaurus: forse trentacinque metri dalla testa alla coda, più pesante di dieci elefanti. È probabilmente l'animale più grande che abbia mai camminato sulla Terra."
      },
-     "deep": "Triceratops visse negli ultimi milioni di anni del Cretaceo, circa 68–66 milioni di anni fa, nel Nord America occidentale, insieme a Tyrannosaurus. È uno degli ultimi dinosauri non aviani prima dell'estinzione. I dinosauri, comparsi circa 230 milioni di anni fa, hanno dominato gli ambienti terrestri per circa 135–165 milioni di anni, a seconda di quando si considera iniziato il loro predominio.",
+     "deep": "Argentinosaurus, della Formazione Huincul in Argentina (circa 95 milioni di anni fa), è noto solo da poche vertebre, costole e un osso della zampa. Lunghezza e peso sono estrapolati da questi resti e le stime variano molto: decine di tonnellate, forse oltre settanta. Sellers e colleghi (2013) ne hanno simulato al computer la camminata. Il modello 3D è una ricostruzione generica di titanosauro.",
      "sources": [
-      "brusatte2010"
+      "sellers2013"
      ],
      "tracks": {
       "cam_x": [
@@ -27899,12 +28934,12 @@
        ],
        [
         0.0,
-        -26,
+        -22,
         "linear"
        ],
        [
         1.0,
-        -20,
+        -19,
         "inOutSine"
        ]
       ],
@@ -27916,12 +28951,12 @@
        ],
        [
         0.0,
-        1.8,
+        1.6,
         "linear"
        ],
        [
         1.0,
-        1.6,
+        1.5,
         "inOutSine"
        ]
       ],
@@ -27933,12 +28968,12 @@
        ],
        [
         0.0,
-        172,
+        169,
         "linear"
        ],
        [
         1.0,
-        174,
+        167,
         "inOutSine"
        ]
       ],
@@ -27950,12 +28985,12 @@
        ],
        [
         0.0,
-        -6,
+        -30,
         "linear"
        ],
        [
         1.0,
-        2,
+        -20,
         "inOutSine"
        ]
       ],
@@ -27967,12 +29002,12 @@
        ],
        [
         0.0,
-        2.0,
+        7,
         "linear"
        ],
        [
         1.0,
-        2.2,
+        9,
         "inOutSine"
        ]
       ],
@@ -27984,12 +29019,12 @@
        ],
        [
         0.0,
-        186,
+        136,
         "linear"
        ],
        [
         1.0,
-        186,
+        136,
         "inOutSine"
        ]
       ],
@@ -28025,7 +29060,7 @@
        ],
        [
         0.0,
-        0,
+        1,
         "linear"
        ]
       ],
@@ -28085,7 +29120,7 @@
        ],
        [
         0.0,
-        1,
+        0,
         "linear"
        ]
       ],
@@ -28097,7 +29132,7 @@
        ],
        [
         0.0,
-        1,
+        0,
         "linear"
        ]
       ],
@@ -28149,6 +29184,42 @@
         "linear"
        ]
       ],
+      "r_tracks": [
+       [
+        0.0,
+        0,
+        "linear"
+       ],
+       [
+        0.0,
+        0,
+        "linear"
+       ]
+      ],
+      "r_stego": [
+       [
+        0.0,
+        0,
+        "linear"
+       ],
+       [
+        0.0,
+        0,
+        "linear"
+       ]
+      ],
+      "r_mammal_run": [
+       [
+        0.0,
+        0,
+        "linear"
+       ],
+       [
+        0.0,
+        0,
+        "linear"
+       ]
+      ],
       "r_set": [
        [
         0.0,
@@ -28169,24 +29240,24 @@
        ],
        [
         0.0,
-        5,
+        3,
         "linear"
        ]
       ],
-      "r_trike_x": [
+      "r_sauro_x": [
        [
         0.0,
-        -14.0,
+        -30.0,
         "linear"
        ],
        [
         0.0,
-        -18,
+        -44,
         "linear"
        ],
        [
         1.0,
-        4,
+        -14,
         "linear"
        ]
       ],
@@ -28258,8 +29329,8 @@
       "vignette": 0.55,
       "bloom_strength": 0.45,
       "bloom_radius": 0.45,
-      "bloom_threshold": 0.8,
-      "shake": 0.0,
+      "bloom_threshold": 0.5,
+      "shake": 0,
       "title": 0,
       "cam_x": -0.5,
       "cam_y": 1.3,
@@ -28361,12 +29432,12 @@
       "r_set": 0,
       "r_mood": 4,
       "r_coelo": 0,
-      "r_coelo_x": -130,
+      "r_coelo_x": -146,
       "r_mammal": 0,
       "r_sauro": 0,
-      "r_sauro_x": -6,
+      "r_sauro_x": -30.0,
       "r_hunt": 0,
-      "r_hunt_p": 1,
+      "r_hunt_p": 0.0,
       "r_ichthy": 0,
       "r_ptero": 0,
       "r_archae": 0,
@@ -28379,12 +29450,564 @@
       "r_rift": 1,
       "r_camp": 0,
       "r_dust": 0,
-      "r_flies": 0
+      "r_flies": 0,
+      "r_tracks": 0,
+      "r_coelo_z": -26,
+      "r_mammal_run": 0,
+      "r_stego": 0,
+      "r_stego_x": -14
+     }
+    },
+    {
+     "id": "cretaceo",
+     "start": 151.0,
+     "dur": 14,
+     "date": "~68 milioni di anni fa: Cretaceo superiore",
+     "certainty": "misurato",
+     "caption": {
+      "title": "L'ultimo tramonto",
+      "text": "Un branco di Triceratops attraversa la pianura al tramonto. Tre corna, un collare osseo, otto metri e sei tonnellate. I dinosauri esistono da oltre centosessanta milioni di anni. Sembra un mondo destinato a durare per sempre."
+     },
+     "deep": "Triceratops visse negli ultimi milioni di anni del Cretaceo, circa 68–66 milioni di anni fa, nel Nord America occidentale, insieme a Tyrannosaurus. È uno degli ultimi dinosauri non aviani prima dell'estinzione. I dinosauri, comparsi circa 230 milioni di anni fa, hanno dominato gli ambienti terrestri per circa 135–165 milioni di anni, a seconda di quando si considera iniziato il loro predominio.",
+     "sources": [
+      "brusatte2010"
+     ],
+     "tracks": {
+      "cam_x": [
+       [
+        0.0,
+        -19,
+        "linear"
+       ],
+       [
+        0.0,
+        -26,
+        "linear"
+       ],
+       [
+        1.0,
+        -20,
+        "inOutSine"
+       ]
+      ],
+      "cam_y": [
+       [
+        0.0,
+        1.5,
+        "linear"
+       ],
+       [
+        0.0,
+        1.8,
+        "linear"
+       ],
+       [
+        1.0,
+        1.6,
+        "inOutSine"
+       ]
+      ],
+      "cam_z": [
+       [
+        0.0,
+        167,
+        "linear"
+       ],
+       [
+        0.0,
+        172,
+        "linear"
+       ],
+       [
+        1.0,
+        174,
+        "inOutSine"
+       ]
+      ],
+      "look_x": [
+       [
+        0.0,
+        -20,
+        "linear"
+       ],
+       [
+        0.0,
+        -6,
+        "linear"
+       ],
+       [
+        1.0,
+        2,
+        "inOutSine"
+       ]
+      ],
+      "look_y": [
+       [
+        0.0,
+        9,
+        "linear"
+       ],
+       [
+        0.0,
+        2.0,
+        "linear"
+       ],
+       [
+        1.0,
+        2.2,
+        "inOutSine"
+       ]
+      ],
+      "look_z": [
+       [
+        0.0,
+        136,
+        "linear"
+       ],
+       [
+        0.0,
+        186,
+        "linear"
+       ],
+       [
+        1.0,
+        186,
+        "inOutSine"
+       ]
+      ],
+      "r_coelo": [
+       [
+        0.0,
+        0,
+        "linear"
+       ],
+       [
+        0.0,
+        0,
+        "linear"
+       ]
+      ],
+      "r_mammal": [
+       [
+        0.0,
+        0,
+        "linear"
+       ],
+       [
+        0.0,
+        0,
+        "linear"
+       ]
+      ],
+      "r_sauro": [
+       [
+        0.0,
+        1,
+        "linear"
+       ],
+       [
+        0.0,
+        0,
+        "linear"
+       ]
+      ],
+      "r_hunt": [
+       [
+        0.0,
+        0,
+        "linear"
+       ],
+       [
+        0.0,
+        0,
+        "linear"
+       ]
+      ],
+      "r_ichthy": [
+       [
+        0.0,
+        0,
+        "linear"
+       ],
+       [
+        0.0,
+        0,
+        "linear"
+       ]
+      ],
+      "r_ptero": [
+       [
+        0.0,
+        0,
+        "linear"
+       ],
+       [
+        0.0,
+        0,
+        "linear"
+       ]
+      ],
+      "r_archae": [
+       [
+        0.0,
+        0,
+        "linear"
+       ],
+       [
+        0.0,
+        0,
+        "linear"
+       ]
+      ],
+      "r_flowers": [
+       [
+        0.0,
+        0,
+        "linear"
+       ],
+       [
+        0.0,
+        1,
+        "linear"
+       ]
+      ],
+      "r_trike": [
+       [
+        0.0,
+        0,
+        "linear"
+       ],
+       [
+        0.0,
+        1,
+        "linear"
+       ]
+      ],
+      "r_meteor": [
+       [
+        0.0,
+        0,
+        "linear"
+       ],
+       [
+        0.0,
+        0,
+        "linear"
+       ]
+      ],
+      "r_pvis": [
+       [
+        0.0,
+        0,
+        "linear"
+       ],
+       [
+        0.0,
+        0,
+        "linear"
+       ]
+      ],
+      "r_dust": [
+       [
+        0.0,
+        0,
+        "linear"
+       ],
+       [
+        0.0,
+        0,
+        "linear"
+       ]
+      ],
+      "r_flies": [
+       [
+        0.0,
+        0,
+        "linear"
+       ],
+       [
+        0.0,
+        0,
+        "linear"
+       ]
+      ],
+      "r_tracks": [
+       [
+        0.0,
+        0,
+        "linear"
+       ],
+       [
+        0.0,
+        0,
+        "linear"
+       ]
+      ],
+      "r_stego": [
+       [
+        0.0,
+        0,
+        "linear"
+       ],
+       [
+        0.0,
+        0,
+        "linear"
+       ]
+      ],
+      "r_mammal_run": [
+       [
+        0.0,
+        0,
+        "linear"
+       ],
+       [
+        0.0,
+        0,
+        "linear"
+       ]
+      ],
+      "r_set": [
+       [
+        0.0,
+        0,
+        "linear"
+       ],
+       [
+        0.0,
+        0,
+        "linear"
+       ]
+      ],
+      "r_mood": [
+       [
+        0.0,
+        3,
+        "linear"
+       ],
+       [
+        0.0,
+        5,
+        "linear"
+       ]
+      ],
+      "r_trike_x": [
+       [
+        0.0,
+        -14.0,
+        "linear"
+       ],
+       [
+        0.0,
+        -18,
+        "linear"
+       ],
+       [
+        1.0,
+        4,
+        "linear"
+       ]
+      ],
+      "drift": [
+       [
+        0.0,
+        0.4,
+        "linear"
+       ],
+       [
+        0.0,
+        0.4,
+        "linear"
+       ]
+      ],
+      "fade": [
+       [
+        0.0,
+        1,
+        "linear"
+       ],
+       [
+        0.0,
+        1,
+        "linear"
+       ],
+       [
+        0.1,
+        0,
+        "inOutSine"
+       ],
+       [
+        0.93,
+        0,
+        "linear"
+       ],
+       [
+        1.0,
+        1,
+        "inSine"
+       ]
+      ]
+     },
+     "caption_delay": 0.7,
+     "title_card": null,
+     "base": {
+      "expand": 0.0,
+      "temp": 1.0,
+      "jitter": 0.0,
+      "jitter_speed": 0.4,
+      "cluster": 0.0,
+      "annih": 0.0,
+      "annih_flash": 0.0,
+      "web": 0.0,
+      "p_bright": 0.0,
+      "p_size": 2.0,
+      "core": 0.0,
+      "core_size": 2.0,
+      "spark": 0.0,
+      "spark_size": 6.0,
+      "nucleus": 0.0,
+      "nucleus_asm": 0.0,
+      "cmb": 0.0,
+      "cmb_amp": 1.0,
+      "fog": 0.0,
+      "flash": 0.0,
+      "fade": 1,
+      "grain": 0.06,
+      "vignette": 0.55,
+      "bloom_strength": 0.45,
+      "bloom_radius": 0.45,
+      "bloom_threshold": 0.5,
+      "shake": 0,
+      "title": 0,
+      "cam_x": -19,
+      "cam_y": 1.5,
+      "cam_z": 167,
+      "look_x": -20,
+      "look_y": 9,
+      "look_z": 136,
+      "fov": 50,
+      "drift": 0.4,
+      "gas": 0.0,
+      "bubbles": 0.0,
+      "bubble_main": 0.0,
+      "star": 0.0,
+      "star_size": 4.0,
+      "sn": 0.0,
+      "sn_r": 0.0,
+      "proto": 0.0,
+      "merge": 0.0,
+      "galaxy": 0.0,
+      "gal_form": 0.0,
+      "gal_rot": 0.0,
+      "marker": 0.0,
+      "cloud": 0.0,
+      "cloud_c": 0.0,
+      "sun": 0.0,
+      "sun_size": 3.0,
+      "jets": 0.0,
+      "disk": 0.0,
+      "disk_clump": 0.0,
+      "disk_rot": 0.0,
+      "planets": 0.0,
+      "orbit_phase": 0.0,
+      "earth_glow": 0.0,
+      "view": 0.0,
+      "mood": 0.0,
+      "e_magma": 1.0,
+      "e_crust": 0.0,
+      "e_ocean": 0.0,
+      "e_steam": 0.0,
+      "e_impacts": 0.0,
+      "e_vis": 0.0,
+      "theia": 0.0,
+      "theia_p": 0.0,
+      "c_flash": 0.0,
+      "debris": 0.0,
+      "ring_form": 0.0,
+      "ring_t": 0.0,
+      "accrete": 0.0,
+      "moon": 0.0,
+      "moon_size": 0.0,
+      "moon_r": 392.4,
+      "moon_ang": 0.0,
+      "moon_crust": 0.0,
+      "g_lava": 1.0,
+      "g_sea": -1.0,
+      "g_rain": 0.0,
+      "g_lightning": 0.0,
+      "g_meteor": 0.0,
+      "g_fog": 0.0008,
+      "moon_sky": 0.0,
+      "set": 0.0,
+      "l_vent": 0.0,
+      "l_snow": 0.0,
+      "m_mol": 0.0,
+      "m_strand": 0.0,
+      "m_membrane": 0.0,
+      "m_divide": 0.0,
+      "m_euk": 0.0,
+      "m_engulf": 0.0,
+      "s_strom": 0.0,
+      "s_bubbles": 0.0,
+      "s_rays": 0.0,
+      "s_green": 0.0,
+      "s_ediacara": 0.0,
+      "e_fronds": 0.0,
+      "p_vis": 0.0,
+      "p_haze": 0.0,
+      "p_ice": 0.0,
+      "p_rust": 0.0,
+      "p_ocean": 1.0,
+      "pset": 0.0,
+      "q_cambrian": 0.0,
+      "q_anom": 0.0,
+      "q_devon": 0.0,
+      "q_mood": 0.0,
+      "q_plants": 0.0,
+      "q_tik": 0.0,
+      "q_tik_z": -20.5,
+      "q_forest": 0.0,
+      "q_fly": 0.0,
+      "q_desert": 0.0,
+      "q_dime_x": -7.0,
+      "q_ash": 0.0,
+      "q_vglow": 0.0,
+      "q_green": 0.0,
+      "q_pvis": 0.0,
+      "q_volc": 0.0,
+      "q_haze": 0.0,
+      "r_set": 0,
+      "r_mood": 3,
+      "r_coelo": 0,
+      "r_coelo_x": -146,
+      "r_mammal": 0,
+      "r_sauro": 1,
+      "r_sauro_x": -14,
+      "r_hunt": 0,
+      "r_hunt_p": 0.0,
+      "r_ichthy": 0,
+      "r_ptero": 0,
+      "r_archae": 0,
+      "r_archae_p": 1,
+      "r_flowers": 0,
+      "r_trike": 0,
+      "r_trike_x": -14.0,
+      "r_meteor": 0,
+      "r_pvis": 0,
+      "r_rift": 1,
+      "r_camp": 0,
+      "r_dust": 0,
+      "r_flies": 0,
+      "r_tracks": 0,
+      "r_coelo_z": -26,
+      "r_mammal_run": 0,
+      "r_stego": 0,
+      "r_stego_x": -14
      }
     },
     {
      "id": "fine6",
-     "start": 161.0,
+     "start": 165.0,
      "dur": 12,
      "date": "66 milioni di anni fa",
      "certainty": "misurato",
@@ -28665,6 +30288,42 @@
         "linear"
        ]
       ],
+      "r_tracks": [
+       [
+        0.0,
+        0,
+        "linear"
+       ],
+       [
+        0.0,
+        0,
+        "linear"
+       ]
+      ],
+      "r_stego": [
+       [
+        0.0,
+        0,
+        "linear"
+       ],
+       [
+        0.0,
+        0,
+        "linear"
+       ]
+      ],
+      "r_mammal_run": [
+       [
+        0.0,
+        0,
+        "linear"
+       ],
+       [
+        0.0,
+        0,
+        "linear"
+       ]
+      ],
       "r_set": [
        [
         0.0,
@@ -28726,7 +30385,7 @@
       "bloom_threshold": [
        [
         0.0,
-        0.8,
+        0.5,
         "linear"
        ],
        [
@@ -28791,8 +30450,8 @@
       "vignette": 0.55,
       "bloom_strength": 0.45,
       "bloom_radius": 0.45,
-      "bloom_threshold": 0.8,
-      "shake": 0.0,
+      "bloom_threshold": 0.5,
+      "shake": 0,
       "title": 0,
       "cam_x": -20,
       "cam_y": 1.6,
@@ -28894,12 +30553,12 @@
       "r_set": 0,
       "r_mood": 5,
       "r_coelo": 0,
-      "r_coelo_x": -130,
+      "r_coelo_x": -146,
       "r_mammal": 0,
       "r_sauro": 0,
-      "r_sauro_x": -6,
+      "r_sauro_x": -14,
       "r_hunt": 0,
-      "r_hunt_p": 1,
+      "r_hunt_p": 0.0,
       "r_ichthy": 0,
       "r_ptero": 0,
       "r_archae": 0,
@@ -28912,7 +30571,12 @@
       "r_rift": 1,
       "r_camp": 0,
       "r_dust": 0,
-      "r_flies": 0
+      "r_flies": 0,
+      "r_tracks": 0,
+      "r_coelo_z": -26,
+      "r_mammal_run": 0,
+      "r_stego": 0,
+      "r_stego_x": -14
      }
     }
    ],
@@ -29031,8 +30695,8 @@
     },
     {
      "type": "pad",
-     "dur": 18,
-     "gain": 0.11,
+     "dur": 16,
+     "gain": 0.1,
      "attack": 5,
      "release": 5,
      "freqs": [
@@ -29042,36 +30706,12 @@
       184.997,
       220.0
      ],
-     "cutoff": 1800,
+     "cutoff": 1600,
      "start": 54.0
     },
     {
-     "type": "boom",
-     "dur": 3,
-     "gain": 0.12,
-     "f0": 40,
-     "f1": 28,
-     "start": 57.0
-    },
-    {
-     "type": "boom",
-     "dur": 3,
-     "gain": 0.12,
-     "f0": 40,
-     "f1": 28,
-     "start": 60.5
-    },
-    {
-     "type": "boom",
-     "dur": 3,
-     "gain": 0.12,
-     "f0": 40,
-     "f1": 28,
-     "start": 64.0
-    },
-    {
      "type": "drone",
-     "dur": 16,
+     "dur": 14,
      "gain": 0.09,
      "attack": 3,
      "release": 3,
@@ -29086,18 +30726,18 @@
       400,
       900
      ],
-     "start": 72.0
+     "start": 70.0
     },
     {
      "type": "pulse",
-     "dur": 13,
+     "dur": 11,
      "gain": 0.09,
      "freq": 73.416,
      "bpm": [
       60,
       100
      ],
-     "start": 74.0
+     "start": 72.0
     },
     {
      "type": "pad",
@@ -29112,7 +30752,7 @@
       440.0
      ],
      "cutoff": 2000,
-     "start": 88.0
+     "start": 84.0
     },
     {
      "type": "noise_swell",
@@ -29124,11 +30764,11 @@
       500,
       800
      ],
-     "start": 88.0
+     "start": 84.0
     },
     {
      "type": "noise_swell",
-     "dur": 14,
+     "dur": 10,
      "gain": 0.07,
      "attack": 3,
      "release": 3,
@@ -29136,11 +30776,11 @@
       1600,
       2400
      ],
-     "start": 103.0
+     "start": 99.0
     },
     {
      "type": "pad",
-     "dur": 14,
+     "dur": 10,
      "gain": 0.1,
      "attack": 4,
      "release": 4,
@@ -29152,7 +30792,7 @@
       440.0
      ],
      "cutoff": 2800,
-     "start": 103.0
+     "start": 99.0
     },
     {
      "type": "pad",
@@ -29167,7 +30807,7 @@
       349.228
      ],
      "cutoff": 2400,
-     "start": 117.0
+     "start": 109.0
     },
     {
      "type": "melody",
@@ -29221,7 +30861,7 @@
      ],
      "cutoff": 2600,
      "dur": 16.0,
-     "start": 118.5
+     "start": 110.5
     },
     {
      "type": "pad",
@@ -29237,7 +30877,7 @@
       329.628
      ],
      "cutoff": 2800,
-     "start": 131.0
+     "start": 123.0
     },
     {
      "type": "sparkle",
@@ -29252,11 +30892,51 @@
       987.767,
       1174.659
      ],
-     "start": 132.0
+     "start": 124.0
     },
     {
      "type": "pad",
-     "dur": 16,
+     "dur": 14,
+     "gain": 0.11,
+     "attack": 5,
+     "release": 5,
+     "freqs": [
+      73.416,
+      110.0,
+      146.832,
+      184.997,
+      220.0
+     ],
+     "cutoff": 1800,
+     "start": 137.0
+    },
+    {
+     "type": "boom",
+     "dur": 3,
+     "gain": 0.12,
+     "f0": 40,
+     "f1": 28,
+     "start": 140.0
+    },
+    {
+     "type": "boom",
+     "dur": 3,
+     "gain": 0.12,
+     "f0": 40,
+     "f1": 28,
+     "start": 143.5
+    },
+    {
+     "type": "boom",
+     "dur": 3,
+     "gain": 0.12,
+     "f0": 40,
+     "f1": 28,
+     "start": 147.0
+    },
+    {
+     "type": "pad",
+     "dur": 14,
      "gain": 0.11,
      "attack": 5,
      "release": 5,
@@ -29268,7 +30948,7 @@
       220.0
      ],
      "cutoff": 1700,
-     "start": 145.0
+     "start": 151.0
     },
     {
      "type": "drone",
@@ -29287,7 +30967,7 @@
       400,
       250
      ],
-     "start": 161.0
+     "start": 165.0
     },
     {
      "type": "melody",
@@ -29311,7 +30991,7 @@
      ],
      "cutoff": 1400,
      "dur": 7.0,
-     "start": 164.0
+     "start": 168.0
     }
    ]
   },
@@ -29360,7 +31040,8 @@
    "material": null,
    "clip": null,
    "walk": null,
-   "fit_axis": null
+   "fit_axis": null,
+   "kind": "animal"
   },
   "dunkleosteus": {
    "available": true,
@@ -29378,7 +31059,8 @@
    "material": null,
    "clip": null,
    "walk": null,
-   "fit_axis": null
+   "fit_axis": null,
+   "kind": "animal"
   },
   "tiktaalik": {
    "available": true,
@@ -29396,7 +31078,8 @@
    "material": null,
    "clip": null,
    "walk": null,
-   "fit_axis": null
+   "fit_axis": null,
+   "kind": "animal"
   },
   "dimetrodon": {
    "available": true,
@@ -29426,7 +31109,8 @@
     "stride": 0.42,
     "lift": 0.18
    },
-   "fit_axis": null
+   "fit_axis": null,
+   "kind": "animal"
   },
   "trilobite": {
    "available": true,
@@ -29450,7 +31134,8 @@
    },
    "clip": null,
    "walk": null,
-   "fit_axis": null
+   "fit_axis": null,
+   "kind": "animal"
   },
   "charnia": {
    "available": true,
@@ -29468,7 +31153,8 @@
    "material": null,
    "clip": null,
    "walk": null,
-   "fit_axis": null
+   "fit_axis": null,
+   "kind": "animal"
   },
   "coelophysis": {
    "available": false,
@@ -29490,7 +31176,8 @@
     "lift": 0.2,
     "biped": true
    },
-   "fit_axis": null
+   "fit_axis": null,
+   "kind": "animal"
   },
   "brontosaurus": {
    "available": true,
@@ -29511,7 +31198,8 @@
     "stride": 0.3,
     "lift": 0.1
    },
-   "fit_axis": null
+   "fit_axis": null,
+   "kind": "animal"
   },
   "allosaurus": {
    "available": false,
@@ -29533,31 +31221,45 @@
     "lift": 0.16,
     "biped": true
    },
-   "fit_axis": null
+   "fit_axis": null,
+   "kind": "animal"
   },
   "stegosaurus": {
-   "available": false,
-   "anim": "walk",
+   "available": true,
+   "anim": "rigged",
    "swim": {
-    "amp": 0.03,
-    "freq": 0.3,
-    "waves": 0.5,
-    "head": 0.1
+    "freq": 1.0
    },
    "forward": "+z",
    "up": "+y",
    "yaw_deg": 0,
    "fit_scale": 1.0,
    "material": null,
-   "clip": null,
-   "walk": {
-    "stride": 0.3,
-    "lift": 0.12
+   "clip": "Walk",
+   "walk": null,
+   "fit_axis": null,
+   "kind": "animal"
+  },
+  "argentinosaurus": {
+   "available": true,
+   "anim": "rigged",
+   "swim": {
+    "freq": 1.0
    },
-   "fit_axis": null
+   "forward": "+z",
+   "up": "+y",
+   "yaw_deg": 0,
+   "fit_scale": 1.0,
+   "material": {
+    "neutral_specular": true
+   },
+   "clip": null,
+   "walk": null,
+   "fit_axis": null,
+   "kind": "animal"
   },
   "ichthyosaurus": {
-   "available": false,
+   "available": true,
    "anim": "swim",
    "swim": {
     "amp": 0.05,
@@ -29572,7 +31274,8 @@
    "material": null,
    "clip": null,
    "walk": null,
-   "fit_axis": null
+   "fit_axis": null,
+   "kind": "animal"
   },
   "pteranodon": {
    "available": false,
@@ -29590,28 +31293,29 @@
    "material": null,
    "clip": null,
    "walk": null,
-   "fit_axis": "x"
+   "fit_axis": "x",
+   "kind": "animal"
   },
   "archaeopteryx": {
-   "available": false,
-   "anim": "fly",
+   "available": true,
+   "anim": "rigged",
    "swim": {
-    "amp": 0.6,
-    "freq": 3.0,
-    "waves": 0,
-    "head": 0.15
+    "freq": 1.0
    },
    "forward": "+z",
    "up": "+y",
    "yaw_deg": 0,
    "fit_scale": 1.0,
-   "material": null,
-   "clip": null,
+   "material": {
+    "neutral_specular": true
+   },
+   "clip": "Tilt_head",
    "walk": null,
-   "fit_axis": null
+   "fit_axis": null,
+   "kind": "animal"
   },
   "triceratops": {
-   "available": false,
+   "available": true,
    "anim": "walk",
    "swim": {
     "amp": 0.02,
@@ -29629,7 +31333,115 @@
     "stride": 0.32,
     "lift": 0.12
    },
-   "fit_axis": null
+   "fit_axis": null,
+   "kind": "animal"
+  },
+  "conifer_m": {
+   "available": true,
+   "anim": "static",
+   "swim": null,
+   "forward": "+z",
+   "up": "+y",
+   "yaw_deg": 0,
+   "fit_scale": 1.0,
+   "material": {
+    "alpha_test": 0.45,
+    "rough": 0.9
+   },
+   "clip": null,
+   "walk": null,
+   "fit_axis": null,
+   "kind": "plant"
+  },
+  "conifer_h": {
+   "available": true,
+   "anim": "static",
+   "swim": null,
+   "forward": "+z",
+   "up": "+y",
+   "yaw_deg": 0,
+   "fit_scale": 1.0,
+   "material": {
+    "alpha_test": 0.45,
+    "rough": 0.9
+   },
+   "clip": null,
+   "walk": null,
+   "fit_axis": null,
+   "kind": "plant"
+  },
+  "fern_p": {
+   "available": true,
+   "anim": "static",
+   "swim": null,
+   "forward": "+z",
+   "up": "+y",
+   "yaw_deg": 0,
+   "fit_scale": 1.0,
+   "material": {
+    "alpha_test": 0.45,
+    "rough": 0.8
+   },
+   "clip": null,
+   "walk": null,
+   "fit_axis": null,
+   "kind": "plant"
+  },
+  "fern_s": {
+   "available": true,
+   "anim": "static",
+   "swim": null,
+   "forward": "+z",
+   "up": "+y",
+   "yaw_deg": 0,
+   "fit_scale": 1.0,
+   "material": {
+    "alpha_test": 0.45,
+    "rough": 0.8
+   },
+   "clip": null,
+   "walk": null,
+   "fit_axis": null,
+   "kind": "plant"
+  },
+  "cycas": {
+   "available": true,
+   "anim": "static",
+   "swim": null,
+   "forward": "+z",
+   "up": "+y",
+   "yaw_deg": 0,
+   "fit_scale": 1.0,
+   "material": {
+    "alpha_test": 0.45,
+    "rough": 0.8
+   },
+   "clip": null,
+   "walk": null,
+   "fit_axis": null,
+   "kind": "plant"
+  },
+  "ginkgo": {
+   "available": true,
+   "anim": "static",
+   "swim": null,
+   "forward": "+z",
+   "up": "+y",
+   "yaw_deg": 0,
+   "fit_scale": 1.0,
+   "material": {
+    "alpha_test": 0.45,
+    "rough": 0.85,
+    "color_mul": [
+     0.62,
+     0.66,
+     0.5
+    ]
+   },
+   "clip": null,
+   "walk": null,
+   "fit_axis": null,
+   "kind": "plant"
   }
  },
  "credits": [
@@ -29711,6 +31523,138 @@
    "title": "Brontosaurus",
    "author": "PAndras",
    "url": "https://sketchfab.com/3d-models/brontosaurus-d6f0c59430c346c6adcfb07fb5424756",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0/",
+   "chapters": [
+    "c6"
+   ]
+  },
+  {
+   "id": "stegosaurus",
+   "species": "Stegosaurus",
+   "title": "PBR Stegasaurus (Animated)",
+   "author": "Ferocious Industries",
+   "url": "https://sketchfab.com/3d-models/pbr-stegasaurus-animated-ec254ea1554941fe8a131f62db0faf3d",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0/",
+   "chapters": [
+    "c6"
+   ]
+  },
+  {
+   "id": "argentinosaurus",
+   "species": "Argentinosaurus",
+   "title": "Animated Argentinosaurus (Free)",
+   "author": "Anees Animates",
+   "url": "https://sketchfab.com/3d-models/animated-argentinosaurus-free-e5f130a58bb04eb18520bc25f9f01576",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0/",
+   "chapters": [
+    "c6"
+   ]
+  },
+  {
+   "id": "ichthyosaurus",
+   "species": "Ichthyosaurus",
+   "title": "ichthyosaurus",
+   "author": "FreddyFoxFreddy (Julian Johnson-Mortimer)",
+   "url": "https://sketchfab.com/3d-models/ichthyosaurus-ef8609f5efa84984bc1800bdb36aac3c",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0/",
+   "chapters": [
+    "c6"
+   ]
+  },
+  {
+   "id": "archaeopteryx",
+   "species": "Archaeopteryx",
+   "title": "Archaeopteryx",
+   "author": "khata",
+   "url": "https://sketchfab.com/3d-models/archaeopteryx-cbec5591c584438392824d13fbef401b",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0/",
+   "chapters": [
+    "c6"
+   ]
+  },
+  {
+   "id": "triceratops",
+   "species": "Triceratops",
+   "title": "Triceratops dinosaur",
+   "author": "wojciechmiedziocha",
+   "url": "https://sketchfab.com/3d-models/triceratops-dinosaur-87527079bad44917ab1b98a456b46c7e",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0/",
+   "chapters": [
+    "c6"
+   ]
+  },
+  {
+   "id": "conifer_m",
+   "species": "Conifera",
+   "title": "Conifer (medium-Poly)",
+   "author": "Sereib",
+   "url": "https://sketchfab.com/3d-models/conifer-medium-poly-38fb9cc46832422fb9bded278134ad83",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0/",
+   "chapters": [
+    "c6"
+   ]
+  },
+  {
+   "id": "conifer_h",
+   "species": "Conifera",
+   "title": "Conifer Tree (high-Poly)",
+   "author": "Sereib",
+   "url": "https://sketchfab.com/3d-models/conifer-tree-high-poly-1f013f11a5e6499f8285e770adf0e1c5",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0/",
+   "chapters": [
+    "c6"
+   ]
+  },
+  {
+   "id": "fern_p",
+   "species": "Felce",
+   "title": "Realistic HD Common polypody fern (25/55)",
+   "author": "PlantCatalog",
+   "url": "https://sketchfab.com/3d-models/realistic-hd-common-polypody-fern-2555-899bc51fa8b6440c87f7e74e60c16ef7",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0/",
+   "chapters": [
+    "c6"
+   ]
+  },
+  {
+   "id": "fern_s",
+   "species": "Felce",
+   "title": "3D Fern - 01",
+   "author": "SanForge",
+   "url": "https://sketchfab.com/3d-models/3d-fern-01-165f3870237f488885faf406d9deddc0",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0/",
+   "chapters": [
+    "c6"
+   ]
+  },
+  {
+   "id": "cycas",
+   "species": "Cicade",
+   "title": "Cycas Leaves",
+   "author": "veerubyinc",
+   "url": "https://sketchfab.com/3d-models/cycas-leaves-7707b086a9e94003abcdb1e490dbe669",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0/",
+   "chapters": [
+    "c6"
+   ]
+  },
+  {
+   "id": "ginkgo",
+   "species": "Ginkgo",
+   "title": "Ginkgo Tree Spring/Summer",
+   "author": "PuzzledPapaya",
+   "url": "https://sketchfab.com/3d-models/ginkgo-tree-springsummer-2aa9348064c243f8b1f67ba73707c45e",
    "license": "CC BY 4.0",
    "license_url": "https://creativecommons.org/licenses/by/4.0/",
    "chapters": [

@@ -26,6 +26,20 @@ export async function loadModels(data, base = 'assets/models/') {
 
 export const hasModel = (id) => !!LIB[id];
 
+// pianta: parti (geometria + materiale) con la base al suolo in (0, 0, 0) e altezza 1;
+// la scena le istanzia con InstancedMesh (una per parte)
+export function plantParts(id) {
+  const L = LIB[id];
+  if (!L || !L.parts) return null;
+  if (!L.plant) {
+    const b = L.box, h = Math.max(1e-6, b.max.y - b.min.y), cx = (b.min.x + b.max.x) / 2, cz = (b.min.z + b.max.z) / 2;
+    const M = new THREE.Matrix4().makeScale(1 / h, 1 / h, 1 / h).multiply(new THREE.Matrix4().makeTranslation(-cx, -b.min.y, -cz));
+    L.plant = L.parts.map(({ g, m }) => ({ g: g.clone().applyMatrix4(M), m }));
+    L.plant.radius = Math.max(b.max.x - b.min.x, b.max.z - b.min.z) / 2 / h;
+  }
+  return L.plant;
+}
+
 // matrice che porta l'asse "forward" del modello su +z e "up" su +y
 function axisMatrix(cfg) {
   const f = new THREE.Vector3(...AXES[cfg.forward || '+z']);
@@ -39,11 +53,23 @@ function fixMaterial(mat, cfg) {
   const m = mat.isMeshStandardMaterial ? mat : new THREE.MeshStandardMaterial({ map: mat.map || null, color: mat.color || 0xffffff });
   const o = cfg.material || {};
   if (!o.keep_metal) { m.metalness = 0; m.metalnessMap = null; }
+  // trasmissione (vetro/pelle traslucida) senza il passaggio dedicato rende nero: si spegne
+  if (m.transmission) { m.transmission = 0; m.transmissionMap = null; }
+  // KHR_materials_specular di alcuni export (colore speculare nero/grigio, sheen, clearcoat) scurisce la pelle: valori neutri
+  if (m.isMeshPhysicalMaterial && o.neutral_specular) {
+    m.specularIntensity = 1; m.specularColor?.set(0xffffff); m.specularIntensityMap = null; m.specularColorMap = null;
+    m.sheen = 0; m.clearcoat = 0; m.iridescence = 0;
+  }
+  if (m.vertexColors && !o.keep_vertex_colors) m.vertexColors = false;
   if (o.rough != null) { m.roughness = o.rough; m.roughnessMap = null; }
   if (o.bump_from_map && m.map) { m.bumpMap = m.map; m.bumpScale = o.bump ?? 2; }
   if (o.color_mul) m.color.multiply(new THREE.Color(...o.color_mul));
   if (o.env != null) m.envMapIntensity = o.env;
   if (o.keep_map === false) m.map = null;
+  if (o.alpha_test != null) {
+    // fronde e aghi: ritaglio netto al posto della trasparenza (niente problemi di ordinamento tra centinaia di istanze)
+    m.transparent = false; m.depthWrite = true; m.alphaTest = o.alpha_test;
+  }
   m.side = THREE.DoubleSide;
   m.needsUpdate = true;
   return m;
@@ -203,13 +229,26 @@ function instance(id, ref, opts = {}) {
   const W = new THREE.Group();
   let inner, animate;
   if (L.skinned) {
-    inner = SkeletonUtils.clone(L.template);
-    const mixer = new THREE.AnimationMixer(inner);
-    const clip = (cfg.clip && L.clips.find((c) => c.name === cfg.clip)) || L.clips[0];
-    const act = clip ? mixer.clipAction(clip) : null;
-    act?.play();
+    // il modello clonato ha la matrice d'asse fissa (matrixAutoUpdate off): scala e posizione vanno su un gruppo esterno
+    const rig = SkeletonUtils.clone(L.template);
+    inner = new THREE.Group(); inner.add(rig);
+    const mixer = new THREE.AnimationMixer(rig);
+    // tutte le clip pronte; ne suona una alla volta (default: cfg.clip o la prima), con tempo deterministico
+    const acts = Object.fromEntries(L.clips.map((c) => [c.name, mixer.clipAction(c)]));
+    const def = (opts.clip && acts[opts.clip] ? opts.clip : null) || (cfg.clip && acts[cfg.clip] ? cfg.clip : null) || L.clips[0]?.name;
+    Object.values(acts).forEach((a) => { a.play(); a.enabled = false; });
     const ph = opts.phase || 0;
-    animate = (t, k = 1) => { if (act) mixer.setTime(((t * k * (sw.freq || 1) + ph) % clip.duration + clip.duration) % clip.duration); };
+    let cur = def;
+    W.userData.clip = (name) => { if (acts[name]) cur = name; };
+    W.userData.clipDuration = (name) => acts[name || cur]?.getClip().duration || 1;
+    W.userData.clips = Object.keys(acts);
+    animate = (t, k = 1) => {
+      const a = acts[cur]; if (!a) return;
+      Object.values(acts).forEach((x) => { x.enabled = x === a; });
+      const d = a.getClip().duration;
+      a.time = ((t * k * (sw.freq || 1) + ph * d) % d + d) % d;
+      mixer.update(0);
+    };
   } else {
     inner = new THREE.Group();
     const legs = cfg.anim === 'walk' ? L.legs : null;

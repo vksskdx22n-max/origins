@@ -26,6 +26,12 @@ SOURCES = {
     "sun2002": {
         "label": "Sun et al. (2002), Archaefructaceae, a new basal angiosperm family, Science 296, 899",
         "url": "https://doi.org/10.1126/science.1069439"},
+    "carpenter2005": {
+        "label": "Carpenter, Sanders, McWhinney, Wood (2005), Evidence for predator-prey relationships: examples for Allosaurus and Stegosaurus, in: K. Carpenter (ed.), The Carnivorous Dinosaurs, Indiana University Press, 325-350",
+        "url": "https://iupress.org/9780253345394/the-carnivorous-dinosaurs/"},
+    "sellers2013": {
+        "label": "Sellers, Margetts, Coria, Manning (2013), March of the Titans: the locomotor capabilities of sauropod dinosaurs, PLoS ONE 8, e78733",
+        "url": "https://doi.org/10.1371/journal.pone.0078733"},
     "renne2013": {
         "label": "Renne et al. (2013), Time scales of critical events around the Cretaceous-Paleogene boundary, Science 339, 684",
         "url": "https://doi.org/10.1126/science.1230492"},
@@ -46,7 +52,10 @@ SCENE = {
     "zones": ZONES,
     "land": {"size": 900, "segments": 220, "coast_x": 168, "coast_w": 14,
              "conifers_j": 140, "conifers_t": 28, "cycads": 90, "ferns": 260, "horsetails": 160,
-             "flowers": 2600, "magnolias": 24, "dust": 3000, "fireflies": 400,
+             "flowers": 2600, "magnolias": 24, "dust": 3000, "fireflies": 400, "ginkgos": 0,
+             "conifer_h_share": 0.0,
+             # larghezza della chioma rispetto al modello: conifere più snelle, come araucarie e sequoie
+             "plant_slim": {"conifer_m": 0.55, "conifer_h": 0.5, "ginkgo": 0.8},
              # suolo fotografico (data/textures.py): materiale dominante per zona; l'erba non esisteva ancora
              "ground": {"zone_tex": {"triassic": "dry", "jurassic": "litter", "coast": "wet", "cretaceous": "mud"},
                         "zone_r": 75, "tile_m": 2.4, "tile_far_m": 11.0, "normal": 0.85, "patch": 0.55,
@@ -65,6 +74,10 @@ SCENE = {
         # 7: foresta giurassica con il sole dietro la camera della caccia · 8: idem per l'Archaeopteryx
         {"sky_top": "#5a86b8", "sky_hor": "#c4ccb8", "sun": "#fff4dc", "sun_i": 0.95, "sun_dir": [0.6, 0.5, 0.6], "hemi_sky": "#9ab8c8", "hemi_gr": "#2a3420", "fog": "#a8b4a0", "fog_d": 0.005, "ga": "#4e4a34", "gb": "#6a6444", "water": "#2a5a62", "green": 0.85},
         {"sky_top": "#5a86b8", "sky_hor": "#c4ccb8", "sun": "#fff4dc", "sun_i": 0.95, "sun_dir": [-0.55, 0.5, 0.65], "hemi_sky": "#9ab8c8", "hemi_gr": "#2a3420", "fog": "#a8b4a0", "fog_d": 0.005, "ga": "#4e4a34", "gb": "#6a6444", "water": "#2a5a62", "green": 0.85},
+        # 9: alba triassica in controluce (pista di impronte) · 10: costa in controluce (pterosauri) · 11: foresta in controluce (Archaeopteryx)
+        {"sky_top": "#3a4a78", "sky_hor": "#f0a868", "sun": "#ffb878", "sun_i": 0.9, "sun_dir": [-0.1, 0.12, -0.99], "hemi_sky": "#8a90b0", "hemi_gr": "#4a3022", "fog": "#d8a078", "fog_d": 0.006, "ga": "#8a5a3c", "gb": "#b07a52", "water": "#4a5a6a", "green": 0.1},
+        {"sky_top": "#4a74b0", "sky_hor": "#f0d0a0", "sun": "#ffe0b0", "sun_i": 1.0, "sun_dir": [0.85, 0.22, 0.3], "hemi_sky": "#9ab0c8", "hemi_gr": "#3a3a2a", "fog": "#e0c8a8", "fog_d": 0.0035, "ga": "#7a6a50", "gb": "#a08a68", "water": "#3a6a80", "green": 0.5},
+        {"sky_top": "#5a86b8", "sky_hor": "#d8d0b0", "sun": "#fff0d0", "sun_i": 0.95, "sun_dir": [0.55, 0.3, -0.75], "hemi_sky": "#9ab8c8", "hemi_gr": "#2a3420", "fog": "#b8b8a0", "fog_d": 0.005, "ga": "#4e4a34", "gb": "#6a6444", "water": "#2a5a62", "green": 0.85},
     ],
     "sea": {"water_top": "#2a7a98", "water_deep": "#0a2a40", "fog_d": 0.022, "light": "#9ad0d8", "school": 260, "ammonites": 26, "motes": 3000},
     "planet_colors": {"crust": "#7a6a48", "crust_b": "#a8925e", "lava_a": "#ff5a12", "lava_b": "#ffd27a",
@@ -76,10 +89,24 @@ SCENE = {
     "camp_center": [0.9, 0.3, 0.2],
     "meteor_dir": [-0.35, 0.42, 0.84],
     "point_ref_height": 900,
+    # pista di impronte tridattili (tipo Grallator, 10-25 cm) nel fango triassico
+    "tracks": {"from": [ZONES["triassic"][0] - 1.2, 2.5], "to": [ZONES["triassic"][0] - 5, -30], "count": 34, "gauge": 0.18, "len": 0.22, "color": "#3a2c22", "reflect": 0.75},
+    "mammal_eye": "#d8f0c0",
+    # Argentinosaurus: lunghezza del segnaposto (m), corsia lungo x a quota z, ciclo della camminata (m per giro di clip)
+    "argento": {"len": 32, "z": ZONES["cretaceous"][1] - 24, "off": [[0, 0], [-26, 7]], "scale": [1.0, 0.7], "cycle_m": 8.0},
+    # branco di Stegosaurus: camminata nella radura giurassica; caccia: capobranco di spalle alla camera, coda verso la minaccia
+    "herd": {"len": 7, "z": ZONES["jurassic"][1] + 30, "off": [[0, 0], [-7, 3], [-13, -2.5], [-19, 1.5]], "scale": [1.0, 0.9, 1.05, 0.6],
+             "cycle_m": 2.6, "walk_clip": "Walk", "whip_clip": "TailWhip", "alert_clip": "IdleA",
+             "hunt_at": [ZONES["jurassic"][0] + 8, ZONES["jurassic"][1] - 16], "hunt_yaw": -0.785},
+    # pterosauri: sagome lontane contro il sole
+    "pteros": {"rad0": 15, "rad_step": 6, "h0": 11, "h_step": 3},
+    # corridoi senza vegetazione (x0, z0, x1, z1): passaggio degli Argentinosaurus
+    "corridors": [[ZONES["cretaceous"][0] - 80, ZONES["cretaceous"][1] - 36, ZONES["cretaceous"][0] + 20, ZONES["cretaceous"][1] - 12], [ZONES["cretaceous"][0] - 30, ZONES["cretaceous"][1] - 14, ZONES["cretaceous"][0] - 16, ZONES["cretaceous"][1] + 11]],
     # nessuna pianta entro questi raggi dalle camere (x, z, r)
     "clear": [[ZONES["triassic"][0] - 4, 20, 5], [ZONES["triassic"][0] - 4, 5, 4], [ZONES["triassic"][0], 5, 4], [ZONES["triassic"][0] + 4, 5, 4], [ZONES["triassic"][0], 8, 4], [ZONES["jurassic"][0] - 1, -26, 2.5],
               [ZONES["cretaceous"][0] - 10, ZONES["cretaceous"][1] + 8, 5], [ZONES["cretaceous"][0] - 23, ZONES["cretaceous"][1] + 13, 5],
-              [ZONES["cretaceous"][0], ZONES["cretaceous"][1] - 4, 3]],
+              [ZONES["cretaceous"][0], ZONES["cretaceous"][1] - 4, 3], [ZONES["cretaceous"][0] - 21, ZONES["cretaceous"][1] + 8, 6],
+              [ZONES["triassic"][0] - 1, 4.5, 3], [ZONES["jurassic"][0] - 18, ZONES["jurassic"][1] + 16, 4]],
 }
 
 DEFAULTS = {
@@ -87,6 +114,7 @@ DEFAULTS = {
     "r_sauro": 0.0, "r_sauro_x": -30.0, "r_hunt": 0.0, "r_hunt_p": 0.0, "r_ichthy": 0.0, "r_ptero": 0.0,
     "r_archae": 0.0, "r_archae_p": 0.0, "r_flowers": 0.0, "r_trike": 0.0, "r_trike_x": -14.0, "r_meteor": 0.0,
     "r_pvis": 0.0, "r_rift": 0.0, "r_camp": 0.0, "r_dust": 0.0, "r_flies": 0.0,
+    "r_tracks": 0.0, "r_coelo_z": 0.0, "r_mammal_run": 0.0, "r_stego": 0.0, "r_stego_x": -30.0,
 }
 
 def cam(p, xyz, ease="inOutSine"):
@@ -111,7 +139,7 @@ def k0(**kv):
 
 # tutto spento: ogni beat accende solo ciò che gli serve
 OFF = dict(r_coelo=0, r_mammal=0, r_sauro=0, r_hunt=0, r_ichthy=0, r_ptero=0, r_archae=0, r_flowers=0, r_trike=0,
-           r_meteor=0, r_pvis=0, r_dust=0, r_flies=0)
+           r_meteor=0, r_pvis=0, r_dust=0, r_flies=0, r_tracks=0, r_stego=0, r_mammal_run=0)
 def only(**kv):
     d = dict(OFF); d.update(kv); return k0(**d)
 
@@ -133,21 +161,23 @@ BEATS = [
     {"id": "primi_dinosauri", "dur": 16,
      "date": "~230 milioni di anni fa: Triassico superiore", "certainty": "misurato",
      "caption": {"title": "I primi dinosauri",
-                 "text": "Sulla terra svuotata dalla Grande Moria compaiono animali nuovi: corrono su due zampe, leggeri e veloci, con le zampe dritte sotto il corpo. Sono i primi dinosauri. Per ora sono piccoli, e niente fa pensare che domineranno il pianeta."},
-     "deep": "I più antichi dinosauri certi, come Eoraptor e Herrerasaurus in Argentina, hanno circa 230 milioni di anni. Per tutto il Triassico restarono una parte minore della fauna, accanto ai parenti dei coccodrilli. Coelophysis, mostrato in scena, visse più tardi, circa 215–203 milioni di anni fa: un predatore leggero lungo circa 3 metri, noto da centinaia di scheletri trovati a Ghost Ranch, nel Nuovo Messico.",
+                 "text": "All'alba, nel fango di una riva, restano impronte a tre dita. Le ha lasciate un animale nuovo: corre su due zampe, leggero e veloce, con le zampe dritte sotto il corpo. È uno dei primi dinosauri. Per ora sono piccoli, e niente fa pensare che domineranno il pianeta."},
+     "deep": "I più antichi dinosauri certi, come Eoraptor e Herrerasaurus in Argentina, hanno circa 230 milioni di anni. Per tutto il Triassico restarono una parte minore della fauna, accanto ai parenti dei coccodrilli. Impronte a tre dita lasciate da piccoli teropodi sono comuni nei sedimenti del tardo Triassico. Le sagome in lontananza ricordano Coelophysis, un predatore leggero lungo circa 3 metri, vissuto circa 215–203 milioni di anni fa.",
      "sources": ["brusatte2010"],
-     "keys": merge(cut([TX - 3, 0.85, TZ + 5.2], [TX - 6, 0.7, TZ]), only(r_coelo=1, r_dust=1), k0(r_set=0, r_mood=0),
-                   {"r_coelo_x": [[0.0, TX - 12, "linear"], [1.0, TX + 20, "linear"]], "drift": [[0.0, 0.3, "linear"]]},
-                   cam(1.0, [TX + 3, 0.95, TZ + 5.0]), look(1.0, [TX + 7, 0.7, TZ]), fades())},
+     "keys": merge(cut([TX - 0.6, 0.45, TZ + 4.2], [TX - 2.0, 0.0, TZ - 1.0]), only(r_coelo=1, r_tracks=1, r_dust=1), BLOOM_LOW, k0(r_set=0, r_mood=9, fov=30, r_coelo_z=TZ - 26),
+                   {"r_coelo_x": [[0.0, TX - 26, "linear"], [1.0, TX + 4, "linear"]], "drift": [[0.0, 0.15, "linear"]]},
+                   cam(0.25, [TX - 0.6, 0.45, TZ + 4.2]), look(0.25, [TX - 2.0, 0.0, TZ - 1.0]),
+                   cam(1.0, [TX - 1.0, 1.3, TZ + 5.0]), look(1.0, [TX - 5, 1.0, TZ - 26]), fades())},
 
     {"id": "mammiferi", "dur": 14,
      "date": "~205 milioni di anni fa: i primi mammiferi", "certainty": "misurato",
      "caption": {"title": "Nel buio, i nostri antenati",
-                 "text": "Di notte, tra le felci, si muove un animale lungo dieci centimetri. Ha il pelo, il sangue caldo, e allatta i piccoli. È tra i primi mammiferi. Per i prossimi centoquaranta milioni di anni i suoi discendenti resteranno piccoli, nascosti nell'ombra dei dinosauri."},
-     "deep": "I primi mammaliaformi, come Morganucodon, compaiono nel tardo Triassico e nel primo Giurassico, circa 205 milioni di anni fa. Erano piccoli insettivori, probabilmente notturni: diverse caratteristiche del nostro corpo, come l'udito fine e la scarsa visione dei colori, potrebbero risalire a questa lunga vita notturna. Questo collegamento è un'ipotesi discussa.",
+                 "text": "Di notte, tra le felci, brillano due occhi. Appartengono a un animale lungo dieci centimetri: ha il pelo, il sangue caldo, e allatta i piccoli. È tra i primi mammiferi. Per i prossimi centoquaranta milioni di anni i suoi discendenti resteranno piccoli, nascosti nell'ombra dei dinosauri."},
+     "deep": "I primi mammaliaformi, come Morganucodon, compaiono nel tardo Triassico e nel primo Giurassico, circa 205 milioni di anni fa. Erano piccoli insettivori, probabilmente notturni: diverse caratteristiche del nostro corpo, come l'udito fine e la scarsa visione dei colori, potrebbero risalire a questa lunga vita notturna. Questo collegamento è un'ipotesi discussa. Gli occhi che riflettono la luce sono una licenza visiva: non sappiamo se questi animali li avessero.",
      "sources": ["luo2007"],
      "keys": merge(cut([TX + 0.36, 0.1, TZ + 10.36], [TX - 0.04, 0.05, TZ + 9.98]), only(r_mammal=1, r_flies=1), k0(r_set=0, r_mood=1),
-                   {"drift": [[0.0, 0.02, "linear"]], "bloom_threshold": [[0.0, 0.4, "linear"]]},
+                   {"drift": [[0.0, 0.02, "linear"]], "bloom_threshold": [[0.0, 0.4, "linear"]],
+                    "r_mammal_run": [[0.0, 0, "linear"], [0.72, 0, "linear"], [1.0, 1, "inQuad"]]},
                    cam(1.0, [TX + 0.28, 0.085, TZ + 10.3]), look(1.0, [TX - 0.05, 0.045, TZ + 9.96]), fades())},
 
     {"id": "pangea_spezza", "dur": 15,
@@ -161,25 +191,25 @@ BEATS = [
                     "bloom_threshold": [[0.0, 0.8, "linear"]], "drift": [[0.0, 3.0, "linear"]]},
                    cam(1.0, [140, 80, 270]), fades())},
 
-    {"id": "giganti", "dur": 18,
+    {"id": "giurassico", "dur": 16,
      "date": "~150 milioni di anni fa: Giurassico superiore", "certainty": "misurato",
-     "caption": {"title": "I giganti",
-                 "text": "Nelle foreste di conifere camminano gli animali più grandi che abbiano mai calpestato la Terra. Un Brontosaurus è lungo ventidue metri e pesa quanto quattro elefanti. Il collo lungo gli permette di brucare senza muoversi, su un'area enorme."},
-     "deep": "I sauropodi del Giurassico superiore, come Brontosaurus, Diplodocus e Brachiosaurus della Formazione Morrison (Stati Uniti occidentali, circa 155–150 milioni di anni fa), raggiungevano 20–25 metri. Le stime di peso dipendono dai metodi e variano molto: per Brontosaurus si va da circa 15 a oltre 20 tonnellate. Ossa cave e sacche d'aria, come negli uccelli, alleggerivano lo scheletro.",
-     "sources": ["tschopp2015"],
-     "keys": merge(cut([JX - 22, 1.7, JZ + 6], [JX - 4, 6.0, JZ + 30]), only(r_sauro=1), k0(r_set=0, r_mood=2),
-                   {"r_sauro_x": [[0.0, JX - 36, "linear"], [1.0, JX - 6, "linear"]], "drift": [[0.0, 0.5, "linear"]]},
-                   cam(1.0, [JX - 12, 2.2, JZ + 2]), look(1.0, [JX - 14, 6.5, JZ + 30]), fades())},
+     "caption": {"title": "Il Giurassico",
+                 "text": "Le foreste di conifere coprono le terre emerse. Tra i tronchi avanza un gruppo di Stegosaurus: fino a nove metri di lunghezza, grandi placche ossee sul dorso e un cervello sorprendentemente piccolo. Nella stessa pianura vivono sauropodi giganteschi e grandi predatori."},
+     "deep": "Stegosaurus visse nel Giurassico superiore, circa 155–150 milioni di anni fa, nella Formazione Morrison degli Stati Uniti occidentali, insieme a sauropodi come Brontosaurus e Diplodocus e al predatore Allosaurus. La funzione delle placche dorsali, esibizione, riconoscimento o termoregolazione, è ancora discussa. Non sappiamo se gli Stegosaurus vivessero in gruppo: la scena è un'ipotesi.",
+     "sources": ["carpenter2005"],
+     "keys": merge(cut([JX - 22, 1.5, JZ + 16], [JX - 26, 2.0, JZ + 30]), only(r_stego=1), k0(r_set=0, r_mood=2),
+                   {"r_stego_x": [[0.0, JX - 40, "linear"], [1.0, JX - 14, "linear"]], "drift": [[0.0, 0.3, "linear"]]},
+                   cam(1.0, [JX - 15, 1.4, JZ + 17]), look(1.0, [JX - 19, 1.8, JZ + 30]), fades())},
 
-    {"id": "predatore", "dur": 16,
+    {"id": "predatore", "dur": 14,
      "date": "~150 milioni di anni fa: Formazione Morrison", "certainty": "misurato",
-     "caption": {"title": "Il predatore",
-                 "text": "Allosaurus è il cacciatore più temuto del Giurassico: nove metri, mascelle armate di denti seghettati. Ma uno Stegosaurus adulto non è una preda facile. Le placche sul dorso lo fanno sembrare enorme, e la coda porta quattro spuntoni lunghi quasi un metro."},
-     "deep": "Allosaurus e Stegosaurus vivevano nello stesso ambiente. Una vertebra caudale di Allosaurus con un foro compatibile con uno spuntone di Stegosaurus mostra che gli scontri tra i due avvenivano davvero. La funzione delle placche dorsali, esibizione, riconoscimento o termoregolazione, è ancora discussa.",
-     "sources": ["brusatte2010"],
-     "keys": merge(cut([JX + 20, 2.6, JZ - 4], [JX + 8, 2.2, JZ - 16]), only(r_hunt=1), k0(r_set=0, r_mood=7),
-                   {"r_hunt_p": [[0.0, 0, "linear"], [1.0, 1, "inOutSine"]], "drift": [[0.0, 0.4, "linear"]]},
-                   cam(1.0, [JX + 17, 2.0, JZ - 8]), look(1.0, [JX + 8, 2.0, JZ - 17]), fades())},
+     "caption": {"title": "La difesa",
+                 "text": "Allosaurus, il grande predatore del Giurassico, cacciava anche gli Stegosaurus. Ma la preda sapeva difendersi: la coda porta quattro spuntoni lunghi quasi un metro. Una vertebra di Allosaurus trafitta da uno di questi spuntoni dimostra che i colpi andavano a segno."},
+     "deep": "Carpenter e colleghi (2005) hanno descritto una vertebra della coda di Allosaurus con un foro della forma e delle dimensioni di uno spuntone caudale di Stegosaurus, e una placca di Stegosaurus con un morso compatibile con le mascelle di Allosaurus. Gli scontri tra i due avvenivano davvero. Il predatore qui resta fuori campo.",
+     "sources": ["carpenter2005"],
+     "keys": merge(cut([JX + 20, 2.0, JZ - 4], [JX + 8, 1.8, JZ - 16]), only(r_hunt=1, r_dust=1), k0(r_set=0, r_mood=7),
+                   {"drift": [[0.0, 0.3, "linear"]], "shake": [[0.0, 0, "linear"], [0.45, 0, "linear"], [0.5, 0.25, "linear"], [0.6, 0, "linear"]]},
+                   cam(1.0, [JX + 17, 1.6, JZ - 7]), look(1.0, [JX + 8, 1.6, JZ - 16]), fades())},
 
     {"id": "mari", "dur": 15,
      "date": "Giurassico: i rettili marini", "certainty": "misurato",
@@ -191,15 +221,15 @@ BEATS = [
                    {"drift": [[0.0, 1.0, "linear"]]},
                    cam(1.0, [-6, 5, 9]), look(1.0, [0, 5.5, -6]), fades())},
 
-    {"id": "cielo", "dur": 14,
+    {"id": "cielo", "dur": 10,
      "date": "Cretaceo: pterosauri", "certainty": "misurato",
      "caption": {"title": "I padroni del cielo",
                  "text": "Sopra la costa planano gli pterosauri. Non sono dinosauri: sono loro cugini, i primi vertebrati a conquistare il volo. L'ala è una membrana di pelle tesa da un solo dito, lunghissimo. Pteranodon supera i sei metri di apertura alare."},
      "deep": "Gli pterosauri comparvero nel tardo Triassico e furono i primi vertebrati capaci di volo attivo, molto prima degli uccelli e dei pipistrelli. L'ala era sostenuta dal quarto dito, enormemente allungato. Pteranodon visse nel Cretaceo superiore, circa 86–84 milioni di anni fa, e si nutriva di pesci sul mare interno che allora divideva il Nord America.",
      "sources": ["witton2013"],
-     "keys": merge(cut([CX - 6, 4.5, CZ - 12], [CX + 12, 9, CZ + 2]), only(r_ptero=1), k0(r_set=0, r_mood=3),
+     "keys": merge(cut([CX - 6, 4.5, CZ - 12], [CX + 12, 6, CZ + 2]), only(r_ptero=1), BLOOM_LOW, k0(r_set=0, r_mood=3),
                    {"drift": [[0.0, 0.8, "linear"]]},
-                   cam(1.0, [CX - 2, 5, CZ - 13]), look(1.0, [CX + 16, 10, CZ + 2]), fades())},
+                   cam(1.0, [CX - 2, 5, CZ - 13]), look(1.0, [CX + 16, 7, CZ + 2]), fades())},
 
     {"id": "piume", "dur": 14,
      "date": "~150 milioni di anni fa: Archaeopteryx", "certainty": "misurato",
@@ -207,9 +237,9 @@ BEATS = [
                  "text": "Ha denti, artigli sulle ali e una lunga coda ossea, come un piccolo dinosauro. Ma è coperto di piume, e le sue ali sono già ali vere. Archaeopteryx ci mostra che gli uccelli non sono parenti dei dinosauri: sono dinosauri."},
      "deep": "Archaeopteryx, dai calcari di Solnhofen in Germania (circa 150 milioni di anni fa), unisce caratteri di dinosauro teropode e di uccello. Dagli anni Novanta, in Cina, sono stati scoperti molti dinosauri piumati non volatori: le piume comparvero prima del volo. Che Archaeopteryx sapesse volare battendo le ali o solo planare è ancora discusso.",
      "sources": ["foth2014"],
-     "keys": merge(cut([JX - 1.6, 1.55, JZ - 26.0], [JX + 0.8, 1.5, JZ - 29.2]), only(r_archae=1), k0(r_set=0, r_mood=8, fov=24),
+     "keys": merge(cut([JX - 0.5, 1.5, JZ - 27.1], [JX + 0.8, 1.5, JZ - 29.2]), only(r_archae=1), k0(r_set=0, r_mood=8, fov=24),
                    {"r_archae_p": [[0.0, 0, "linear"], [1.0, 1, "linear"]], "drift": [[0.0, 0.15, "linear"]]},
-                   cam(1.0, [JX - 1.1, 1.5, JZ - 26.4]), look(1.0, [JX + 1.3, 1.65, JZ - 29.6]), fades())},
+                   cam(1.0, [JX - 0.1, 1.5, JZ - 27.6]), look(1.0, [JX + 0.9, 1.5, JZ - 29.4]), fades())},
 
     {"id": "fiori", "dur": 14,
      "date": "~125 milioni di anni fa: le prime piante con fiori", "certainty": "misurato",
@@ -221,7 +251,17 @@ BEATS = [
                    {"r_flowers": [[0.0, 0.0, "linear"], [0.6, 1.0, "inOutSine"]], "drift": [[0.0, 0.1, "linear"]]},
                    cam(1.0, [KX - 0.5, 1.3, KZ - 4]), look(1.0, [KX + 3, 0.5, KZ + 5]), fades())},
 
-    {"id": "cretaceo", "dur": 16,
+    {"id": "giganti", "dur": 14,
+     "date": "~95 milioni di anni fa: Cretaceo, Patagonia", "certainty": "stima",
+     "caption": {"title": "I giganti",
+                 "text": "Nel Cretaceo i sauropodi raggiungono dimensioni mai viste. In Patagonia vive Argentinosaurus: forse trentacinque metri dalla testa alla coda, più pesante di dieci elefanti. È probabilmente l'animale più grande che abbia mai camminato sulla Terra."},
+     "deep": "Argentinosaurus, della Formazione Huincul in Argentina (circa 95 milioni di anni fa), è noto solo da poche vertebre, costole e un osso della zampa. Lunghezza e peso sono estrapolati da questi resti e le stime variano molto: decine di tonnellate, forse oltre settanta. Sellers e colleghi (2013) ne hanno simulato al computer la camminata. Il modello 3D è una ricostruzione generica di titanosauro.",
+     "sources": ["sellers2013"],
+     "keys": merge(cut([KX - 22, 1.6, KZ + 9], [KX - 30, 7, KZ - 24]), only(r_sauro=1), k0(r_set=0, r_mood=3),
+                   {"r_sauro_x": [[0.0, KX - 44, "linear"], [1.0, KX - 14, "linear"]], "drift": [[0.0, 0.4, "linear"]]},
+                   cam(1.0, [KX - 19, 1.5, KZ + 7]), look(1.0, [KX - 20, 9, KZ - 24]), fades())},
+
+    {"id": "cretaceo", "dur": 14,
      "date": "~68 milioni di anni fa: Cretaceo superiore", "certainty": "misurato",
      "caption": {"title": "L'ultimo tramonto",
                  "text": "Un branco di Triceratops attraversa la pianura al tramonto. Tre corna, un collare osseo, otto metri e sei tonnellate. I dinosauri esistono da oltre centosessanta milioni di anni. Sembra un mondo destinato a durare per sempre."},
@@ -257,19 +297,21 @@ AUDIO = [
     {"type": "drone", "at": ["pangea_spezza", 0.0], "dur": 15, "gain": 0.12, "attack": 3, "release": 4,
      "freqs": chord("D1", "A1", "D2"), "detune": 10, "wave": "sawtooth", "cutoff": [250, 500]},
     {"type": "boom", "at": ["pangea_spezza", 4.0], "dur": 6, "gain": 0.3, "f0": 50, "f1": 22},
-    {"type": "pad", "at": ["giganti", 0.0], "dur": 18, "gain": 0.11, "attack": 5, "release": 5,
+    {"type": "pad", "at": ["giganti", 0.0], "dur": 14, "gain": 0.11, "attack": 5, "release": 5,
      "freqs": chord("D2", "A2", "D3", "F#3", "A3"), "cutoff": 1800},
     {"type": "boom", "at": ["giganti", 3.0], "dur": 3, "gain": 0.12, "f0": 40, "f1": 28},
     {"type": "boom", "at": ["giganti", 6.5], "dur": 3, "gain": 0.12, "f0": 40, "f1": 28},
     {"type": "boom", "at": ["giganti", 10.0], "dur": 3, "gain": 0.12, "f0": 40, "f1": 28},
-    {"type": "pulse", "at": ["predatore", 2.0], "dur": 13, "gain": 0.09, "freq": chord("D2")[0], "bpm": [60, 100]},
-    {"type": "drone", "at": ["predatore", 0.0], "dur": 16, "gain": 0.09, "attack": 3, "release": 3,
+    {"type": "pad", "at": ["giurassico", 0.0], "dur": 16, "gain": 0.1, "attack": 5, "release": 5,
+     "freqs": chord("D2", "A2", "D3", "F#3", "A3"), "cutoff": 1600},
+    {"type": "pulse", "at": ["predatore", 2.0], "dur": 11, "gain": 0.09, "freq": chord("D2")[0], "bpm": [60, 100]},
+    {"type": "drone", "at": ["predatore", 0.0], "dur": 14, "gain": 0.09, "attack": 3, "release": 3,
      "freqs": chord("D2", "G#2", "D3"), "detune": 8, "wave": "sawtooth", "cutoff": [400, 900]},
     {"type": "pad", "at": ["mari", 0.0], "dur": 15, "gain": 0.1, "attack": 4, "release": 5,
      "freqs": chord("D3", "A3", "E4", "A4"), "cutoff": 2000},
     {"type": "noise_swell", "at": ["mari", 0.0], "dur": 15, "gain": 0.05, "attack": 4, "release": 4, "cutoff": [500, 800]},
-    {"type": "noise_swell", "at": ["cielo", 0.0], "dur": 14, "gain": 0.07, "attack": 3, "release": 3, "cutoff": [1600, 2400]},
-    {"type": "pad", "at": ["cielo", 0.0], "dur": 14, "gain": 0.1, "attack": 4, "release": 4,
+    {"type": "noise_swell", "at": ["cielo", 0.0], "dur": 10, "gain": 0.07, "attack": 3, "release": 3, "cutoff": [1600, 2400]},
+    {"type": "pad", "at": ["cielo", 0.0], "dur": 10, "gain": 0.1, "attack": 4, "release": 4,
      "freqs": chord("D3", "A3", "D4", "E4", "A4"), "cutoff": 2800},
     {"type": "melody", "at": ["piume", 1.5], "gain": 0.13, "notes": LEIT, "cutoff": 2600},
     {"type": "pad", "at": ["piume", 0.0], "dur": 14, "gain": 0.08, "attack": 4, "release": 4,
@@ -277,7 +319,7 @@ AUDIO = [
     {"type": "sparkle", "at": ["fiori", 1.0], "dur": 13, "gain": 0.045, "density": 5, "scale": chord("D5", "E5", "F#5", "A5", "B5", "D6")},
     {"type": "pad", "at": ["fiori", 0.0], "dur": 14, "gain": 0.09, "attack": 4, "release": 4,
      "freqs": chord("D3", "F#3", "A3", "D4", "E4"), "cutoff": 2800},
-    {"type": "pad", "at": ["cretaceo", 0.0], "dur": 16, "gain": 0.11, "attack": 5, "release": 5,
+    {"type": "pad", "at": ["cretaceo", 0.0], "dur": 14, "gain": 0.11, "attack": 5, "release": 5,
      "freqs": chord("D2", "A2", "D3", "E3", "A3"), "cutoff": 1700},
     {"type": "drone", "at": ["fine6", 0.0], "dur": 14, "gain": 0.1, "attack": 4, "release": 5,
      "freqs": chord("D2", "A2", "D#3"), "detune": 9, "wave": "sine", "cutoff": [400, 250]},

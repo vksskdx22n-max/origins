@@ -8,7 +8,7 @@ import { particleSystem, floorMat } from './life.js';
 import { mergeByMaterial, TERR_VERT, TERRN_VERT, TERR_FRAG, WATER_FRAG, SKY_FRAG } from './paleo.js';
 import * as CR from '../creatures.js';
 import * as MZ from '../creatures_meso.js';
-import { creature } from '../models.js';
+import { creature, plantParts } from '../models.js';
 import { SunShadow, SHADOW_PARS, shadowsOn } from '../shadows.js';
 import { NOISE3D } from '../glsl.js';
 import { tex, hasTextures } from '../textures.js';
@@ -145,16 +145,28 @@ export class MesoScene {
     const ring = (cx, cz, r0, r1) => { const a = r() * Math.PI * 2, d = r0 + Math.pow(r(), 0.7) * (r1 - r0); return [cx + Math.cos(a) * d, cz + Math.sin(a) * d]; };
     const veg = [], vegNear = [];
     const clear = (this.cfg.clear || []);
-    const free = (x, z) => clear.every(([cx, cz, rr]) => Math.hypot(x - cx, z - cz) > rr);
+    // corridoi senza vegetazione (rettangoli x0, z0, x1, z1) dove passano gli animali
+    const corr = this.cfg.corridors || [];
+    const open = (x, z, m = 0) => corr.every(([x0, z0, x1, z1]) => x < x0 - m || x > x1 + m || z < z0 - m || z > z1 + m);
+    const free = (x, z) => open(x, z) && clear.every(([cx, cz, rr]) => Math.hypot(x - cx, z - cz) > rr);
     const place0 = place;
+    // piante da modello (istanziate): se il modello manca si usa il segnaposto procedurale
+    const field = {};
+    const plant = (id, x, z, h, sink = 0, near = false) => {
+      if (!plantParts(id)) return false;
+      (field[id] ||= []).push([x, gAt(x, z) - sink, z, h, r() * 6.2832, (r() - 0.5) * 0.08, near]);
+      return true;
+    };
+    const tree = (x, z, h) => plant(r() < this.cfg.land.conifer_h_share ? 'conifer_h' : 'conifer_m', x, z, h, 0.15);
+    const fern = (x, z, h) => plant(r() < 0.5 ? 'fern_p' : 'fern_s', x, z, h, 0.02);
     const [TX, TZ] = Z.triassic, [JX, JZ] = Z.jurassic, [CX, CZ] = Z.coast, [KX, KZ] = Z.cretaceous;
     // --- piana triassica: poche conifere, cicadee, equiseti
-    for (let i = 0; i < L.conifers_t; i++) { const [x, z] = ring(TX, TZ, 25, 140); const t = place(MZ.araucaria(9 + r() * 8, r), x, z, 0.2); t.rotation.y = r() * 6; veg.push(t); }
-    for (let i = 0; i < L.cycads * 0.35; i++) { const [x, z] = ring(TX, TZ, 6, 60); if (Math.abs(z - TZ) < 4) continue; const t = place(MZ.cycad(0.6 + r() * 1.0, r), x, z, 0.05); t.rotation.y = r() * 6; veg.push(t); }
+    for (let i = 0; i < L.conifers_t; i++) { const [x, z] = ring(TX, TZ, 25, 140); const hh = 9 + r() * 8; if (tree(x, z, hh)) continue; const t = place(MZ.araucaria(hh, r), x, z, 0.2); t.rotation.y = r() * 6; veg.push(t); }
+    for (let i = 0; i < L.cycads * 0.35; i++) { const [x, z] = ring(TX, TZ, 6, 60); if (Math.abs(z - TZ) < 4) continue; const hh = 0.6 + r() * 1.0; if (plant('cycas', x, z, hh)) continue; const t = place(MZ.cycad(hh, r), x, z, 0.05); t.rotation.y = r() * 6; veg.push(t); }
     for (let i = 0; i < L.horsetails * 0.4; i++) { const [x, z] = ring(TX, TZ, 3, 40); if (Math.abs(z - TZ) < 3) continue; veg.push(place(MZ.horsetail(0.9 + r() * 0.9, r), x, z, 0.0)); }
     // riparo notturno dei primi mammiferi: felci ed equiseti attorno all'inquadratura ravvicinata
     // solo dietro e ai lati dell'animale (la camera guarda da +x, +z)
-    for (let i = 0; i < 9; i++) { const a = Math.PI * (0.55 + r() * 1.05), d = 0.7 + r() * 1.4; const t = place(CR.fernClump(0.3 + r() * 0.25, 7, r), TX + Math.cos(a) * d, TZ + 9.9 + Math.sin(a) * d, 0.02); t.rotation.y = r() * 6; vegNear.push(t); }
+    for (let i = 0; i < 9; i++) { const a = Math.PI * (0.55 + r() * 1.05), d = 0.7 + r() * 1.4; const fx = TX + Math.cos(a) * d, fz = TZ + 9.9 + Math.sin(a) * d; if (plant('fern_p', fx, fz, 0.35 + r() * 0.25, 0.01, true)) continue; const t = place(CR.fernClump(0.3 + r() * 0.25, 7, r), fx, fz, 0.02); t.rotation.y = r() * 6; vegNear.push(t); }
     for (let i = 0; i < 6; i++) { const a = Math.PI * (0.6 + r() * 0.9), d = 0.8 + r() * 1.2; vegNear.push(place(MZ.horsetail(0.5 + r() * 0.4, r), TX + Math.cos(a) * d, TZ + 9.9 + Math.sin(a) * d, 0)); }
     // --- foresta giurassica: araucarie fitte, radure per i sauropodi (z 18-45) e per la caccia (attorno a x+8, z-16)
     for (let i = 0; i < L.conifers_j; i++) {
@@ -162,24 +174,45 @@ export class MesoScene {
       if (z > JZ + 14 && z < JZ + 48 && x > JX - 60 && x < JX + 20) continue;
       if (Math.hypot(x - (JX + 8), z - (JZ - 15)) < 16) continue;
       if (Math.hypot(x - (JX - 12), z - (JZ + 3)) < 8) continue;
-      const t = place(MZ.araucaria(18 + r() * 16, r), x, z, 0.3); t.rotation.y = r() * 6; veg.push(t);
+      const hh = 18 + r() * 16; if (tree(x, z, hh)) continue; const t = place(MZ.araucaria(hh, r), x, z, 0.3); t.rotation.y = r() * 6; veg.push(t);
     }
-    for (let i = 0; i < L.cycads * 0.45; i++) { const [x, z] = ring(JX, JZ, 4, 70); const t = place(MZ.cycad(0.8 + r() * 1.4, r), x, z, 0.05); t.rotation.y = r() * 6; veg.push(t); }
-    for (let i = 0; i < L.ferns * 0.6; i++) { const [x, z] = ring(JX, JZ, 2, 70); const t = place(CR.fernClump(0.5 + r() * 0.6, 6, r), x, z, 0.03); t.rotation.y = r() * 6; veg.push(t); }
+    for (let i = 0; i < L.cycads * 0.45; i++) { const [x, z] = ring(JX, JZ, 4, 70); const hh = 0.8 + r() * 1.4; if (plant('cycas', x, z, hh)) continue; const t = place(MZ.cycad(hh, r), x, z, 0.05); t.rotation.y = r() * 6; veg.push(t); }
+    for (let i = 0; i < L.ferns * 0.6; i++) { const [x, z] = ring(JX, JZ, 2, 70); const hh = 0.5 + r() * 0.6; if (fern(x, z, hh)) continue; const t = place(CR.fernClump(hh, 6, r), x, z, 0.03); t.rotation.y = r() * 6; veg.push(t); }
     // ceppo dell'Archaeopteryx
     this.perch = new THREE.Vector3(JX + 0.8, 0, JZ - 29.2); this.perch.y = gAt(this.perch.x, this.perch.z) + 1.35;
-    const stump = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.24, 1.4, 10), new THREE.MeshStandardMaterial({ color: '#4e3e2c', roughness: 0.95 }));
+    const stump = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.26, 1.4, 14), new THREE.MeshStandardMaterial({ color: '#8a7358', roughness: 0.95 }));
     place(stump, this.perch.x, this.perch.z, -0.7); vegNear.push(stump);
     // --- costa
-    for (let i = 0; i < 26; i++) { const [x, z] = ring(CX - 30, CZ, 10, 80); if (x > L.coast_x - 18) continue; const t = place(MZ.araucaria(12 + r() * 10, r), x, z, 0.3); veg.push(t); }
-    for (let i = 0; i < L.cycads * 0.2; i++) { const [x, z] = ring(CX - 10, CZ, 2, 30); if (x > L.coast_x - 10) continue; veg.push(place(MZ.cycad(0.7 + r() * 1.0, r), x, z, 0.05)); }
+    for (let i = 0; i < 26; i++) { const [x, z] = ring(CX - 30, CZ, 10, 80); if (x > L.coast_x - 18) continue; const hh = 12 + r() * 10; if (tree(x, z, hh)) continue; const t = place(MZ.araucaria(hh, r), x, z, 0.3); veg.push(t); }
+    for (let i = 0; i < L.cycads * 0.2; i++) { const [x, z] = ring(CX - 10, CZ, 2, 30); if (x > L.coast_x - 10) continue; const hh = 0.7 + r() * 1.0; if (plant('cycas', x, z, hh)) continue; veg.push(place(MZ.cycad(hh, r), x, z, 0.05)); }
     // --- prateria cretacica: magnolie, felci, conifere lontane; i fiori sono istanze
     for (let i = 0; i < L.magnolias; i++) { const [x, z] = ring(KX, KZ, 5, 45); if (z > KZ + 18 && z < KZ + 34) continue; const t = place(MZ.magnolia(1.0 + r() * 1.2, r), x, z, 0.05); t.rotation.y = r() * 6; veg.push(t); }
-    for (let i = 0; i < 40; i++) { const [x, z] = ring(KX, KZ, 50, 150); veg.push(place(MZ.araucaria(14 + r() * 12, r), x, z, 0.3)); }
-    for (let i = 0; i < L.ferns * 0.3; i++) { const [x, z] = ring(KX, KZ, 3, 50); if (z > KZ + 18 && z < KZ + 34) continue; const t = place(CR.fernClump(0.4 + r() * 0.5, 6, r), x, z, 0.03); t.rotation.y = r() * 6; veg.push(t); }
+    for (let i = 0; i < 40; i++) { const [x, z] = ring(KX, KZ, 50, 150); const hh = 14 + r() * 12; if (tree(x, z, hh)) continue; veg.push(place(MZ.araucaria(hh, r), x, z, 0.3)); }
+    // ginkgo: Giurassico e Cretaceo, isolati ai margini delle radure
+    for (let i = 0; i < L.ginkgos; i++) { const [x, z] = i % 2 ? ring(JX, JZ, 30, 90) : ring(KX, KZ, 30, 80); plant('ginkgo', x, z, 10 + r() * 8, 0.1); }
+    for (let i = 0; i < L.ferns * 0.3; i++) { const [x, z] = ring(KX, KZ, 3, 50); if (z > KZ + 18 && z < KZ + 34) continue; const hh = 0.4 + r() * 0.5; if (fern(x, z, hh)) continue; const t = place(CR.fernClump(hh, 6, r), x, z, 0.03); t.rotation.y = r() * 6; veg.push(t); }
     this.veg = mergeByMaterial(veg.filter((o) => free(o.position.x, o.position.z))); S.add(this.veg);
     this.vegNear = mergeByMaterial(vegNear); S.add(this.vegNear);
     shadowsOn(this.veg, true, false); shadowsOn(this.vegNear, true, true);
+    // istanze delle piante da modello (una InstancedMesh per parte del modello)
+    this.plants = new THREE.Group();
+    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), sc = new THREE.Vector3();
+    Object.entries(field).forEach(([id, list]) => {
+      const parts = plantParts(id), slim = (this.cfg.land.plant_slim || {})[id] ?? 1;
+      // radure delle camere: conta anche la chioma (raggio del modello × altezza × snellezza)
+      const keep = list.filter(([x, , z, h, , , near]) => near || open(x, z, parts.radius * h * slim * 0.8) && clear.every(([cx, cz, rr]) => Math.hypot(x - cx, z - cz) > rr + parts.radius * h * slim * 0.8));
+      parts.forEach(({ g, m }) => {
+        const im = new THREE.InstancedMesh(g, m, keep.length);
+        keep.forEach(([x, y, z, h, yaw, tilt], i) => {
+          e.set(tilt, yaw, tilt * 0.7); q.setFromEuler(e);
+          im.setMatrixAt(i, m4.compose(v.set(x, y, z), q, sc.set(h * slim, h, h * slim)));
+        });
+        im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere();
+        im.castShadow = true; im.receiveShadow = true;
+        this.plants.add(im);
+      });
+    });
+    S.add(this.plants);
     // fiori: istanze con colori diversi, più fitti vicino alla camera del beat "fiori"
     const nf = this.n(L.flowers), fg = MZ.flowerGeometry(0.11);
     this.flowers = new THREE.InstancedMesh(fg, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, side: THREE.DoubleSide }), nf);
@@ -196,6 +229,28 @@ export class MesoScene {
     }
     this.flowers.count = this.flowerData.length;
     S.add(this.flowers);
+    // impronte a tre dita nel fango: una pista che si allontana dalla camera (istanze, piatte sul terreno)
+    {
+      const T = this.cfg.tracks, sh = new THREE.Shape();
+      // dito centrale lungo, laterali divaricati; tallone arrotondato (unità: lunghezza dell'impronta = 1)
+      sh.moveTo(0, 0); sh.quadraticCurveTo(-0.16, 0.05, -0.38, 0.62); sh.quadraticCurveTo(-0.36, 0.68, -0.3, 0.64);
+      sh.quadraticCurveTo(-0.12, 0.32, -0.05, 0.38); sh.quadraticCurveTo(-0.04, 1.0, 0, 1.02); sh.quadraticCurveTo(0.04, 1.0, 0.05, 0.38);
+      sh.quadraticCurveTo(0.12, 0.32, 0.3, 0.64); sh.quadraticCurveTo(0.36, 0.68, 0.38, 0.62); sh.quadraticCurveTo(0.16, 0.05, 0, 0);
+      const fg2 = new THREE.ShapeGeometry(sh, 6); fg2.rotateX(-Math.PI / 2); fg2.translate(0, 0, 0); fg2.scale(1, 1, -1);
+      // acqua ferma nelle impronte: riflette il cielo dell'alba (colore aggiornato dalla mood)
+      const tm = new THREE.MeshBasicMaterial({ color: T.color, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, transparent: true, opacity: 0.85, fog: true });
+      const [ax, az] = T.from, [bx, bz] = T.to, n = T.count;
+      this.tracks = new THREE.InstancedMesh(fg2, tm, n);
+      const dir = Math.atan2(bx - ax, bz - az), m4b = new THREE.Matrix4(), qb = new THREE.Quaternion(), vb = new THREE.Vector3(), sb = new THREE.Vector3();
+      for (let i = 0; i < n; i++) {
+        const u = i / (n - 1), side = i % 2 ? 1 : -1;
+        const x = ax + (bx - ax) * u + Math.cos(dir) * side * T.gauge * 0.5, z = az + (bz - az) * u - Math.sin(dir) * side * T.gauge * 0.5;
+        qb.setFromAxisAngle(new THREE.Vector3(0, 1, 0), dir + side * 0.08 + (r() - 0.5) * 0.1);
+        this.tracks.setMatrixAt(i, m4b.compose(vb.set(x, gAt(x, z) + 0.004, z), qb, sb.setScalar(T.len * (0.95 + r() * 0.1))));
+      }
+      this.tracks.instanceMatrix.needsUpdate = true; this.tracks.receiveShadow = true; this.tracks.computeBoundingSphere();
+      S.add(this.tracks);
+    }
     this._m4 = new THREE.Matrix4(); this._q = new THREE.Quaternion(); this._e = new THREE.Euler(); this._v = new THREE.Vector3(); this._s = new THREE.Vector3();
     // ---- animali
     this.coelos = Array.from({ length: 5 }, (_, i) => {
@@ -204,22 +259,32 @@ export class MesoScene {
       S.add(c); return c;
     });
     this.mammal = creature('mammal', () => MZ.earlyMammal()); S.add(this.mammal);
-    this.sauros = Array.from({ length: 3 }, (_, i) => {
-      const c = creature('brontosaurus', () => MZ.sauropod({ len: 22, hip: 4.2 }), { phase: i * 0.4 });
-      c.userData.off = [[0, 0], [-16, 9], [-30, 3]][i]; c.scale.setScalar([1, 0.9, 0.75][i]);
+    // occhi che riflettono la luce della luna (tapetum): due punti luminosi sul muso
+    const eyeM = new THREE.MeshBasicMaterial({ color: this.cfg.mammal_eye, toneMapped: false });
+    this.mammalEyes = [-1, 1].map((sd) => { const e = new THREE.Mesh(new THREE.SphereGeometry(0.0022, 8, 6), eyeM); e.position.set(sd * 0.0062, 0.0215, 0.056); this.mammal.add(e); return e; });
+    const A = this.cfg.argento;
+    this.sauros = A.off.map((off, i) => {
+      const c = creature('argentinosaurus', () => MZ.sauropod({ len: A.len, hip: A.len * 0.19 }), { phase: i * 0.37 });
+      c.userData.off = off; c.scale.setScalar(A.scale[i]);
+      S.add(c); return c;
+    });
+    const H = this.cfg.herd;
+    this.stegos = H.off.map((off, i) => {
+      const c = creature('stegosaurus', () => MZ.stegosaurus({ len: H.len, hip: H.len * 0.33 }), { phase: i * 0.29 });
+      c.userData.off = off; c.scale.setScalar(H.scale[i]);
       S.add(c); return c;
     });
     this.allo = creature('allosaurus', () => MZ.theropod({ len: 8.5, hip: 2.3, rad: 0.62, top: '#5a4a36', belly: '#b8a080', stripes: 0.4, headH: 0.95, headY: 1.22 }));
-    this.stego = creature('stegosaurus', () => MZ.stegosaurus({ len: 7, hip: 2.3 }));
-    S.add(this.allo, this.stego);
-    this.pteros = Array.from({ length: 3 }, (_, i) => { const c = creature('pteranodon', () => MZ.pterosaur({ span: 6 }), { phase: i * 0.27, fitAxis: 'x' }); c.userData.ph = i * 2.1; c.userData.rad = 9 + i * 5; c.userData.h = 8 + i * 2.2; S.add(c); return c; });
+    // l'Allosaurus resta fuori campo (nessun modello gratuito adeguato): lo Stegosaurus della caccia è il capobranco
+    this.allo.visible = false; this.stego = this.stegos[0];
+    this.pteros = Array.from({ length: 3 }, (_, i) => { const c = creature('pteranodon', () => MZ.pterosaur({ span: 6 }), { phase: i * 0.27, fitAxis: 'x' }); const PT = this.cfg.pteros; c.userData.ph = i * 2.1; c.userData.rad = PT.rad0 + i * PT.rad_step; c.userData.h = PT.h0 + i * PT.h_step; S.add(c); return c; });
     this.archae = creature('archaeopteryx', () => MZ.archaeopteryx()); S.add(this.archae);
     this.trikes = Array.from({ length: 4 }, (_, i) => {
       const c = creature('triceratops', () => MZ.triceratops({ len: 8, hip: 2.0 }), { phase: i * 0.3 });
       c.userData.off = [[0, 0], [-9, 4], [-15, -2.5], [-22, 2]][i]; c.scale.setScalar([1, 0.95, 0.7, 0.9][i]);
       S.add(c); return c;
     });
-    [...this.coelos, this.mammal, ...this.sauros, this.allo, this.stego, ...this.pteros, this.archae, ...this.trikes].forEach((o) => shadowsOn(o, true, true));
+    [...this.coelos, this.mammal, ...this.sauros, ...this.stegos, ...this.pteros, this.archae, ...this.trikes].forEach((o) => shadowsOn(o, true, true));
     // polvere e insetti, luna, il punto luminoso
     this.dust = particleSystem(this.n(L.dust), r, null, { mode: 1, speed: 0.15, size: 0.05, color: '#e8d8b8', origin: [0, 3, 0], box: [30, 8, 30] });
     S.add(this.dust);
@@ -325,7 +390,7 @@ export class MesoScene {
       const M = this._mood(s.r_mood), U = this.tU;
       U.uA.value.copy(M.ga); U.uB.value.copy(M.gb); U.uSunCol.value.copy(M.sun); U.uSunI.value = M.sunI; U.uHs.value.copy(M.hs); U.uHg.value.copy(M.hg);
       U.uFog.value.copy(M.fog); U.uFogD.value = M.fogD; U.uGreen.value = M.green; U.uAsh.value = 0; U.uTime.value = t;
-      this.wU.uWater.value.copy(M.water); this.wU.uSky.value.copy(M.hor);
+      this.wU.uWater.value.copy(M.water); this.wU.uSky.value.copy(M.hor).lerp(M.water, 0.5); // riflesso radente meno bianco: tra gli alberi l'acqua sembrava neve
       this.skyU.uTop.value.copy(M.top); this.skyU.uHor.value.copy(M.hor);
       this.landFog.color.copy(M.fog); this.landFog.density = M.fogD;
       this.sun.color.copy(M.sun); this.sun.intensity = M.sunI * this.light.sun_gain; U.uSunDir.value.copy(M.sunDir); this.shadow.setDir(M.sunDir); this.shadow.follow(camera, 10);
@@ -350,41 +415,50 @@ export class MesoScene {
       this.coelos.forEach((c, i) => {
         c.visible = s.r_coelo > 0.01; if (!c.visible) return;
         const [dx, dz] = c.userData.off, [TX, TZ] = this.Z.triassic;
-        this._walkX(c, s.r_coelo_x + dx, TZ + dz, 1); c.userData.walk?.(s.r_coelo_x + dx + i * 0.37); c.userData.animate(t + i);
+        this._walkX(c, s.r_coelo_x + dx, s.r_coelo_z + dz, 1); c.userData.walk?.(s.r_coelo_x + dx + i * 0.37); c.userData.animate(t + i);
       });
       this.mammal.visible = s.r_mammal > 0.01;
       if (this.mammal.visible) {
         // fiuta il terreno a scatti, avanzando di pochi centimetri
         // posizione limitata (il tempo assoluto è grande): va e viene di pochi centimetri, a scatti
         const [TX, TZ] = this.Z.triassic, k = t * 0.9, sm = k - Math.sin(k * 6.28318) / 6.28318;
-        const x = TX - 0.04 + Math.sin(sm * 0.45) * 0.07, z = TZ + 9.98;
-        this.mammal.position.set(x, this.hAt(x, z) - 0.002, z);
-        this.mammal.rotation.y = Math.PI / 2 + 0.35 + Math.sin(t * 0.7) * 0.25;
+        // alla fine fugge tra le felci (r_mammal_run 0→1): scatto verso -x, lontano dalla camera
+        const run = s.r_mammal_run, dash = run * run * 0.9;
+        const x = TX - 0.04 + Math.sin(sm * 0.45) * 0.07 * (1 - run) - dash, z = TZ + 9.98 - dash * 0.25;
+        this.mammal.position.set(x, this.hAt(x, z) - 0.002 + Math.abs(Math.sin(t * 22)) * 0.006 * run, z);
+        this.mammal.rotation.y = (Math.PI / 2 + 0.35 + Math.sin(t * 0.7) * 0.25) * (1 - run) + (-Math.PI / 2 - 0.25) * run;
         this.mammal.userData.walk?.(sm * 0.07); this.mammal.userData.animate(t);
       }
+      this.tracks.visible = s.r_tracks > 0.01; this.tracks.material.opacity = 0.8 * s.r_tracks;
+      this.tracks.material.color.copy(M.hor).multiplyScalar(this.cfg.tracks.reflect);
+      // Argentinosaurus (Cretaceo, Patagonia): camminano lungo x; il ciclo della clip segue la distanza percorsa
+      const A = this.cfg.argento;
       this.sauros.forEach((c, i) => {
         c.visible = s.r_sauro > 0.01; if (!c.visible) return;
-        const [dx, dz] = c.userData.off, [JX, JZ] = this.Z.jurassic;
-        this._walkX(c, s.r_sauro_x + dx, JZ + 30 + dz, 1); c.userData.animate(t + i * 3);
+        const [dx, dz] = c.userData.off, x = s.r_sauro_x + dx, z = A.z + dz;
+        c.position.set(x, this.hAt(x, z) - 0.05, z); c.rotation.y = Math.PI / 2;
+        const d = c.userData.clipDuration ? c.userData.clipDuration() : 1;
+        c.userData.animate((x / (A.cycle_m * c.scale.x)) * d);
       });
-      const hunt = s.r_hunt > 0.01;
-      this.allo.visible = hunt; this.stego.visible = hunt;
-      if (hunt) {
-        const [JX, JZ] = this.Z.jurassic, p = s.r_hunt_p;
-        // l'Allosaurus gira attorno allo Stegosaurus cercando un'apertura; lo Stegosaurus ruota la coda verso di lui
-        const sx = JX + 7, sz = JZ - 18;
-        const ang = -2.4 + p * 1.5, R = 9.5 - p * 2.0;
-        const ax = sx + Math.cos(ang) * R, az = sz + Math.sin(ang) * R;
-        this.allo.position.set(ax, this.hAt(ax, az) - 0.02, az);
-        // direzione: tangente al cerchio, piegata verso la preda
-        const tx = -Math.sin(ang) * 0.6 + (sx - ax) / R * 0.4, tz = Math.cos(ang) * 0.6 + (sz - az) / R * 0.4;
-        this.allo.rotation.y = Math.atan2(tx, tz);
-        this.allo.userData.walk?.(p * R * 1.5); this.allo.userData.animate(t);
-        this.stego.position.set(sx, this.hAt(sx, sz) - 0.02, sz);
-        const toAllo = Math.atan2(ax - sx, az - sz);
-        this.stego.rotation.y = toAllo + Math.PI * (0.65 + 0.15 * Math.sin(t * 0.8));
-        this.stego.userData.walk?.(Math.sin(t * 0.5) * 0.4); this.stego.userData.animate(t);
-      }
+      // branco di Stegosaurus (Giurassico): camminano; nella caccia il capobranco frusta la coda, gli altri si fermano in allerta
+      const H = this.cfg.herd, hunt = s.r_hunt > 0.01;
+      this.stegos.forEach((c, i) => {
+        c.visible = s.r_stego > 0.01 || hunt; if (!c.visible) return;
+        const [dx, dz] = c.userData.off;
+        if (hunt) {
+          const [hx, hz] = H.hunt_at, x = hx + dx * 0.45, z = hz + dz * 0.45;
+          c.position.set(x, this.hAt(x, z) - 0.03, z);
+          c.rotation.y = H.hunt_yaw + (i ? 0.25 * Math.sin(i * 1.7) : 0);
+          c.userData.clip?.(i === 0 ? H.whip_clip : H.alert_clip);
+          c.userData.animate(t + i * 0.7);
+        } else {
+          const x = s.r_stego_x + dx, z = H.z + dz;
+          c.position.set(x, this.hAt(x, z) - 0.03, z); c.rotation.y = Math.PI / 2;
+          c.userData.clip?.(H.walk_clip);
+          const d = c.userData.clipDuration ? c.userData.clipDuration() : 1;
+          c.userData.animate((x / (H.cycle_m * c.scale.x)) * d);
+        }
+      });
       this.pteros.forEach((c) => {
         c.visible = s.r_ptero > 0.01; if (!c.visible) return;
         const [CX, CZ] = this.Z.coast, u = c.userData, a = t * (6.5 / u.rad) + u.ph;
@@ -397,6 +471,7 @@ export class MesoScene {
         const p = s.r_archae_p, P0 = this.perch, k = ss(0.62, 1.0, p);
         const fl = k > 0 ? 1 : 0.35 * Math.max(0, Math.sin(t * 1.3)) * (p > 0.2 ? 1 : 0);
         this.archae.userData.flap = fl;
+        this.archae.userData.clip?.(k > 0 || fl > 0.05 ? 'Slap_wings' : 'Tilt_head');
         // sul ceppo, poi decolla verso la foresta (lontano dalla camera)
         this.archae.position.set(P0.x + k * 5, P0.y + k * k * 4 + Math.sin(t * 9) * 0.02 * k, P0.z - k * 6);
         this.archae.rotation.y = -0.4 + Math.sin(t * 0.5) * 0.3 * (1 - k) + k * 2.6;

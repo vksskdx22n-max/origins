@@ -108,12 +108,19 @@ MODELS = {
         "max_tris": 60000, "tex": 1024,
     },
     "stegosaurus": {
-        "species": "Stegosaurus", "title": "Stegosaur dinosaur", "author": "wojciechmiedziocha",
-        "url": "https://sketchfab.com/3d-models/stegosaur-dinosaur-34e641dcf62c437c844156d7ad2e68b8",
+        "species": "Stegosaurus", "title": "PBR Stegasaurus (Animated)", "author": "Ferocious Industries",
+        "url": "https://sketchfab.com/3d-models/pbr-stegasaurus-animated-ec254ea1554941fe8a131f62db0faf3d",
         "license": CC_BY, "chapters": ["c6"],
         "forward": "+z", "up": "+y", "yaw_deg": 0, "fit_scale": 1.0,
-        "anim": "walk", "swim": {"amp": 0.03, "freq": 0.3, "waves": 0.5, "head": 0.1},
-        "walk": {"stride": 0.3, "lift": 0.12},
+        "anim": "rigged", "clip": "Walk", "swim": {"freq": 1.0},
+        "max_tris": 30000, "tex": 1024,
+    },
+    "argentinosaurus": {
+        "species": "Argentinosaurus", "title": "Animated Argentinosaurus (Free)", "author": "Anees Animates",
+        "url": "https://sketchfab.com/3d-models/animated-argentinosaurus-free-e5f130a58bb04eb18520bc25f9f01576",
+        "license": CC_BY, "chapters": ["c6"],
+        "forward": "+z", "up": "+y", "yaw_deg": 0, "fit_scale": 1.0,
+        "anim": "rigged", "swim": {"freq": 1.0}, "material": {"neutral_specular": True},
         "max_tris": 40000, "tex": 1024,
     },
     "ichthyosaurus": {
@@ -137,7 +144,7 @@ MODELS = {
         "url": "https://sketchfab.com/3d-models/archaeopteryx-cbec5591c584438392824d13fbef401b",
         "license": CC_BY, "chapters": ["c6"],
         "forward": "+z", "up": "+y", "yaw_deg": 0, "fit_scale": 1.0,
-        "anim": "fly", "swim": {"amp": 0.6, "freq": 3.0, "waves": 0, "head": 0.15},
+        "anim": "rigged", "clip": "Tilt_head", "swim": {"freq": 1.0}, "material": {"neutral_specular": True},
         "max_tris": 40000, "tex": 1024,
     },
     "triceratops": {
@@ -148,6 +155,50 @@ MODELS = {
         "anim": "walk", "swim": {"amp": 0.02, "freq": 0.3, "waves": 0.5, "head": 0.1},
         "walk": {"stride": 0.32, "lift": 0.12},
         "max_tris": 40000, "tex": 1024,
+    },
+    # ---- piante (kind "plant"): istanziate a centinaia, base al suolo, altezza normalizzata a 1 nel motore
+    "conifer_m": {
+        "species": "Conifera", "title": "Conifer (medium-Poly)", "author": "Sereib",
+        "url": "https://sketchfab.com/3d-models/conifer-medium-poly-38fb9cc46832422fb9bded278134ad83",
+        "license": CC_BY, "chapters": ["c6"], "kind": "plant",
+        "forward": "+z", "up": "+y", "yaw_deg": 0, "fit_scale": 1.0, "anim": "static", "swim": None,
+        "material": {"alpha_test": 0.45, "rough": 0.9}, "max_tris": 20000, "tex": 512,
+    },
+    "conifer_h": {
+        "species": "Conifera", "title": "Conifer Tree (high-Poly)", "author": "Sereib",
+        "url": "https://sketchfab.com/3d-models/conifer-tree-high-poly-1f013f11a5e6499f8285e770adf0e1c5",
+        "license": CC_BY, "chapters": ["c6"], "kind": "plant",
+        "forward": "+z", "up": "+y", "yaw_deg": 0, "fit_scale": 1.0, "anim": "static", "swim": None,
+        "material": {"alpha_test": 0.45, "rough": 0.9}, "max_tris": 26000, "tex": 1024,
+    },
+    "fern_p": {
+        "species": "Felce", "title": "Realistic HD Common polypody fern (25/55)", "author": "PlantCatalog",
+        "url": "https://sketchfab.com/3d-models/realistic-hd-common-polypody-fern-2555-899bc51fa8b6440c87f7e74e60c16ef7",
+        "license": CC_BY, "chapters": ["c6"], "kind": "plant",
+        "forward": "+z", "up": "+y", "yaw_deg": 0, "fit_scale": 1.0, "anim": "static", "swim": None,
+        "material": {"alpha_test": 0.45, "rough": 0.8}, "max_tris": 12000, "tex": 1024,
+    },
+    "fern_s": {
+        "species": "Felce", "title": "3D Fern - 01", "author": "SanForge",
+        "url": "https://sketchfab.com/3d-models/3d-fern-01-165f3870237f488885faf406d9deddc0",
+        "license": CC_BY, "chapters": ["c6"], "kind": "plant",
+        "forward": "+z", "up": "+y", "yaw_deg": 0, "fit_scale": 1.0, "anim": "static", "swim": None,
+        "material": {"alpha_test": 0.45, "rough": 0.8}, "max_tris": 14000, "tex": 1024,
+    },
+    "cycas": {
+        "species": "Cicade", "title": "Cycas Leaves", "author": "veerubyinc",
+        "url": "https://sketchfab.com/3d-models/cycas-leaves-7707b086a9e94003abcdb1e490dbe669",
+        "license": CC_BY, "chapters": ["c6"], "kind": "plant",
+        "forward": "+z", "up": "+y", "yaw_deg": 0, "fit_scale": 1.0, "anim": "static", "swim": None,
+        "material": {"alpha_test": 0.45, "rough": 0.8}, "max_tris": 14000, "tex": 1024,
+        "keep_nodes": r"^w\d",  # solo le fronde: vaso e terriccio esclusi
+    },
+    "ginkgo": {
+        "species": "Ginkgo", "title": "Ginkgo Tree Spring/Summer", "author": "PuzzledPapaya",
+        "url": "https://sketchfab.com/3d-models/ginkgo-tree-springsummer-2aa9348064c243f8b1f67ba73707c45e",
+        "license": CC_BY, "chapters": ["c6"], "kind": "plant",
+        "forward": "+z", "up": "+y", "yaw_deg": 0, "fit_scale": 1.0, "anim": "static", "swim": None,
+        "material": {"alpha_test": 0.45, "rough": 0.85, "color_mul": [0.62, 0.66, 0.5]}, "max_tris": 25000, "tex": 1024,
     },
 }
 
@@ -162,6 +213,7 @@ def runtime(version):
             "available": avail, "anim": m["anim"], "swim": m["swim"],
             "forward": m["forward"], "up": m["up"], "yaw_deg": m["yaw_deg"], "fit_scale": m["fit_scale"],
             "material": m.get("material"), "clip": m.get("clip"), "walk": m.get("walk"), "fit_axis": m.get("fit_axis"),
+            "kind": m.get("kind", "animal"),
         }
         if avail:
             credits.append({
