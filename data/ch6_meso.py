@@ -71,7 +71,7 @@ SCENE = {
     "meteor_dir": [-0.35, 0.42, 0.84],
     "point_ref_height": 900,
     # nessuna pianta entro questi raggi dalle camere (x, z, r)
-    "clear": [[ZONES["triassic"][0] - 4, 20, 5], [ZONES["triassic"][0], 8, 4], [ZONES["jurassic"][0] - 1, -26, 2.5],
+    "clear": [[ZONES["triassic"][0] - 4, 20, 5], [ZONES["triassic"][0] - 4, 5, 4], [ZONES["triassic"][0], 5, 4], [ZONES["triassic"][0] + 4, 5, 4], [ZONES["triassic"][0], 8, 4], [ZONES["jurassic"][0] - 1, -26, 2.5],
               [ZONES["cretaceous"][0] - 10, ZONES["cretaceous"][1] + 8, 5], [ZONES["cretaceous"][0] - 23, ZONES["cretaceous"][1] + 13, 5],
               [ZONES["cretaceous"][0], ZONES["cretaceous"][1] - 4, 3]],
 }
@@ -130,9 +130,9 @@ BEATS = [
                  "text": "Sulla terra svuotata dalla Grande Moria compaiono animali nuovi: corrono su due zampe, leggeri e veloci, con le zampe dritte sotto il corpo. Sono i primi dinosauri. Per ora sono piccoli, e niente fa pensare che domineranno il pianeta."},
      "deep": "I più antichi dinosauri certi, come Eoraptor e Herrerasaurus in Argentina, hanno circa 230 milioni di anni. Per tutto il Triassico restarono una parte minore della fauna, accanto ai parenti dei coccodrilli. Coelophysis, mostrato in scena, visse più tardi, circa 215–203 milioni di anni fa: un predatore leggero lungo circa 3 metri, noto da centinaia di scheletri trovati a Ghost Ranch, nel Nuovo Messico.",
      "sources": ["brusatte2010"],
-     "keys": merge(cut([TX - 2, 1.4, TZ + 9], [TX - 4, 0.9, TZ]), only(r_coelo=1, r_dust=1), k0(r_set=0, r_mood=0),
-                   {"r_coelo_x": [[0.0, TX - 26, "linear"], [1.0, TX + 22, "linear"]], "drift": [[0.0, 0.3, "linear"]]},
-                   cam(1.0, [TX + 5, 1.5, TZ + 8]), look(1.0, [TX + 8, 0.9, TZ]), fades())},
+     "keys": merge(cut([TX - 3, 0.85, TZ + 5.2], [TX - 6, 0.7, TZ]), only(r_coelo=1, r_dust=1), k0(r_set=0, r_mood=0),
+                   {"r_coelo_x": [[0.0, TX - 12, "linear"], [1.0, TX + 20, "linear"]], "drift": [[0.0, 0.3, "linear"]]},
+                   cam(1.0, [TX + 3, 0.95, TZ + 5.0]), look(1.0, [TX + 7, 0.7, TZ]), fades())},
 
     {"id": "mammiferi", "dur": 14,
      "date": "~205 milioni di anni fa: i primi mammiferi", "certainty": "misurato",

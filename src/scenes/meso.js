@@ -133,8 +133,8 @@ export class MesoScene {
     this._m4 = new THREE.Matrix4(); this._q = new THREE.Quaternion(); this._e = new THREE.Euler(); this._v = new THREE.Vector3(); this._s = new THREE.Vector3();
     // ---- animali
     this.coelos = Array.from({ length: 5 }, (_, i) => {
-      const c = creature('coelophysis', () => MZ.theropod({ len: 3.0, hip: 0.72, top: '#7a5a34', belly: '#d0b88a', stripes: 0.35 }), { phase: i * 0.31 });
-      c.userData.off = [[0, 0], [-3.5, 1.6], [-5.5, -1.2], [-9, 0.6], [-12, 2.2]][i];
+      const c = creature('coelophysis', () => MZ.coelophysis(i % 2 ? { top: '#665034', belly: '#d0bc92' } : {}), { phase: i * 0.31 });
+      c.userData.off = [[0, 0], [-3.5, 1.6], [-5.5, -1.2], [-9, 0.6], [-12, -1.8]][i];
       S.add(c); return c;
     });
     this.mammal = creature('mammal', () => MZ.earlyMammal()); S.add(this.mammal);
@@ -284,7 +284,7 @@ export class MesoScene {
       this.coelos.forEach((c, i) => {
         c.visible = s.r_coelo > 0.01; if (!c.visible) return;
         const [dx, dz] = c.userData.off, [TX, TZ] = this.Z.triassic;
-        this._walkX(c, s.r_coelo_x + dx, TZ + dz, 1); c.userData.animate(t + i);
+        this._walkX(c, s.r_coelo_x + dx, TZ + dz, 1); c.userData.walk?.(s.r_coelo_x + dx + i * 0.37); c.userData.animate(t + i);
       });
       this.mammal.visible = s.r_mammal > 0.01;
       if (this.mammal.visible) {

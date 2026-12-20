@@ -377,3 +377,91 @@ export function flowerGeometry(d = 0.06) {
   g.computeVertexNormals();
   return g;
 }
+
+// ---------------------------------------------------------------- Coelophysis (procedurale dettagliato)
+// Proporzioni da ricostruzioni scheletriche: 3 m di lunghezza, anca a ~0,75 m, collo lungo a S, cranio stretto
+// di ~27 cm. Zampe digitigrade articolate (anca, ginocchio, caviglia, dita), braccia a tre dita.
+export function coelophysis(o = {}) {
+  const G = new THREE.Group();
+  const m = skin(o.top ?? '#6e5636', o.belly ?? '#d8c49a', { spots: 0.25, stripes: 0.45, scale: 7, y0: 0.62, y1: 0.86, rough: 0.72 });
+  const dark = plain('#2a2016', 0.6), claw = plain('#1c1812', 0.35);
+  // stessa pelle con la fascia dorso/ventre riferita alle coordinate locali di coda, collo, testa e zampe
+  const sk = (y0, y1) => skin(o.top ?? '#6e5636', o.belly ?? '#d8c49a', { spots: 0.25, stripes: 0.45, scale: 7, y0, y1, rough: 0.72 });
+  const mTail = sk(-0.07, 0.05), mNeck = sk(-0.05, 0.06), mHead = sk(-0.02, 0.04), mLeg = sk(-0.9, -0.3);
+  const prof = (tab) => profile(tab);
+  // tronco (dall'anca al petto)
+  const trunk = new THREE.Mesh(spine([V(0, 0.77, -0.22), V(0, 0.79, -0.02), V(0, 0.75, 0.24), V(0, 0.71, 0.44), V(0, 0.76, 0.6)],
+    prof([[0, 0.085, 0.1], [0.2, 0.115, 0.135], [0.5, 0.125, 0.16], [0.78, 0.1, 0.13], [1, 0.065, 0.075]]), 48, 20), m);
+  G.add(trunk);
+  // coda: pivot all'anca, oscilla in controfase al passo
+  const tailP = new THREE.Group(); tailP.position.set(0, 0.77, -0.18); G.add(tailP);
+  tailP.add(new THREE.Mesh(spine([V(0, 0, 0.02), V(0, -0.03, -0.4), V(0, -0.1, -0.85), V(0, -0.18, -1.3), V(0, -0.22, -1.55)],
+    prof([[0, 0.088, 0.1], [0.2, 0.07, 0.08], [0.5, 0.04, 0.045], [0.8, 0.018, 0.02], [1, 0.004, 0.004]]), 56, 14), mTail));
+  // collo e testa: pivot alla base del collo
+  const neckP = new THREE.Group(); neckP.position.set(0, 0.75, 0.56); G.add(neckP);
+  neckP.add(new THREE.Mesh(spine([V(0, 0, -0.02), V(0, 0.08, 0.12), V(0, 0.2, 0.2), V(0, 0.3, 0.32), V(0, 0.33, 0.42)],
+    prof([[0, 0.068, 0.078], [0.3, 0.05, 0.058], [0.7, 0.04, 0.046], [1, 0.042, 0.05]]), 40, 14), mNeck));
+  const head = new THREE.Group(); head.position.set(0, 0.33, 0.41); head.rotation.x = 0.12; neckP.add(head);
+  // cranio stretto e allungato, muso basso; finestra antorbitale accennata da una zona più scura
+  head.add(new THREE.Mesh(spine([V(0, 0.02, -0.01), V(0, 0.035, 0.06), V(0, 0.025, 0.15), V(0, 0.008, 0.24), V(0, -0.002, 0.28)],
+    prof([[0, 0.04, 0.05], [0.25, 0.042, 0.055], [0.55, 0.03, 0.04], [0.85, 0.018, 0.024], [1, 0.006, 0.008]]), 36, 16), mHead));
+  const jawP = new THREE.Group(); jawP.position.set(0, -0.005, 0.02); jawP.rotation.x = 0.06; head.add(jawP);
+  jawP.add(new THREE.Mesh(spine([V(0, -0.01, -0.02), V(0, -0.022, 0.08), V(0, -0.02, 0.18), V(0, -0.012, 0.25)],
+    prof([[0, 0.032, 0.022], [0.4, 0.026, 0.017], [0.8, 0.014, 0.01], [1, 0.005, 0.004]]), 28, 12), m));
+  const mouth = new THREE.Mesh(spine([V(0, -0.006, 0.0), V(0, -0.012, 0.12), V(0, -0.008, 0.23)], (u) => [0.026 * (1 - u * 0.7), 0.006], 16, 10), plain('#5a2a22', 0.6));
+  head.add(mouth);
+  const eyeM = new THREE.MeshStandardMaterial({ color: '#c89a3a', roughness: 0.15, metalness: 0 });
+  [-1, 1].forEach((sx) => {
+    const e = new THREE.Mesh(new THREE.SphereGeometry(0.013, 14, 10), eyeM); e.position.set(sx * 0.033, 0.048, 0.06); head.add(e);
+    const pu = new THREE.Mesh(new THREE.SphereGeometry(0.006, 10, 8), dark); pu.scale.set(0.5, 1, 1); pu.position.set(sx * 0.045, 0.048, 0.063); head.add(pu);
+    const brow = new THREE.Mesh(new THREE.SphereGeometry(0.02, 10, 6), m); brow.material = mHead; brow.scale.set(0.8, 0.45, 1.1); brow.position.set(sx * 0.03, 0.064, 0.06); head.add(brow);
+    const fen = new THREE.Mesh(new THREE.SphereGeometry(0.02, 10, 6), plain('#4a3624', 0.8)); fen.scale.set(0.3, 0.55, 1.4); fen.position.set(sx * 0.03, 0.03, 0.125); head.add(fen);
+    const nos = new THREE.Mesh(new THREE.SphereGeometry(0.004, 8, 6), dark); nos.position.set(sx * 0.011, 0.012, 0.255); head.add(nos);
+  });
+  // zampe posteriori articolate
+  const legs = [];
+  [-1, 1].forEach((sx, k) => {
+    const hip = new THREE.Group(); hip.position.set(sx * 0.085, 0.76, -0.03); G.add(hip);
+    const thighMus = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), mLeg); thighMus.scale.set(0.06, 0.15, 0.1); thighMus.position.set(sx * 0.005, -0.1, 0.03); hip.add(thighMus);
+    hip.add(new THREE.Mesh(spine([V(0, 0, 0), V(sx * 0.01, -0.15, 0.06), V(0, -0.3, 0.1)], (u) => [0.055 - u * 0.025, 0.055 - u * 0.025], 14, 10), mLeg));
+    const knee = new THREE.Group(); knee.position.set(0, -0.3, 0.1); hip.add(knee);
+    knee.add(new THREE.Mesh(spine([V(0, 0, 0), V(0, -0.15, -0.03), V(0, -0.3, -0.07)], (u) => [0.03 - u * 0.012, 0.034 - u * 0.014], 14, 10), mLeg));
+    const ankle = new THREE.Group(); ankle.position.set(0, -0.3, -0.07); knee.add(ankle);
+    ankle.add(new THREE.Mesh(spine([V(0, 0, 0), V(0, -0.08, 0.015), V(0, -0.155, 0.035)], (u) => [0.016 - u * 0.004, 0.016 - u * 0.004], 10, 8), mLeg));
+    const ball = new THREE.Group(); ball.position.set(0, -0.155, 0.035); ankle.add(ball);
+    [[-0.35, 0.07], [0, 0.09], [0.35, 0.065]].forEach(([a, l]) => {
+      const toe = new THREE.Mesh(spine([V(0, 0, 0), V(Math.sin(a) * l * 0.5, -0.004, Math.cos(a) * l * 0.5), V(Math.sin(a) * l, -0.006, Math.cos(a) * l)], (u) => [0.009 * (1 - u * 0.6), 0.008 * (1 - u * 0.6)], 8, 6), mLeg);
+      ball.add(toe);
+      const c = new THREE.Mesh(new THREE.ConeGeometry(0.004, 0.018, 6), claw); c.position.set(Math.sin(a) * l * 1.08, -0.007, Math.cos(a) * l * 1.08); c.rotation.set(Math.PI / 2 + 0.3, 0, -a); ball.add(c);
+    });
+    legs.push({ hip, knee, ankle, ball, off: k * Math.PI });
+  });
+  // braccia corte con tre dita
+  [-1, 1].forEach((sx) => {
+    const sh = new THREE.Group(); sh.position.set(sx * 0.075, 0.68, 0.47); sh.rotation.set(0.5, 0, sx * 0.15); G.add(sh);
+    sh.add(new THREE.Mesh(spine([V(0, 0, 0), V(sx * 0.01, -0.06, 0.01), V(sx * 0.012, -0.11, 0.0)], (u) => [0.017 - u * 0.006, 0.017 - u * 0.006], 8, 8), mLeg));
+    const el = new THREE.Group(); el.position.set(sx * 0.012, -0.11, 0.0); el.rotation.x = -1.2; sh.add(el);
+    el.add(new THREE.Mesh(spine([V(0, 0, 0), V(0, -0.05, 0.005), V(0, -0.09, 0.01)], (u) => [0.011 - u * 0.004, 0.011 - u * 0.004], 8, 6), mLeg));
+    [-0.25, 0, 0.25].forEach((a) => { const f = new THREE.Mesh(new THREE.ConeGeometry(0.0045, 0.045, 6), mLeg); f.position.set(Math.sin(a) * 0.01, -0.11, 0.01); f.rotation.set(Math.PI, 0, a); el.add(f); });
+  });
+  // ciclo del passo: anca, ginocchio, caviglia e dita; il corpo sobbalza due volte per ciclo
+  const cycle = o.cycle ?? 1.3;
+  let ph = 0;
+  const pose = () => {
+    legs.forEach(({ hip, knee, ankle, ball, off }) => {
+      const p = ph + off, sw = Math.max(0, Math.cos(p));          // fase di volo: la zampa avanza piegata
+      hip.rotation.x = -0.5 * Math.sin(p);
+      knee.rotation.x = 0.1 + 0.85 * sw;
+      ankle.rotation.x = -0.15 - 0.75 * sw;
+      ball.rotation.x = -(hip.rotation.x + knee.rotation.x + ankle.rotation.x) * (1 - sw) + 0.5 * sw;
+    });
+    const bob = 0.015 * Math.cos(2 * ph);
+    trunk.position.y = bob; tailP.position.y = 0.77 + bob; neckP.position.y = 0.75 + bob;
+    tailP.rotation.y = Math.sin(ph) * 0.06; tailP.rotation.x = 0.02 * Math.cos(2 * ph);
+    neckP.rotation.y = -Math.sin(ph) * 0.03; neckP.rotation.x = -0.02 * Math.cos(2 * ph);
+  };
+  G.userData.walk = (dist) => { ph = (dist / Math.max(1e-4, cycle * G.scale.x)) * Math.PI * 2; pose(); };
+  G.userData.animate = (t) => { jawP.rotation.x = 0.05 + 0.04 * Math.max(0, Math.sin(t * 0.7)); head.rotation.z = Math.sin(t * 0.9) * 0.04; };
+  G.userData.walk(0);
+  return G;
+}
