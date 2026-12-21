@@ -338,6 +338,8 @@ export class MesoScene {
       c.userData.ph = i * 1.7; c.userData.lane = C.ichthy_lanes[i % C.ichthy_lanes.length];
       S.add(c); return c;
     });
+    this.plio = creature('pliosaurus', () => MZ.ichthyosaur({ len: C.plio.len }));
+    S.add(this.plio);
     this.ammos = Array.from({ length: C.ammonites }, (_, i) => {
       const a = MZ.ammonite(0.25 + r() * 0.3, ['#b89a6a', '#a8805a', '#c8aa7a'][i % 3]);
       const [lo, hi] = C.ammo_box;
@@ -520,6 +522,16 @@ export class MesoScene {
         c.userData.animate(t, C.ichthy_beat);
         ip.push(c.position);
       });
+      this.plio.visible = s.r_plio > 0.01;
+      if (this.plio.visible) {
+        const Q = C.plio, k = s.r_plio_p, u = this.plio.userData;
+        this.plio.position.set(...Q.from).lerp(this._v.set(...Q.to), k);
+        this.plio.rotation.set(0, Math.atan2(Q.to[0] - Q.from[0], Q.to[2] - Q.from[2]), 0);
+        // nuoto lento, poi il morso (clip intera a partire da bite_at), poi di nuovo il nuoto
+        const sec = (k - Q.bite_at) * Q.beat_s, bite = u.clipDuration ? u.clipDuration('Attack_Bite') : 1;
+        if (sec >= 0 && sec < bite) { u.clip?.('Attack_Bite'); u.animate(sec); } else { u.clip?.('Swim_Slow'); u.animate(t); }
+        ip.push(this.plio.position);
+      }
       this.ammos.forEach((a) => {
         const u = a.userData, q = t * C.ammo_pulse + u.ph / 6.28, adv = (q - Math.sin(q * 6.28318) / 6.28318) * C.ammo_step;
         // conchiglia in avanti: il getto spinge all'indietro rispetto ai tentacoli; la corsa resta limitata (va e torna)

@@ -6,6 +6,7 @@ import { FireScene } from './scenes/fire.js';
 import { LifeScene } from './scenes/life.js';
 import { PaleoScene } from './scenes/paleo.js';
 import { MesoScene } from './scenes/meso.js';
+import { ImpactScene } from './scenes/impact.js';
 import { Post } from './post.js';
 import { AudioEngine, renderOffline } from './audio.js';
 import { UI } from './ui.js';
@@ -35,6 +36,7 @@ const sceneFactories = {
   life: (d, p, cfg) => new LifeScene(d, p, cfg),
   paleo: (d, p, cfg) => new PaleoScene(d, p, cfg),
   meso: (d, p, cfg) => new MesoScene(d, p, cfg),
+  impact: (d, p, cfg) => new ImpactScene(d, p, cfg),
 };
 
 function size() {

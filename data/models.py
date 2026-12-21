@@ -156,6 +156,23 @@ MODELS = {
         "walk": {"gait": "lateral", "stride": 0.3, "lift": 0.1, "duty": 0.65, "knee": 0.7, "bob": 0.02, "roll": 0.02, "nod": 0.025},
         "max_tris": 40000, "tex": 1024,
     },
+    # ---- Animal Animator (CC BY; l'autore dichiara strumenti assistiti da IA)
+    "tyrannosaurus": {
+        "species": "Tyrannosaurus rex", "title": "Tyrannosaurus rex – Animated", "author": "Animal Animator",
+        "url": "https://sketchfab.com/3d-models/tyrannosaurus-rex-animated-3f39bdd3b5ee4e9494700c6addf51c23",
+        "license": CC_BY, "chapters": ["c7"],
+        "forward": "+z", "up": "+y", "yaw_deg": 0, "fit_scale": 1.0,
+        "anim": "rigged", "clip": "01_Idle", "swim": {"freq": 1.0},
+        "max_tris": 40000, "tex": 1024,
+    },
+    "pliosaurus": {
+        "species": "Pliosaurus", "title": "Pliosaur (Jurassic Sea Predator) - Animated", "author": "Animal Animator",
+        "url": "https://sketchfab.com/3d-models/pliosaur-jurassic-sea-predator-animated-01dfc9e28ce5494181caec4b7d8baa3b",
+        "license": CC_BY, "chapters": ["c6"],
+        "forward": "+z", "up": "+y", "yaw_deg": 0, "fit_scale": 1.0,
+        "anim": "rigged", "clip": "Swim_Slow", "swim": {"freq": 1.0}, "material": {"color_mul": [2.3, 2.4, 2.5]},
+        "max_tris": 55000, "tex": 1024,
+    },
     # ---- piante (kind "plant"): istanziate a centinaia, base al suolo, altezza normalizzata a 1 nel motore
     "conifer_m": {
         "species": "Conifera", "title": "Conifer (medium-Poly)", "author": "Sereib",

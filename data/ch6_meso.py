@@ -32,6 +32,9 @@ SOURCES = {
     "sellers2013": {
         "label": "Sellers, Margetts, Coria, Manning (2013), March of the Titans: the locomotor capabilities of sauropod dinosaurs, PLoS ONE 8, e78733",
         "url": "https://doi.org/10.1371/journal.pone.0078733"},
+    "benson2013": {
+        "label": "Benson et al. (2013), A giant pliosaurid skull from the Late Jurassic of England, PLoS ONE 8, e65989",
+        "url": "https://doi.org/10.1371/journal.pone.0065989"},
     "renne2013": {
         "label": "Renne et al. (2013), Time scales of critical events around the Cretaceous-Paleogene boundary, Science 339, 684",
         "url": "https://doi.org/10.1126/science.1230492"},
@@ -86,6 +89,8 @@ SCENE = {
             "ichthy_lanes": [[[-14, 5.0, 3], [14, 5.4, 2], [0.15, 0.8]], [[16, 6.5, -4], [-16, 6.0, -5], [0.0, 1.0]],
                              [[-20, 4.0, -12], [20, 4.6, -13], [0.0, 1.0]], [[20, 8.5, -19], [-20, 8.0, -18], [0.3, 1.0]]],
             "ichthy_beat": 1.6,
+            # Pliosaurus: attraversa da destra a sinistra (da, a); il morso parte a questa frazione della scena
+            "plio": {"len": 10, "from": [15, 7.2, -8], "to": [-12, 8.0, -1], "bite_at": 0.45, "beat_s": 13},
             # ammoniti: poche, a mezz'acqua sotto il banco, avanzano a scatti con la conchiglia in avanti (propulsione a getto)
             "ammo_box": [[-10, 1.0, -14], [10, 4.0, 2]], "ammo_pulse": 0.45, "ammo_step": 0.6},
     "planet_colors": {"crust": "#7a6a48", "crust_b": "#a8925e", "lava_a": "#ff5a12", "lava_b": "#ffd27a",
@@ -122,7 +127,7 @@ DEFAULTS = {
     "r_sauro": 0.0, "r_sauro_x": -30.0, "r_hunt": 0.0, "r_hunt_p": 0.0, "r_ichthy": 0.0, "r_ichthy_p": 0.0, "r_ptero": 0.0,
     "r_archae": 0.0, "r_archae_p": 0.0, "r_flowers": 0.0, "r_trike": 0.0, "r_trike_x": -14.0, "r_meteor": 0.0,
     "r_pvis": 0.0, "r_rift": 0.0, "r_camp": 0.0, "r_dust": 0.0, "r_flies": 0.0,
-    "r_tracks": 0.0, "r_coelo_z": 0.0, "r_mammal_run": 0.0, "r_stego": 0.0, "r_stego_x": -30.0,
+    "r_plio": 0.0, "r_plio_p": 0.0, "r_tracks": 0.0, "r_coelo_z": 0.0, "r_mammal_run": 0.0, "r_stego": 0.0, "r_stego_x": -30.0,
 }
 
 def cam(p, xyz, ease="inOutSine"):
@@ -147,7 +152,7 @@ def k0(**kv):
 
 # tutto spento: ogni beat accende solo ciò che gli serve
 OFF = dict(r_coelo=0, r_mammal=0, r_sauro=0, r_hunt=0, r_ichthy=0, r_ptero=0, r_archae=0, r_flowers=0, r_trike=0,
-           r_meteor=0, r_pvis=0, r_dust=0, r_flies=0, r_tracks=0, r_stego=0, r_mammal_run=0)
+           r_meteor=0, r_pvis=0, r_dust=0, r_flies=0, r_tracks=0, r_stego=0, r_mammal_run=0, r_plio=0)
 def only(**kv):
     d = dict(OFF); d.update(kv); return k0(**d)
 
@@ -229,6 +234,16 @@ BEATS = [
                    {"drift": [[0.0, 1.0, "linear"]], "r_ichthy_p": [[0.0, 0, "linear"], [1.0, 1, "linear"]]},
                    cam(1.0, [-6, 5, 9]), look(1.0, [0, 5.5, -6]), fades())},
 
+    {"id": "pliosauro", "dur": 13,
+     "date": "~150 milioni di anni fa: Giurassico superiore", "certainty": "misurato",
+     "caption": {"title": "Il predatore dei mari",
+                 "text": "Dal blu emerge una sagoma enorme. Pliosaurus ha un cranio lungo quanto un uomo è alto, denti robusti e quattro grandi pinne. È al vertice della catena alimentare: caccia pesci e altri rettili marini."},
+     "deep": "I pliosauridi furono i grandi predatori marini dal Giurassico medio all'inizio del Cretaceo superiore. Il cranio di Pliosaurus kevani, trovato nel Dorset, è lungo circa 2 metri; la lunghezza del corpo è stimata, perché gli scheletri completi sono rari. L'attacco mostrato è una ricostruzione. Il modello 3D è di Animal Animator, che dichiara di usare strumenti assistiti da intelligenza artificiale.",
+     "sources": ["benson2013"],
+     "keys": merge(cut([-2, 4.5, 13], [0, 5.5, -4]), only(r_plio=1), k0(r_set=1),
+                   {"drift": [[0.0, 0.5, "linear"]], "r_plio_p": [[0.0, 0, "linear"], [1.0, 1, "linear"]]},
+                   cam(1.0, [-6, 5, 10]), look(1.0, [-4, 5.5, -4]), fades())},
+
     {"id": "cielo", "dur": 10,
      "date": "Cretaceo: pterosauri", "certainty": "misurato",
      "caption": {"title": "I padroni del cielo",
@@ -299,6 +314,8 @@ AUDIO = [
     {"type": "pad", "at": ["primi_dinosauri", 0.0], "dur": 16, "gain": 0.09, "attack": 4, "release": 4,
      "freqs": chord("D3", "A3", "E4", "G4"), "cutoff": 2200},
     {"type": "pulse", "at": ["primi_dinosauri", 3.0], "dur": 11, "gain": 0.06, "freq": chord("D2")[0], "bpm": [84, 96]},
+    {"type": "drone", "at": ["pliosauro", 0.0], "dur": 13, "gain": 0.12, "attack": 3, "release": 4,
+     "freqs": chord("D1", "A1", "D#2"), "detune": 8, "wave": "sine", "cutoff": [220, 420]},
     {"type": "sparkle", "at": ["mammiferi", 1.0], "dur": 12, "gain": 0.03, "density": 2, "scale": chord("A5", "D6", "E6", "A6")},
     {"type": "pad", "at": ["mammiferi", 0.0], "dur": 14, "gain": 0.07, "attack": 4, "release": 4,
      "freqs": chord("D3", "F3", "A3", "D4"), "cutoff": 1400},
