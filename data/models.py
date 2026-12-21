@@ -132,12 +132,12 @@ MODELS = {
         "max_tris": 50000, "tex": 1024,
     },
     "pteranodon": {
-        "species": "Pteranodon", "title": "pteranodon dinosaur", "author": "Paleo Modelist",
-        "url": "https://sketchfab.com/3d-models/pteranodon-dinosaur-4784638c08f045e3b92de2819e823984",
+        "species": "Pteranodon", "title": "Male Pteranodon - Natural Locomotion Rig", "author": "Animal Animator",
+        "url": "https://sketchfab.com/3d-models/male-pteranodon-natural-locomotion-rig-cfc9ae11a807447dbcaece3753ded59f",
         "license": CC_BY, "chapters": ["c6"],
         "forward": "+z", "up": "+y", "yaw_deg": 0, "fit_scale": 1.0, "fit_axis": "x",
-        "anim": "fly", "swim": {"amp": 0.35, "freq": 0.35, "waves": 0, "head": 0.18},
-        "max_tris": 40000, "tex": 1024,
+        "anim": "rigged", "clip": "05_Soaring_Glide", "swim": {"freq": 1.0},
+        "max_tris": 30000, "tex": 1024,
     },
     "archaeopteryx": {
         "species": "Archaeopteryx", "title": "Archaeopteryx", "author": "khata",

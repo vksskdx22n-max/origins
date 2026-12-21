@@ -474,6 +474,8 @@ export class MesoScene {
         const [CX, CZ] = this.Z.coast, u = c.userData, a = t * (6.5 / u.rad) + u.ph;
         c.position.set(CX + 14 + Math.cos(a) * u.rad, u.h + Math.sin(t * 0.4 + u.ph) * 1.2, CZ + 2 + Math.sin(a) * u.rad);
         c.rotation.set(0, -a, 0); c.rotateZ(-0.3);
+        // modello con scheletro: planata, con qualche battuta d'ali a turno
+        c.userData.clip?.((t + u.ph * 3) % 13 < 4.5 ? '04_Flapping_Flight' : '05_Soaring_Glide');
         c.userData.animate(t);
       });
       this.archae.visible = s.r_archae > 0.01;
