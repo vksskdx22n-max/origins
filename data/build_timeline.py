@@ -8,7 +8,7 @@ import json, math, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-VERSION = "0.21"
+VERSION = "0.22"
 ROOT = Path(__file__).resolve().parent.parent
 
 # ---------------------------------------------------------------- utilità
@@ -20,6 +20,8 @@ import ch5_paleo  # noqa: E402
 import ch6_meso  # noqa: E402
 import ch7_impact  # noqa: E402
 import ch8_cenozoic  # noqa: E402
+import ch9_human  # noqa: E402
+import photos  # noqa: E402
 import models  # noqa: E402
 import textures  # noqa: E402
 
@@ -326,7 +328,9 @@ SOURCES.update(ch6_meso.SOURCES)
 DEFAULTS.update(ch7_impact.DEFAULTS)
 SOURCES.update(ch7_impact.SOURCES)
 DEFAULTS.update(ch8_cenozoic.DEFAULTS)
+DEFAULTS.update(ch9_human.DEFAULTS)
 SOURCES.update(ch8_cenozoic.SOURCES)
+SOURCES.update(ch9_human.SOURCES)
 
 AUDIO_MASTER = {"gain": 0.8, "reverb_seconds": 5.5, "reverb_decay": 2.6, "reverb_mix": 0.42,
                 "compressor": {"threshold": -18, "ratio": 3.5, "attack": 0.02, "release": 0.4},
@@ -342,7 +346,7 @@ CHAPTERS_PLAN = [
     {"id": "c6", "n": 6, "title": "L'era dei giganti", "subtitle": "Mesozoico", "status": "ready"},
     {"id": "c7", "n": 7, "title": "Il giorno dell'impatto", "subtitle": "Chicxulub", "status": "ready"},
     {"id": "c8", "n": 8, "title": "Il tempo dei mammiferi", "subtitle": "Cenozoico", "status": "ready"},
-    {"id": "c9", "n": 9, "title": "Noi", "subtitle": "L'evoluzione umana", "status": "planned", "plan_s": 240},
+    {"id": "c9", "n": 9, "title": "Noi", "subtitle": "L'evoluzione umana", "status": "ready"},
 ]
 
 # ---------------------------------------------------------------- compilazione
@@ -405,6 +409,7 @@ READY = {
     "c6": {"beats": ch6_meso.BEATS, "audio": ch6_meso.AUDIO, "scene": "meso", "scene_cfg": ch6_meso.SCENE},
     "c7": {"beats": ch7_impact.BEATS, "audio": ch7_impact.AUDIO, "scene": "impact", "scene_cfg": ch7_impact.SCENE},
     "c8": {"beats": ch8_cenozoic.BEATS, "audio": ch8_cenozoic.AUDIO, "scene": "cenozoic", "scene_cfg": ch8_cenozoic.SCENE},
+    "c9": {"beats": ch9_human.BEATS, "audio": ch9_human.AUDIO, "scene": "human", "scene_cfg": ch9_human.SCENE},
 }
 
 def build():
@@ -421,6 +426,7 @@ def build():
     total_plan = sum(c["duration_s"] for c in chapters)
     model_cfg, credits = models.runtime(VERSION)
     tex_cfg, tex_credits = textures.runtime()
+    photo_ids, photo_credits = photos.runtime()
     data = {
         "meta": {"title": "ORIGINS", "subtitle": "Dal Big Bang all'uomo", "version": VERSION,
                  "lang": "it", "total_planned_s": total_plan,
@@ -433,6 +439,7 @@ def build():
         "chapters": chapters,
         "models": model_cfg, "credits": credits,
         "textures": tex_cfg, "texture_credits": tex_credits,
+        "photos": photo_ids, "photo_credits": photo_credits,
     }
     return data
 

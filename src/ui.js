@@ -73,6 +73,14 @@ export class UI {
       li.append(a, ', licenza ', l, ' (adattato: semplificato, ricolorato e animato)');
       ml.appendChild(li);
     });
+    const pl = $('#photo-list');
+    (this.d.photo_credits || []).forEach((c) => {
+      const li = el('li', null, `«${c.title}», ${c.author}, `);
+      const a = el('a', null, 'fonte'); a.href = c.url; a.target = '_blank'; a.rel = 'noopener';
+      const l = el('a', null, c.license); l.href = c.license_url; l.target = '_blank'; l.rel = 'noopener';
+      li.append(a, ', ', l, ' (ritagliata e corretta nel colore; stessa licenza)');
+      pl.appendChild(li);
+    });
     $('#model-wrap').style.display = (this.d.credits || []).length ? '' : 'none';
     const cl = $('#cert-list');
     Object.entries(this.d.certainty).forEach(([k, c]) => cl.appendChild(el('li', null, `<span class="badge b-${k}">${c.label}</span> ${c.hint}`)));
@@ -138,11 +146,13 @@ export class UI {
   hideStart() { $('#startscreen').classList.add('gone'); }
   showEnd() {
     const next = this.d.chapters.find((c) => c.status !== 'ready');
+    $('#end-head').textContent = next ? 'Prossimamente' : 'Fine';
+    $('#end-prod').textContent = next ? 'In produzione' : 'Dal Big Bang all\'uomo';
     $('#end-next').textContent = next ? `Capitolo ${next.n} — ${next.title}` : '';
     const last = this.tl.chapters[this.tl.chapters.length - 1];
-    $('#end-kicker').textContent = `Fine del capitolo ${last.n}`;
+    $('#end-kicker').textContent = next ? `Fine del capitolo ${last.n}` : 'ORIGINS';
     const cr = (this.d.credits || []).map((c) => `${c.species}: ${c.author} (${c.license})`);
-    $('#end-credits').textContent = cr.length ? `Modelli 3D — ${cr.join(' · ')}` : '';
+    $('#end-credits').textContent = cr.length ? `Modelli 3D — ${cr.join(' · ')}. Fotografie — ${[...new Set((this.d.photo_credits || []).map((c) => `${c.author} (${c.license})`))].join(' · ')}` : '';
     $('#endcard').classList.add('open');
   }
 

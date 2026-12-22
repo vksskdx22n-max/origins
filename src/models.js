@@ -25,6 +25,7 @@ export async function loadModels(data, base = 'assets/models/') {
 }
 
 export const hasModel = (id) => !!LIB[id];
+export const modelRaw = (id) => LIB[id] || null;
 export const modelTemplate = (id) => LIB[id]?.template;
 
 // pianta: parti (geometria + materiale) con la base al suolo in (0, 0, 0) e altezza 1;

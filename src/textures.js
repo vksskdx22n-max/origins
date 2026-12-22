@@ -17,6 +17,16 @@ export async function loadTextures(data, base = 'assets/textures/') {
   })));
 }
 
+// fotografie (capitolo 9)
+const PH = {};
+export async function loadPhotos(data, base = 'assets/photos/') {
+  const loader = new THREE.TextureLoader();
+  await Promise.all((data.photos || []).map(async (id) => {
+    try { const t = await loader.loadAsync(`${base}${id}.webp?v=${data.meta.version}`); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; PH[id] = t; } catch (e) { console.warn(`[photos] ${id} non caricata`, e); }
+  }));
+}
+export const photo = (id) => PH[id] || null;
+
 // texture (o null se assente: la scena usa il colore procedurale)
 export const tex = (id, kind = 'diff') => LIB[`${id}_${kind}`] || null;
 export const hasTextures = (...ids) => ids.every((id) => LIB[`${id}_diff`] && LIB[`${id}_nor`]);

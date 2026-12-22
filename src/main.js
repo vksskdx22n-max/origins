@@ -8,11 +8,12 @@ import { PaleoScene } from './scenes/paleo.js';
 import { MesoScene } from './scenes/meso.js';
 import { ImpactScene } from './scenes/impact.js';
 import { CenozoicScene } from './scenes/cenozoic.js';
+import { HumanScene } from './scenes/human.js';
 import { Post } from './post.js';
 import { AudioEngine, renderOffline } from './audio.js';
 import { UI } from './ui.js';
 import { loadModels, modelInfo } from './models.js';
-import { loadTextures } from './textures.js';
+import { loadTextures, loadPhotos } from './textures.js';
 
 const data = JSON.parse(document.getElementById('timeline-data').textContent);
 const params = new URLSearchParams(location.search);
@@ -39,6 +40,7 @@ const sceneFactories = {
   meso: (d, p, cfg) => new MesoScene(d, p, cfg),
   impact: (d, p, cfg) => new ImpactScene(d, p, cfg),
   cenozoic: (d, p, cfg) => new CenozoicScene(d, p, cfg),
+  human: (d, p, cfg) => new HumanScene(d, p, cfg),
 };
 
 function size() {
@@ -128,7 +130,7 @@ function rebuild(keepT) {
 
 const ui = new UI(data, timeline, handlers, RENDER);
 ui.setLoading(true);
-await Promise.all([loadModels(data), loadTextures(data)]);
+await Promise.all([loadModels(data), loadTextures(data), loadPhotos(data)]);
 ui.setLoading(false);
 build();
 ui.setQualityOptions(Object.keys(data.presets).filter((k) => k !== 'cinema'), presetKey);

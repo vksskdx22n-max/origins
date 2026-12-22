@@ -195,6 +195,19 @@ MODELS = {
         "material": {"rough": 0.9, "neutral_specular": True, "bump_from_map": True, "bump": 1.0},
         "max_tris": 40000, "tex": 2048,
     },
+    # ---- ominidi (cap. 9; "homo" viene da tools/rig_human.py: scheletro, volto scolpito, camminata CMU)
+    "chimp": {
+        "species": "Antenato comune (da scimpanzé modificato)", "title": "Male Chimpanzee Hairless: Rigged, Animated", "author": "Animal Animator",
+        "url": "https://sketchfab.com/3d-models/male-chimpanzee-hairless-rigged-animated-c53e8ca04bb54d5e8649d95b437e2ca3",
+        "license": CC_BY, "chapters": ["c9"], "forward": "+z", "up": "+y", "yaw_deg": 0, "fit_scale": 1.0,
+        "anim": "rigged", "clip": "04_BipedalWalk", "swim": {"freq": 1.0}, "max_tris": 60000, "tex": 2048,
+    },
+    "homo": {
+        "species": "Homo erectus", "title": "Turkana Boy (Homo erectus) - A-Pose", "author": "Dr. Keith Chan (camminata: CMU Graphics Lab Motion Capture Database)",
+        "url": "https://sketchfab.com/3d-models/turkana-boy-homo-erectus-a-pose-c505b065d1d3444392f3279abc398ea0",
+        "license": CC_BY, "chapters": ["c9"], "forward": "+z", "up": "+y", "yaw_deg": 0, "fit_scale": 1.0,
+        "material": {"keep_vertex_colors": True}, "anim": "rigged", "clip": "Walk", "swim": {"freq": 1.0}, "max_tris": 300000, "tex": 1024,
+    },
     # ---- piante (kind "plant"): istanziate a centinaia, base al suolo, altezza normalizzata a 1 nel motore
     "conifer_m": {
         "species": "Conifera", "title": "Conifer (medium-Poly)", "author": "Sereib",
