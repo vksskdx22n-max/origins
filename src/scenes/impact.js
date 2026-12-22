@@ -14,7 +14,7 @@ const C3 = (h) => new THREE.Color(h);
 const V = (a) => new THREE.Vector3(...a);
 
 // particelle che cadono in un volume periodico attorno a uOrigin (braci incandescenti o cenere)
-function falling(n, rng, o) {
+export function falling(n, rng, o) {
   const pos = new Float32Array(n * 3), seed = new Float32Array(n);
   for (let i = 0; i < n; i++) { pos.set([rng(), rng(), rng()], i * 3); seed[i] = rng(); }
   const g = new THREE.BufferGeometry();

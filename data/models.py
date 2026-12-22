@@ -6,9 +6,11 @@ Ogni voce descrive come trattare un modello glTF scaricato:
   fit_scale     correzione della dimensione rispetto al segnaposto procedurale (1 = stessa lunghezza)
   anim          swim (ondulazione laterale) | sway (oscillazione dalla base) | walk (quadrupede; walk.biped = bipede) | fly (battito d'ali) | crawl | rigged | static
   fit_axis      asse usato per adattare la scala al segnaposto (default z = lunghezza; x = apertura alare)
-  walk          stride (ampiezza angolare del passo, rad), lift (sollevamento del piede, frazione della zampa)
+  walk          stride (ampiezza angolare del passo, rad), lift (sollevamento del piede, frazione della zampa),
+                tail (quota posteriore della lunghezza occupata dalla sola coda, esclusa dalla ricerca dei piedi; default 0.3)
   material      sovrascritture del materiale (colore moltiplicato, rugosità, metallo, mappa)
   max_tris      triangoli massimi dopo la semplificazione
+  unskin        true = scarta scheletro e clip e tiene la sola posa di riposo (l'andatura la dà il motore)
   tex           lato massimo delle texture (px)
 Il file glb ottimizzato vive in docs/assets/models/<id>.glb: se manca, la scena usa il segnaposto procedurale.
 """
@@ -20,6 +22,7 @@ ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "docs" / "assets" / "models"
 
 CC_BY = ("CC BY 4.0", "https://creativecommons.org/licenses/by/4.0/")
+CC_BY_NC_SA = ("CC BY-NC-SA 4.0", "https://creativecommons.org/licenses/by-nc-sa/4.0/")
 CC_BY_NC = ("CC BY-NC 4.0", "https://creativecommons.org/licenses/by-nc/4.0/")
 
 MODELS = {
@@ -172,6 +175,25 @@ MODELS = {
         "forward": "+z", "up": "+y", "yaw_deg": 0, "fit_scale": 1.0,
         "anim": "rigged", "clip": "Swim_Slow", "swim": {"freq": 1.0}, "material": {"color_mul": [2.3, 2.4, 2.5]},
         "max_tris": 55000, "tex": 1024,
+    },
+    "mammoth": {
+        "species": "Mammut lanoso (da elefante africano modificato)", "title": "African Elephant Bull - Rigged & Animated", "author": "Animal Animator",
+        "url": "https://sketchfab.com/3d-models/african-elephant-bull-rigged-animated-436483857ce84c77bd0f6c76fb3d4d2d",
+        "license": CC_BY, "chapters": ["c8"],
+        "forward": "+z", "up": "+y", "yaw_deg": 0, "fit_scale": 1.0,
+        "anim": "rigged", "clip": "02_Walk", "swim": {"freq": 1.0},
+        "max_tris": 45000, "tex": 1024,
+    },
+    # la clip del file è solo un respiro da fermo: si tiene la posa e il passo è quello del motore
+    "paraceratherium": {
+        "species": "Paraceratherium", "title": "Paraceratherium", "author": "kenchoo, da un modello di Modbuff (CC BY 4.0)",
+        "url": "https://sketchfab.com/3d-models/paraceratherium-869f4f47b43d4ad181daf51bc3d2bff3",
+        "license": CC_BY_NC_SA, "chapters": ["c8"], "unskin": True,
+        "forward": "+z", "up": "+y", "yaw_deg": 0, "fit_scale": 1.0,
+        "anim": "walk", "swim": {"amp": 0.02, "freq": 0.3, "waves": 0.5, "head": 0.1},
+        "walk": {"gait": "lateral", "stride": 0.3, "lift": 0.08, "tail": 0.0, "duty": 0.67, "knee": 0.6, "bob": 0.015, "roll": 0.015, "nod": 0.03},
+        "material": {"rough": 0.9, "neutral_specular": True, "bump_from_map": True, "bump": 1.0},
+        "max_tris": 40000, "tex": 2048,
     },
     # ---- piante (kind "plant"): istanziate a centinaia, base al suolo, altezza normalizzata a 1 nel motore
     "conifer_m": {

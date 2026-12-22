@@ -25,6 +25,7 @@ export async function loadModels(data, base = 'assets/models/') {
 }
 
 export const hasModel = (id) => !!LIB[id];
+export const modelTemplate = (id) => LIB[id]?.template;
 
 // pianta: parti (geometria + materiale) con la base al suolo in (0, 0, 0) e altezza 1;
 // la scena le istanzia con InstancedMesh (una per parte)
@@ -120,7 +121,7 @@ function analyseLegs(L) {
     for (let i = 0; i < p.count; i += 2) {
       const y = p.getY(i), z = p.getZ(i);
       all.push([y, z, p.getX(i)]);
-      if (y < y0 + size.y * 0.05 && z > box.min.z + len * 0.3) feet.push(z);
+      if (y < y0 + size.y * 0.05 && z > box.min.z + len * (L.cfg.walk?.tail ?? 0.3)) feet.push(z);
     }
   });
   if (feet.length < 8) return null;

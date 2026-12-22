@@ -80,6 +80,20 @@ async function prep(id, input) {
     const keep = new RegExp(cfg.keep_nodes);
     for (const n of doc.getRoot().listNodes()) if (n.getMesh() && !keep.test(n.getName())) n.setMesh(null);
   }
+  if (cfg.unskin) {
+    const root = doc.getRoot(), scene = root.listScenes()[0];
+    root.listAnimations().forEach((a) => a.dispose());
+    for (const n of root.listNodes()) {
+      const mesh = n.getMesh(); if (!mesh || !n.getSkin()) continue;
+      for (const pr of mesh.listPrimitives()) {
+        pr.listTargets().forEach((t) => pr.removeTarget(t));
+        pr.setAttribute('JOINTS_0', null); pr.setAttribute('WEIGHTS_0', null);
+      }
+      mesh.setWeights([]); n.setMesh(null); n.setSkin(null);
+      scene.addChild(doc.createNode(id).setMesh(mesh));
+    }
+    root.listSkins().forEach((s) => s.dispose());
+  }
   const before = countTris(doc);
   const skinned = doc.getRoot().listSkins().length > 0;
   // three.js non legge più KHR_materials_pbrSpecularGlossiness: conversione a metallic-roughness
