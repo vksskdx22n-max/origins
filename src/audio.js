@@ -44,7 +44,10 @@ export function buildMix(ctx, master, dest) {
   const wet = ctx.createGain();
   wet.gain.value = master.reverb_mix;
   const dry = ctx.createGain();
-  rev.connect(wet); wet.connect(comp); dry.connect(comp); comp.connect(out); out.connect(dest);
+  rev.connect(wet); wet.connect(comp); dry.connect(comp); comp.connect(out);
+  const lim = ctx.createDynamicsCompressor(), l = master.limiter;
+  lim.threshold.value = l.threshold; lim.knee.value = l.knee; lim.ratio.value = l.ratio; lim.attack.value = l.attack; lim.release.value = l.release;
+  out.connect(lim); lim.connect(dest);
   return { dry, rev, out, noise: noiseBuffer(ctx, 4, master.seed + 1) };
 }
 
@@ -83,7 +86,7 @@ function _schedule(ctx, mix, cues, offset, when, seedBase) {
     const end = c.start + c.dur;
     if (end <= offset) return;
     const s0 = T(c.start), s1 = T(end);
-    const rng = mulberry32(seedBase + ci * 1013);
+    const rng = mulberry32(seedBase + (c.idx ?? ci) * 1013);
 
     if (c.type === 'drone' || c.type === 'pad') {
       const g = ctx.createGain();
@@ -142,8 +145,9 @@ function _schedule(ctx, mix, cues, offset, when, seedBase) {
       g.gain.linearRampToValueAtTime(c.gain, s0 + 0.02);
       g.gain.exponentialRampToValueAtTime(0.0001, s1);
       const sh = ctx.createWaveShaper();
-      const curve = new Float32Array(256);
-      for (let i = 0; i < 256; i++) { const x = i / 128 - 1; curve[i] = Math.tanh(x * 2.2); }
+      g.gain.value = 0;
+      const curve = new Float32Array(257);
+      for (let i = 0; i < 257; i++) { const x = i / 128 - 1; curve[i] = Math.tanh(x * 2.2); }
       sh.curve = curve;
       o.connect(sh); sh.connect(g); route(g, 0.35);
       startAt(o, s0); o.stop(s1 + 0.1);
@@ -239,6 +243,9 @@ function _schedule(ctx, mix, cues, offset, when, seedBase) {
   return nodes;
 }
 
+// I suoni si creano poco prima che servano: programmare tutto il film insieme satura il thread audio.
+const LOOKAHEAD = 12, PUMP_MS = 1000;
+
 export class AudioEngine {
   constructor(data) {
     this.data = data;
@@ -255,7 +262,7 @@ export class AudioEngine {
   }
   allCues(timeline) {
     const cues = [];
-    timeline.segments.forEach((sg) => (sg.chapter.audio || []).forEach((c) => cues.push({ ...c, start: c.start + sg.start })));
+    timeline.segments.forEach((sg) => (sg.chapter.audio || []).forEach((c) => cues.push({ ...c, start: c.start + sg.start, idx: cues.length })));
     return cues;
   }
   play(timeline, offset) {
@@ -265,10 +272,23 @@ export class AudioEngine {
     const when = this.ctx.currentTime + 0.06;
     this.startCtx = when;
     this.startOffset = offset;
-    this.nodes = scheduleCues(this.ctx, this.mix, this.allCues(timeline), offset, when, this.data.audio_master.seed);
+    this.nodes = [];
+    this.pending = this.allCues(timeline).filter((c) => c.start + c.dur > offset).sort((a, b) => a.start - b.start);
+    this.pump();
+    this.timer = setInterval(() => this.pump(), PUMP_MS);
+  }
+  pump() {
+    const horizon = this.time() + LOOKAHEAD;
+    const due = [];
+    while (this.pending.length && this.pending[0].start <= horizon) due.push(this.pending.shift());
+    if (!due.length) return;
+    const nodes = scheduleCues(this.ctx, this.mix, due, this.startOffset, this.startCtx, this.data.audio_master.seed);
+    nodes.forEach((n) => { this.nodes.push(n); n.onended = () => { const i = this.nodes.indexOf(n); if (i >= 0) this.nodes.splice(i, 1); }; });
   }
   stop() {
-    (this.nodes || []).forEach((n) => { try { n.stop(); } catch (e) {} });
+    clearInterval(this.timer);
+    this.pending = [];
+    (this.nodes || []).forEach((n) => { n.onended = null; try { n.stop(); } catch (e) {} });
     this.nodes = [];
   }
   time() {
@@ -280,13 +300,21 @@ export class AudioEngine {
   }
 }
 
+// offline: il contesto si ferma ogni pochi secondi per creare solo i suoni imminenti
+export function scheduleProgressive(ctx, mix, cues, duration, seed, offset = 0) {
+  const list = cues.filter((c) => c.start + c.dur > offset).sort((a, b) => a.start - b.start);
+  const upTo = (t) => { const due = []; while (list.length && list[0].start <= offset + t + LOOKAHEAD) due.push(list.shift()); if (due.length) scheduleCues(ctx, mix, due, offset, 0, seed); };
+  upTo(0);
+  for (let t = 5; t < duration - 0.5; t += 5) ctx.suspend(t).then(() => { upTo(t); ctx.resume(); });
+}
+
 // render offline -> WAV PCM 16 bit
 export async function renderOffline(data, timeline, sampleRate = 48000) {
   const len = Math.ceil(timeline.duration * sampleRate);
   const ctx = new OfflineAudioContext(2, len, sampleRate);
   const mix = buildMix(ctx, data.audio_master, ctx.destination);
   const eng = new AudioEngine(data);
-  scheduleCues(ctx, mix, eng.allCues(timeline), 0, 0, data.audio_master.seed);
+  scheduleProgressive(ctx, mix, eng.allCues(timeline), timeline.duration, data.audio_master.seed);
   const buf = await ctx.startRendering();
   const L = buf.getChannelData(0), R = buf.getChannelData(1);
   const bytes = new Uint8Array(44 + len * 4);

@@ -8,7 +8,7 @@ import json, math, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-VERSION = "0.22"
+VERSION = "0.23"
 ROOT = Path(__file__).resolve().parent.parent
 
 # ---------------------------------------------------------------- utilità
@@ -333,7 +333,7 @@ SOURCES.update(ch8_cenozoic.SOURCES)
 SOURCES.update(ch9_human.SOURCES)
 
 AUDIO_MASTER = {"gain": 0.8, "reverb_seconds": 5.5, "reverb_decay": 2.6, "reverb_mix": 0.42,
-                "compressor": {"threshold": -18, "ratio": 3.5, "attack": 0.02, "release": 0.4},
+                "compressor": {"threshold": -18, "ratio": 3.5, "attack": 0.02, "release": 0.4}, "limiter": {"threshold": -5, "knee": 0, "ratio": 20, "attack": 0.002, "release": 0.15},
                 "seed": 777}
 
 # ---------------------------------------------------------------- piano del film
