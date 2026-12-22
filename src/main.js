@@ -77,14 +77,15 @@ function frameAt(t) {
   camera.position.y += (Math.sin(t * 37.7 + 2) + 0.5 * Math.sin(t * 19.3)) * sh;
   camera.lookAt(look);
   if (Math.abs(camera.fov - s.fov) > 1e-3) { camera.fov = s.fov; camera.updateProjectionMatrix(); }
+  const ts = loc.beat.scene_t0 != null ? loc.beat.scene_t0 + loc.inBeat : t; // tempo di scena
   const sc = scenes[loc.chapter.id];
-  sc.update(s, t, camera, renderer.getPixelRatio(), renderer.domElement.height);
+  sc.update(s, ts, camera, renderer.getPixelRatio(), renderer.domElement.height);
   post.setScene(sc.scene, !!sc.wantsAO);
   post.update(s, t, sc.gradeFog(s));
   const warm = sc.shadowPending?.();
   post.render();
   // la shadow map nasce al primo render: se mancava, si ripete il fotogramma (stesso t, risultato deterministico)
-  if (warm) { sc.update(s, t, camera, renderer.getPixelRatio(), renderer.domElement.height); post.render(); }
+  if (warm) { sc.update(s, ts, camera, renderer.getPixelRatio(), renderer.domElement.height); post.render(); }
   ui.update(t, s, loc);
 }
 

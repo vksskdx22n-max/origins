@@ -8,7 +8,7 @@ import json, math, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-VERSION = "0.23"
+VERSION = "0.24"
 ROOT = Path(__file__).resolve().parent.parent
 
 # ---------------------------------------------------------------- utilità
@@ -22,6 +22,8 @@ import ch7_impact  # noqa: E402
 import ch8_cenozoic  # noqa: E402
 import ch9_human  # noqa: E402
 import photos  # noqa: E402
+import montage  # noqa: E402
+import score  # noqa: E402
 import models  # noqa: E402
 import textures  # noqa: E402
 
@@ -282,39 +284,6 @@ SCENE = {"base_radius": 100.0, "seed": 4242, "group_size": 4, "cluster_spread": 
          "cmb_radius": 120.0, "cmb_noise_scale": 2.4, "cmb_rotation_speed": 0.03,
          "point_scale_ref": 60.0, "brightness_ref_particles": 90000, "brightness_exponent": 0.5, "point_ref_height": 900}
 
-# ---------------------------------------------------------------- audio cap.1
-# ancoraggio: [beat_id, offset_s]. Il builder converte in secondi assoluti.
-CH1_AUDIO = [
-    {"type": "drone", "at": ["titolo", 1.5], "dur": 22, "gain": 0.16, "attack": 6, "release": 3,
-     "freqs": chord("D1", "A1", "D2"), "detune": 6, "wave": "sine", "cutoff": [120, 400]},
-    {"type": "riser", "at": ["planck", 0.0], "dur": 9.4, "gain": 0.32, "f0": 40, "f1": 900, "q": 6},
-    {"type": "boom", "at": ["inflazione", 0.45], "dur": 7, "gain": 0.9, "f0": 90, "f1": 24},
-    {"type": "noise_swell", "at": ["inflazione", 0.4], "dur": 10, "gain": 0.45, "attack": 0.05, "release": 9,
-     "cutoff": [9000, 300]},
-    {"type": "drone", "at": ["inflazione", 2.0], "dur": 40, "gain": 0.12, "attack": 4, "release": 6,
-     "freqs": chord("D2", "A2", "D3", "E3"), "detune": 9, "wave": "sawtooth", "cutoff": [700, 260]},
-    {"type": "noise_swell", "at": ["plasma", 0.0], "dur": 16, "gain": 0.09, "attack": 4, "release": 4,
-     "cutoff": [1800, 900]},
-    {"type": "crackle", "at": ["adroni", 1.0], "dur": 12, "gain": 0.22, "density": [4, 40, 2]},
-    {"type": "pad", "at": ["adroni", 6.0], "dur": 30, "gain": 0.09, "attack": 7, "release": 7,
-     "freqs": chord("D3", "A3", "F4", "E4"), "cutoff": 1400},
-    {"type": "sparkle", "at": ["nucleosintesi", 2.0], "dur": 15, "gain": 0.07, "density": 3.5,
-     "scale": chord("D5", "E5", "F5", "A5", "C6", "D6", "E6", "A6")},
-    {"type": "drone", "at": ["nebbia", 0.0], "dur": 18, "gain": 0.12, "attack": 5, "release": 4,
-     "freqs": chord("D2", "A2", "C3"), "detune": 12, "wave": "sawtooth", "cutoff": [500, 220]},
-    {"type": "boom", "at": ["ricombinazione", 4.8], "dur": 5, "gain": 0.35, "f0": 70, "f1": 35},
-    {"type": "pad", "at": ["ricombinazione", 4.8], "dur": 32, "gain": 0.11, "attack": 3, "release": 9,
-     "freqs": chord("D3", "A3", "D4", "F#4", "A4"), "cutoff": 3200},
-    {"type": "sparkle", "at": ["ricombinazione", 5.0], "dur": 10, "gain": 0.05, "density": 6,
-     "scale": chord("D6", "F#6", "A6", "D7")},
-    {"type": "drone", "at": ["eta_oscure", 0.0], "dur": 36, "gain": 0.14, "attack": 6, "release": 4,
-     "freqs": chord("D1", "A1", "D2", "F2"), "detune": 4, "wave": "sine", "cutoff": [180, 320]},
-    {"type": "pulse", "at": ["scintilla", 0.0], "dur": 12, "gain": 0.12, "freq": hz("D2"), "bpm": [30, 92]},
-    {"type": "pad", "at": ["scintilla", 10.5], "dur": 9, "gain": 0.14, "attack": 0.4, "release": 6,
-     "freqs": chord("D3", "A3", "D4", "E4", "A4", "D5"), "cutoff": 5000},
-    {"type": "sparkle", "at": ["scintilla", 10.8], "dur": 5, "gain": 0.07, "density": 10,
-     "scale": chord("D6", "E6", "A6", "D7", "E7")},
-]
 DEFAULTS.update(ch2_stars.DEFAULTS)
 SOURCES.update(ch2_stars.SOURCES)
 DEFAULTS.update(ch3_fire.DEFAULTS)
@@ -332,7 +301,7 @@ DEFAULTS.update(ch9_human.DEFAULTS)
 SOURCES.update(ch8_cenozoic.SOURCES)
 SOURCES.update(ch9_human.SOURCES)
 
-AUDIO_MASTER = {"gain": 0.8, "reverb_seconds": 5.5, "reverb_decay": 2.6, "reverb_mix": 0.42,
+AUDIO_MASTER = {"gain": 0.8, "reverb_seconds": 3.2, "reverb_decay": 3.0, "reverb_mix": 0.3,
                 "compressor": {"threshold": -18, "ratio": 3.5, "attack": 0.02, "release": 0.4}, "limiter": {"threshold": -5, "knee": 0, "ratio": 20, "attack": 0.002, "release": 0.15},
                 "seed": 777}
 
@@ -360,13 +329,26 @@ def resolve_symbols(value):
              "SPARK_CAM_X": sx + 10, "SPARK_CAM_Y": sy + 4, "SPARK_CAM_Z": sz + 26}
     return round(table[value], 3)
 
-def compile_chapter(beats, audio, ch_id):
+EASE = {
+    "linear": lambda x: x, "inSine": lambda x: 1 - math.cos(x * math.pi / 2), "outSine": lambda x: math.sin(x * math.pi / 2),
+    "inOutSine": lambda x: -(math.cos(math.pi * x) - 1) / 2, "inQuad": lambda x: x * x, "outQuad": lambda x: 1 - (1 - x) ** 2,
+    "inCubic": lambda x: x ** 3, "outCubic": lambda x: 1 - (1 - x) ** 3,
+    "inOutCubic": lambda x: 4 * x ** 3 if x < 0.5 else 1 - (-2 * x + 2) ** 3 / 2,
+    "inExpo": lambda x: 0 if x == 0 else 2 ** (10 * x - 10), "outExpo": lambda x: 1 if x == 1 else 1 - 2 ** (-10 * x),
+}
+def value_at(frames, p):
+    i = max((k for k, f in enumerate(frames) if f[0] <= p), default=0)
+    if i >= len(frames) - 1: return frames[-1][1]
+    (p0, v0, _), (p1, v1, e) = frames[i], frames[i + 1]
+    return v1 if p1 <= p0 else v0 + (v1 - v0) * EASE[e](min(1, max(0, (p - p0) / (p1 - p0))))
+
+def compile_chapter(beats, ch_id):
     state = dict(DEFAULTS)
     t = 0.0
     out_beats = []
-    index = {}
+    pending = {}
     for b in beats:
-        tracks = {}
+        tracks, before = {}, dict(state)
         for key, kfs in b["keys"].items():
             if key not in DEFAULTS:
                 sys.exit(f"Parametro sconosciuto '{key}' nel beat {b['id']}")
@@ -375,41 +357,40 @@ def compile_chapter(beats, audio, ch_id):
                 frames.append([p, resolve_symbols(v), ease])
             frames.sort(key=lambda f: f[0])
             tracks[key] = frames
-            state[key] = frames[-1][1]
+            state[key] = value_at(frames, b["win"][1]) if b.get("win") and key not in montage.FIXED else frames[-1][1]
+        for key, v in b.get("local", {}).items(): state[key] = before[key] if v is None else resolve_symbols(v)
+        if b.get("skip"):  # scena tagliata: lascia solo in eredità il suo stato finale
+            pending.update({k: state[k] for k in tracks}); continue
         ob = {"id": b["id"], "start": round(t, 3), "dur": b["dur"],
               "date": b["date"], "certainty": b["certainty"],
               "caption": b["caption"], "deep": b.get("deep"),
               "sources": b.get("sources", []), "tracks": tracks,
               "caption_delay": b.get("caption_delay", 0.7),
               "title_card": b.get("title_card")}
-        index[b["id"]] = t
+        if b.get("win"): ob["win"] = b["win"]
+        if "scene_t0" in b: ob["scene_t0"] = b["scene_t0"]
+        ob["_pre"], ob["_end"] = dict(pending), {k: state[k] for k in tracks}
+        pending.clear()
         out_beats.append(ob)
         t += b["dur"]
     # stato iniziale del capitolo = DEFAULTS; ogni beat porta i valori di partenza
     snapshot = dict(DEFAULTS)
     for ob in out_beats:
+        snapshot.update(ob.pop("_pre"))
         ob["base"] = dict(snapshot)
-        for key, frames in ob["tracks"].items():
-            snapshot[key] = frames[-1][1]
-    cues = []
-    for c in audio:
-        beat_id, off = c["at"]
-        cc = {k: v for k, v in c.items() if k != "at"}
-        cc["start"] = round(index[beat_id] + off, 3)
-        cues.append(cc)
-    cues.sort(key=lambda c: c["start"])
-    return out_beats, cues, round(t, 3)
+        snapshot.update(ob.pop("_end"))
+    return out_beats, score.compose(ch_id, out_beats, t), round(t, 3)
 
 READY = {
-    "c1": {"beats": CH1_BEATS, "audio": CH1_AUDIO, "scene": "bigbang", "scene_cfg": None},
-    "c2": {"beats": ch2_stars.BEATS, "audio": ch2_stars.AUDIO, "scene": "stars", "scene_cfg": ch2_stars.SCENE},
-    "c3": {"beats": ch3_fire.BEATS, "audio": ch3_fire.AUDIO, "scene": "fire", "scene_cfg": ch3_fire.SCENE},
-    "c4": {"beats": ch4_life.BEATS, "audio": ch4_life.AUDIO, "scene": "life", "scene_cfg": ch4_life.SCENE},
-    "c5": {"beats": ch5_paleo.BEATS, "audio": ch5_paleo.AUDIO, "scene": "paleo", "scene_cfg": ch5_paleo.SCENE},
-    "c6": {"beats": ch6_meso.BEATS, "audio": ch6_meso.AUDIO, "scene": "meso", "scene_cfg": ch6_meso.SCENE},
-    "c7": {"beats": ch7_impact.BEATS, "audio": ch7_impact.AUDIO, "scene": "impact", "scene_cfg": ch7_impact.SCENE},
-    "c8": {"beats": ch8_cenozoic.BEATS, "audio": ch8_cenozoic.AUDIO, "scene": "cenozoic", "scene_cfg": ch8_cenozoic.SCENE},
-    "c9": {"beats": ch9_human.BEATS, "audio": ch9_human.AUDIO, "scene": "human", "scene_cfg": ch9_human.SCENE},
+    "c1": {"beats": CH1_BEATS, "scene": "bigbang", "scene_cfg": None},
+    "c2": {"beats": ch2_stars.BEATS, "scene": "stars", "scene_cfg": ch2_stars.SCENE},
+    "c3": {"beats": ch3_fire.BEATS, "scene": "fire", "scene_cfg": ch3_fire.SCENE},
+    "c4": {"beats": ch4_life.BEATS, "scene": "life", "scene_cfg": ch4_life.SCENE},
+    "c5": {"beats": ch5_paleo.BEATS, "scene": "paleo", "scene_cfg": ch5_paleo.SCENE},
+    "c6": {"beats": ch6_meso.BEATS, "scene": "meso", "scene_cfg": ch6_meso.SCENE},
+    "c7": {"beats": ch7_impact.BEATS, "scene": "impact", "scene_cfg": ch7_impact.SCENE},
+    "c8": {"beats": ch8_cenozoic.BEATS, "scene": "cenozoic", "scene_cfg": ch8_cenozoic.SCENE},
+    "c9": {"beats": ch9_human.BEATS, "scene": "human", "scene_cfg": ch9_human.SCENE},
 }
 
 def build():
@@ -418,7 +399,8 @@ def build():
         cc = dict(c)
         r = READY.get(c["id"])
         if r and c["status"] == "ready":
-            beats, cues, dur = compile_chapter(r["beats"], r["audio"], c["id"])
+            extra = {"plate": ch9_human.portrait, "keys": ch9_human.RECUT if c["id"] == "c9" else {}}
+            beats, cues, dur = compile_chapter(montage.apply(r["beats"], score.half_bar(c["id"]), extra), c["id"])
             cc.update({"duration_s": dur, "scene": r["scene"], "scene_cfg": r["scene_cfg"], "beats": beats, "audio": cues})
         else:
             cc["duration_s"] = c["plan_s"]

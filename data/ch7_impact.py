@@ -163,21 +163,3 @@ BEATS = [
                    cam(0.85, [0.6, 0.25, 3.6]), look(0.85, [0.2, -0.02, 0]))},
 ]
 
-AUDIO = [
-    {"type": "drone", "at": ["titolo7", 0.0], "dur": 24, "gain": 0.12, "attack": 4, "release": 3,
-     "freqs": chord("D2", "A2", "D#3"), "detune": 5, "wave": "sine", "cutoff": [260, 600]},
-    {"type": "pad", "at": ["ultimo_giorno", 0.0], "dur": 13, "gain": 0.08, "attack": 3, "release": 3,
-     "freqs": chord("D3", "A3", "F4"), "cutoff": 1800},
-    {"type": "riser", "at": ["arrivo", 2.0], "dur": 12.6, "gain": 0.3, "f0": 40, "f1": 700, "q": 6},
-    {"type": "boom", "at": ["impatto", 0.85], "dur": 9, "gain": 0.95, "f0": 80, "f1": 20},
-    {"type": "noise_swell", "at": ["impatto", 0.85], "dur": 12, "gain": 0.45, "attack": 0.05, "release": 9, "cutoff": [7000, 250]},
-    {"type": "crackle", "at": ["prime_ore", 1.0], "dur": 14, "gain": 0.2, "density": [8, 45, 12]},
-    {"type": "boom", "at": ["prime_ore", 1.8], "dur": 6, "gain": 0.55, "f0": 55, "f1": 28},
-    {"type": "noise_swell", "at": ["tsunami", 0.0], "dur": 15, "gain": 0.3, "attack": 10, "release": 3, "cutoff": [300, 2400]},
-    {"type": "drone", "at": ["buio", 0.0], "dur": 19, "gain": 0.13, "attack": 5, "release": 5,
-     "freqs": chord("D1", "A1", "D2", "F2"), "detune": 7, "wave": "sine", "cutoff": [200, 140]},
-    {"type": "pad", "at": ["chi_resta", 1.0], "dur": 14, "gain": 0.09, "attack": 5, "release": 4,
-     "freqs": chord("D3", "A3", "E4", "F#4"), "cutoff": 2600},
-    {"type": "pad", "at": ["traccia", 0.0], "dur": 14, "gain": 0.1, "attack": 3, "release": 6,
-     "freqs": chord("D3", "A3", "D4", "F#4"), "cutoff": 3000},
-]

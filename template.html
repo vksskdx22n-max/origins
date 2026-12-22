@@ -27,16 +27,20 @@
   /* data cosmica */
   #datebox { position: fixed; top: max(28px, env(safe-area-inset-top)); right: 36px; text-align: right; pointer-events: auto; opacity: 0; }
   #date-text { font-family: var(--serif); font-size: clamp(18px, 2.2vw, 32px); letter-spacing: .03em; text-shadow: 0 2px 14px #000; }
-  #date-badge { margin-top: 10px; }
+  #datebox::before { content: ''; position: absolute; z-index: -1; inset: -34px -70px -30px -90px; background: radial-gradient(ellipse closest-side at 58% 48%, rgba(0,0,0,.6), rgba(0,0,0,.3) 55%, transparent); }
+  #date-badge { margin-top: 10px; background: rgba(0,0,0,.55); }
+  #titlecard::before { content: ''; position: absolute; z-index: -1; left: 50%; top: 50%; width: 90vw; height: 64vh; transform: translate(-50%, -50%); background: radial-gradient(ellipse closest-side, rgba(0,0,0,.6), rgba(0,0,0,.3) 55%, transparent); }
   .badge { display: inline-block; font: 600 10px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; padding: 5px 8px; border-radius: 3px; border: 1px solid currentColor; vertical-align: middle; }
   .badge.hidden { display: none; }
   .b-misurato { color: #8fd3a8; } .b-modello { color: #8fb9e8; } .b-ipotesi { color: #e8a08f; } .b-stima { color: #e8d38f; } .b-artistico { color: #c9a8e8; }
 
   /* sottotitoli */
-  #caption::before { content: ''; position: absolute; left: -12%; right: -12%; top: -55%; bottom: -60%; z-index: -1; background: radial-gradient(ellipse closest-side at center, rgba(0,0,0,.5) 0%, rgba(0,0,0,.28) 50%, transparent 100%); }
-  #caption { isolation: isolate; position: fixed; left: 50%; bottom: 13vh; transform: translateX(-50%); width: min(980px, 86vw); text-align: center; pointer-events: none; opacity: 0; }
-  #cap-title { font: 600 clamp(11px, 1vw, 14px)/1 var(--sans); letter-spacing: .32em; text-transform: uppercase; color: var(--gold); margin-bottom: .9em; text-shadow: 0 1px 10px #000; }
-  #cap-text { font-family: var(--serif); font-size: clamp(17px, 1.75vw, 27px); line-height: 1.5; text-shadow: 0 2px 16px rgba(0,0,0,.95), 0 0 3px rgba(0,0,0,.8); }
+  #caption::before { content: ''; position: absolute; left: -12%; right: -12%; top: -55%; bottom: -60%; z-index: -1; background: radial-gradient(ellipse closest-side at center, rgba(0,0,0,.62) 0%, rgba(0,0,0,.36) 50%, transparent 100%); }
+  #caption { isolation: isolate; position: fixed; left: 50%; bottom: 11vh; transform: translateX(-50%); width: min(980px, 86vw); text-align: center; pointer-events: none; opacity: 0; }
+  #cap-title { font-family: var(--serif); font-size: clamp(26px, 3.5vw, 56px); line-height: 1.12; color: #ffe3b0; text-shadow: 0 2px 18px #000, 0 0 5px rgba(0,0,0,.9); }
+  #cap-sci { font-family: var(--serif); font-style: italic; font-size: clamp(15px, 1.5vw, 23px); line-height: 1.3; color: var(--ink); opacity: .85; margin-top: .25em; text-shadow: 0 2px 12px #000, 0 0 4px #000; }
+  #cap-sci:empty { display: none; }
+  #cap-text { font-family: var(--serif); font-size: clamp(17px, 1.75vw, 27px); line-height: 1.4; margin-top: .45em; text-shadow: 0 2px 16px rgba(0,0,0,.95), 0 0 3px rgba(0,0,0,.8); }
 
   /* marchio */
   #brand { position: fixed; top: max(28px, env(safe-area-inset-top)); left: 36px; font-family: var(--serif); letter-spacing: .32em; font-size: 15px; opacity: .75; }
@@ -100,7 +104,7 @@
 <div id="brand"></div>
 <div id="chapter-chip"></div>
 <div id="datebox"><div id="date-text"></div><span id="date-badge" class="badge hidden"></span></div>
-<div id="caption"><div id="cap-title"></div><div id="cap-text"></div></div>
+<div id="caption"><div id="cap-title"></div><div id="cap-sci"></div><div id="cap-text"></div></div>
 
 <div id="hud">
   <div id="tl-bar"></div>

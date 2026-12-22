@@ -51,6 +51,45 @@ export function buildMix(ctx, master, dest) {
   return { dry, rev, out, noise: noiseBuffer(ctx, 4, master.seed + 1) };
 }
 
+// ------------------------------------------------------------------ strumenti
+// ogni nota: inviluppo sul gain, una o più voci, spegnimento certo
+function voice(n, type, mul, amp, a, len, curve, detune = 0) {
+  const { ctx, t, f, out, startAt } = n;
+  const o = ctx.createOscillator(); o.type = type; o.frequency.value = f * mul; o.detune.value = detune;
+  const g = ctx.createGain(); g.gain.value = 0;
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(amp * n.v, t + a);
+  curve(g.gain, t, amp * n.v);
+  o.connect(g); g.connect(n.dest || out); startAt(o, t); o.stop(t + len);
+  return o;
+}
+const decay = (len) => (p, t) => p.exponentialRampToValueAtTime(0.0001, t + len);
+const hold = (d, r) => (p, t, pk) => { p.setValueAtTime(pk, t + Math.max(0.05, d)); p.linearRampToValueAtTime(0.0001, t + Math.max(0.05, d) + r); };
+function lowpass(n, fc) { const lp = n.ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = fc; lp.Q.value = 0.3; lp.connect(n.out); n.dest = lp; }
+function noiseHit(n, type, fc, q, amp, len) {
+  const s = n.ctx.createBufferSource(); s.buffer = n.mix.noise;
+  const b = n.ctx.createBiquadFilter(); b.type = type; b.frequency.value = fc; b.Q.value = q;
+  const g = n.ctx.createGain(); g.gain.value = 0; g.gain.setValueAtTime(amp * n.v, n.t); g.gain.exponentialRampToValueAtTime(0.0001, n.t + len);
+  s.connect(b); b.connect(g); g.connect(n.out); n.startAt(s, n.t, (n.t * 7.3) % 3); s.stop(n.t + len + 0.02);
+}
+const INSTRUMENTS = {
+  piano(n) { const L = Math.min(3.2, 1.1 + 420 / n.f); lowpass(n, 2400 + 3200 * n.v); voice(n, 'triangle', 1, 1, 0.006, L, decay(L)); voice(n, 'sine', 2.001, 0.35, 0.004, L * 0.6, decay(L * 0.6)); voice(n, 'sine', 4.01, 0.1, 0.003, 0.35, decay(0.35)); },
+  harp(n) { const L = 2.2; voice(n, 'triangle', 1, 0.95, 0.004, L, decay(L)); voice(n, 'sine', 2, 0.3, 0.003, 0.9, decay(0.9)); },
+  pluck(n) { lowpass(n, 2600); voice(n, 'sawtooth', 1, 0.42, 0.004, 0.9, decay(0.9)); voice(n, 'triangle', 1, 0.6, 0.004, 1.2, decay(1.2)); },
+  marimba(n) { voice(n, 'sine', 1, 1.15, 0.004, 0.8, decay(0.8)); voice(n, 'sine', 3.93, 0.28, 0.002, 0.16, decay(0.16)); },
+  kalimba(n) { voice(n, 'sine', 1, 0.9, 0.004, 1.5, decay(1.5)); voice(n, 'triangle', 2, 0.16, 0.003, 0.6, decay(0.6)); voice(n, 'sine', 5.4, 0.12, 0.002, 0.18, decay(0.18)); },
+  strings(n) { lowpass(n, 2800); const a = Math.min(0.45, n.d * 0.3), r = 0.7; [-7, 6].forEach((c) => voice(n, 'sawtooth', 1, 0.5, a, n.d + r + 0.05, hold(n.d, r), c)); },
+  horn(n) { lowpass(n, 1900); const a = Math.min(0.09, n.d * 0.3), r = 0.3; voice(n, 'sawtooth', 1, 0.55, a, n.d + r + 0.05, hold(n.d, r), 3); voice(n, 'triangle', 1, 0.5, a, n.d + r + 0.05, hold(n.d, r), -3); },
+  flute(n) {
+    const a = Math.min(0.08, n.d * 0.3), r = 0.25, len = n.d + r + 0.05;
+    const o = voice(n, 'triangle', 1, 0.75, a, len, hold(n.d, r)); voice(n, 'sine', 2, 0.14, a, len, hold(n.d, r));
+    const l = n.ctx.createOscillator(), lg = n.ctx.createGain(); l.frequency.value = 5.1; lg.gain.value = 0;
+    lg.gain.setValueAtTime(0, n.t + 0.2); lg.gain.linearRampToValueAtTime(9, n.t + 0.6); l.connect(lg); lg.connect(o.detune); n.startAt(l, n.t); l.stop(n.t + len);
+  },
+  bass(n) { const r = 0.2; voice(n, 'triangle', 1, 0.9, 0.012, n.d + r + 0.05, hold(n.d * 0.7, n.d * 0.3 + r)); voice(n, 'sine', 2, 0.35, 0.01, n.d, decay(n.d)); },
+  drum(n) { const o = voice(n, 'sine', 1, 1, 0.003, 0.32, decay(0.3)); o.frequency.setValueAtTime(n.f * 2.4, n.t); o.frequency.exponentialRampToValueAtTime(n.f, n.t + 0.09); noiseHit(n, 'bandpass', 900, 0.8, 0.25, 0.05); },
+  shaker(n) { noiseHit(n, 'highpass', 5200, 0.5, 0.9, 0.055); },
+};
+
 // offset = tempo del film da cui parte la riproduzione; when = tempo del contesto corrispondente
 export function scheduleCues(ctx, mix, cues, offset, when, seedBase) {
   // dopo un salto, gli eventi già trascorsi avrebbero tempi negativi: li si porta a 'adesso'
@@ -195,6 +234,13 @@ function _schedule(ctx, mix, cues, offset, when, seedBase) {
       }
     }
 
+    else if (c.type === 'notes') {
+      const bus = ctx.createGain(); bus.gain.value = c.gain;
+      const p = panner(c.pan || 0); bus.connect(p); route(p, c.send);
+      const play = INSTRUMENTS[c.inst];
+      c.notes.forEach(([f, off, d, v]) => { if (c.start + off + 0.05 >= offset) play({ ctx, mix, out: bus, f, t: T(c.start + off), d, v, startAt }); });
+    }
+
     else if (c.type === 'melody') {
       // leitmotiv: triangolo + sinusoide all'ottava inferiore, molto riverbero
       const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = c.cutoff || 2400;
@@ -244,7 +290,7 @@ function _schedule(ctx, mix, cues, offset, when, seedBase) {
 }
 
 // I suoni si creano poco prima che servano: programmare tutto il film insieme satura il thread audio.
-const LOOKAHEAD = 12, PUMP_MS = 1000;
+const LOOKAHEAD = 4, PUMP_MS = 500;
 
 export class AudioEngine {
   constructor(data) {
@@ -305,7 +351,7 @@ export function scheduleProgressive(ctx, mix, cues, duration, seed, offset = 0) 
   const list = cues.filter((c) => c.start + c.dur > offset).sort((a, b) => a.start - b.start);
   const upTo = (t) => { const due = []; while (list.length && list[0].start <= offset + t + LOOKAHEAD) due.push(list.shift()); if (due.length) scheduleCues(ctx, mix, due, offset, 0, seed); };
   upTo(0);
-  for (let t = 5; t < duration - 0.5; t += 5) ctx.suspend(t).then(() => { upTo(t); ctx.resume(); });
+  for (let t = 2; t < duration - 0.5; t += 2) ctx.suspend(t).then(() => { upTo(t); ctx.resume(); });
 }
 
 // render offline -> WAV PCM 16 bit

@@ -170,13 +170,14 @@ export class UI {
       $('#titlecard').classList.toggle('chapter', !!tc);
     }
     // sottotitolo con dissolvenze calcolate dal tempo
-    const fadeIn = 1.2, fadeOut = 0.9, delay = b.caption_delay;
+    const fadeIn = 0.7, fadeOut = 0.5, delay = b.caption_delay;
     const x = loc.inBeat;
     let op = 0;
-    if (b.caption) op = Math.min(1, Math.max(0, (x - delay) / fadeIn)) * Math.min(1, Math.max(0, (b.dur - x - 0.3) / fadeOut));
+    if (b.caption) op = Math.min(1, Math.max(0, (x - delay) / fadeIn)) * Math.min(1, Math.max(0, (b.dur - x - 0.2) / fadeOut));
     if (this.lastBeat !== b.id) {
       this.lastBeat = b.id;
       $('#cap-title').textContent = b.caption ? b.caption.title : '';
+      $('#cap-sci').textContent = (b.caption && b.caption.sci) || '';
       $('#cap-text').textContent = b.caption ? b.caption.text : '';
       const cert = b.certainty ? this.d.certainty[b.certainty] : null;
       $('#date-text').textContent = b.date || '';

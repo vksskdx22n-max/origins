@@ -201,37 +201,5 @@ BEATS = [
                    cam(1.0, [0, 22, 30]), look(1.0, [0, 30, -40]), fade_out(0.82))},
 ]
 
-AUDIO = [
-    {"type": "drone", "at": ["titolo4", 0.0], "dur": 26, "gain": 0.14, "attack": 5, "release": 4,
-     "freqs": chord("D1", "A1", "D2"), "detune": 5, "wave": "sine", "cutoff": [160, 260]},
-    {"type": "noise_swell", "at": ["titolo4", 0.5], "dur": 24.5, "gain": 0.1, "attack": 5, "release": 4, "cutoff": [180, 320]},
-    {"type": "crackle", "at": ["abisso", 0.0], "dur": 16, "gain": 0.08, "density": [5, 8, 5]},
-    {"type": "pad", "at": ["chimica", 0.5], "dur": 16, "gain": 0.08, "attack": 5, "release": 4,
-     "freqs": chord("D3", "A3", "E4"), "cutoff": 1600},
-    {"type": "sparkle", "at": ["chimica", 1.0], "dur": 15, "gain": 0.05, "density": 5, "scale": chord("D5", "E5", "A5", "D6", "E6")},
-    # nascita del leitmotiv con la prima cellula
-    {"type": "melody", "at": ["prima_cellula", 1.5], "gain": 0.16, "notes": LEIT, "cutoff": 2400},
-    {"type": "pad", "at": ["prima_cellula", 0.0], "dur": 32, "gain": 0.1, "attack": 6, "release": 6,
-     "freqs": chord("D3", "A3", "D4", "F4"), "cutoff": 2200},
-    {"type": "noise_swell", "at": ["tappeti", 0.0], "dur": 32, "gain": 0.06, "attack": 4, "release": 4, "cutoff": [900, 1400]},
-    {"type": "sparkle", "at": ["fotosintesi", 2.0], "dur": 14, "gain": 0.05, "density": 6, "scale": chord("A5", "D6", "E6", "A6", "D7")},
-    {"type": "pad", "at": ["ossidazione", 0.0], "dur": 16, "gain": 0.11, "attack": 4, "release": 5,
-     "freqs": chord("D3", "A3", "D4", "F#4", "A4"), "cutoff": 3000},
-    {"type": "drone", "at": ["ossidazione", 0.0], "dur": 16, "gain": 0.08, "attack": 3, "release": 4,
-     "freqs": chord("D2", "A2"), "detune": 6, "wave": "sine", "cutoff": [300, 500]},
-    {"type": "melody", "at": ["eucarioti", 2.0], "gain": 0.12, "notes": LEIT[:5], "cutoff": 2000},
-    {"type": "pad", "at": ["eucarioti", 0.0], "dur": 16, "gain": 0.09, "attack": 4, "release": 5,
-     "freqs": chord("D3", "F3", "A3", "E4"), "cutoff": 1800},
-    {"type": "drone", "at": ["palla_di_neve", 0.0], "dur": 15, "gain": 0.13, "attack": 3, "release": 4,
-     "freqs": chord("D2", "A2", "E3"), "detune": 3, "wave": "sine", "cutoff": [900, 400]},
-    {"type": "noise_swell", "at": ["palla_di_neve", 0.0], "dur": 15, "gain": 0.12, "attack": 4, "release": 4, "cutoff": [2500, 1200]},
-    {"type": "melody", "at": ["ediacara", 3.0], "gain": 0.15, "notes": LEIT, "cutoff": 2800},
-    {"type": "pad", "at": ["ediacara", 0.0], "dur": 30, "gain": 0.11, "attack": 5, "release": 8,
-     "freqs": chord("D3", "A3", "D4", "E4", "A4"), "cutoff": 3200},
-    {"type": "sparkle", "at": ["fine4", 2.0], "dur": 9, "gain": 0.05, "density": 4, "scale": chord("D6", "E6", "A6", "D7")},
-]
 
 # durata dei cue melodici = fine dell'ultima nota + coda di riverbero
-for _c in AUDIO:
-    if _c["type"] == "melody":
-        _c["dur"] = round(max(n[1] + n[2] for n in _c["notes"]) + 3.0, 2)

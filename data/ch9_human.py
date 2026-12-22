@@ -159,8 +159,8 @@ BEATS = [
      "sources": ["ferring2011", "hublin2017"],
      "keys": merge(k0(h_set=1, h_chimp=0, h_homo=0, h_camp=0, h_fire=0, h_night=0, h_gvis=1, fov=32), BLOOM_GLOBE, {"drift": [[0.0, 0.02, "linear"]]}, cut([0, 0, 4.6], [0, -0.28, 0]), cam(1.0, [0, 0, 4.2]),
                    {"h_lat": [[0.0, 8, "linear"], [0.4, 24, "inOutSine"], [0.75, 22, "inOutSine"], [1.0, 14, "inOutSine"]],
-                    "h_lon": [[0.0, 22, "linear"], [0.42, 78, "inOutSine"], [0.68, 112, "inOutSine"], [1.0, 262, "inOutSine"]],
-                    "h_route0": ramp(0.08, 0.42, 0, 1, "inOutSine"), "h_route1": ramp(0.45, 0.98, 0, 1, "inOutSine")}, fades())},
+                    "h_lon": [[0.0, 22, "linear"], [0.42, 78, "inOutSine"], [0.6, 108, "inOutSine"], [0.88, 262, "inOutSine"], [1.0, 266, "linear"]],
+                    "h_route0": ramp(0.08, 0.42, 0, 1, "inOutSine"), "h_route1": ramp(0.42, 0.93, 0, 1, "inOutSine")}, fades())},
 
     {"id": "altri_umani", "dur": 24, "date": "fino a ~40.000 anni fa", "certainty": "modello",
      "caption": {"title": "Non eravamo soli",
@@ -210,29 +210,10 @@ for b in BEATS:  # caption_delay va sul beat, non nella didascalia
     if b["caption"] and "caption_delay" in b["caption"]:
         b["caption_delay"] = b["caption"].pop("caption_delay")
 
-AUDIO = [
-    {"type": "drone", "at": ["titolo9", 0.0], "dur": 28, "gain": 0.11, "attack": 5, "release": 6, "freqs": chord("D2", "A2", "D3"), "detune": 6, "wave": "sine", "cutoff": [220, 800]},
-    {"type": "pad", "at": ["antenato", 1.0], "dur": 30, "gain": 0.09, "attack": 5, "release": 6, "freqs": chord("D3", "A3", "C4", "F4"), "cutoff": 2200},
-    {"type": "noise_swell", "at": ["antenato", 0.0], "dur": 31, "gain": 0.05, "attack": 5, "release": 6, "cutoff": [500, 1100]},
-    {"type": "pulse", "at": ["laetoli", 1.0], "dur": 16, "gain": 0.09, "freq": hz("D2"), "bpm": [48, 56]},
-    {"type": "pad", "at": ["laetoli", 0.0], "dur": 33, "gain": 0.09, "attack": 4, "release": 6, "freqs": chord("A2", "E3", "A3", "C4"), "cutoff": 2200},
-    {"type": "crackle", "at": ["pietra", 2.0], "dur": 11, "gain": 0.12, "attack": 1, "release": 2, "density": [1, 3, 1]},
-    {"type": "drone", "at": ["pietra", 0.0], "dur": 34, "gain": 0.1, "attack": 5, "release": 6, "freqs": chord("G1", "D2", "G2"), "detune": 7, "wave": "sine", "cutoff": [240, 700]},
-    {"type": "pulse", "at": ["erectus_cammina", 1.0], "dur": 16, "gain": 0.1, "freq": hz("G1"), "bpm": [66, 72]},
-    {"type": "pad", "at": ["erectus_cammina", 0.0], "dur": 30, "gain": 0.1, "attack": 4, "release": 5, "freqs": chord("G2", "D3", "A#3", "D4"), "cutoff": 2600},
-    {"type": "crackle", "at": ["fuoco", 0.5], "dur": 19, "gain": 0.22, "attack": 2, "release": 3, "density": [6, 14, 7]},
-    {"type": "noise_swell", "at": ["fuoco", 0.0], "dur": 20, "gain": 0.07, "attack": 3, "release": 4, "cutoff": [200, 500]},
-    {"type": "pad", "at": ["fuoco", 2.0], "dur": 18, "gain": 0.08, "attack": 5, "release": 5, "freqs": chord("A#2", "F3", "D4"), "cutoff": 1800},
-    {"type": "pad", "at": ["fuori_africa", 0.0], "dur": 25, "gain": 0.11, "attack": 5, "release": 5, "freqs": chord("D3", "A3", "D4", "E4"), "cutoff": 3000},
-    {"type": "drone", "at": ["fuori_africa", 0.0], "dur": 25, "gain": 0.1, "attack": 5, "release": 5, "freqs": chord("D2", "A2"), "detune": 6, "wave": "sine", "cutoff": [300, 900]},
-    {"type": "pad", "at": ["altri_umani", 0.0], "dur": 40, "gain": 0.09, "attack": 5, "release": 6, "freqs": chord("A#2", "F3", "A3", "D4"), "cutoff": 2200},
-    {"type": "drone", "at": ["arte", 0.0], "dur": 26, "gain": 0.1, "attack": 5, "release": 5, "freqs": chord("D2", "A2", "F3"), "detune": 8, "wave": "sine", "cutoff": [220, 700]},
-    {"type": "crackle", "at": ["arte", 1.0], "dur": 23, "gain": 0.09, "attack": 3, "release": 3, "density": [3, 8, 4]},
-    {"type": "melody", "at": ["arte", 4.0], "dur": 20, "gain": 0.1, "notes": melody(LEITMOTIF, 48)},
-    {"type": "sparkle", "at": ["luci", 3.0], "dur": 14, "gain": 0.07, "attack": 4, "release": 4, "density": 5, "scale": chord("D5", "G5", "A5", "B5", "D6")},
-    {"type": "pad", "at": ["luci", 0.0], "dur": 38, "gain": 0.1, "attack": 5, "release": 6, "freqs": chord("G2", "D3", "B3", "D4"), "cutoff": 2800},
-    {"type": "pulse", "at": ["due_impronte", 1.0], "dur": 18, "gain": 0.09, "freq": hz("D2"), "bpm": [54, 60]},
-    {"type": "pad", "at": ["noi", 0.0], "dur": 30, "gain": 0.12, "attack": 6, "release": 9, "freqs": chord("D3", "A3", "D4", "F#4", "A4"), "cutoff": 3400},
-    {"type": "drone", "at": ["noi", 0.0], "dur": 30, "gain": 0.11, "attack": 6, "release": 9, "freqs": chord("D2", "A2", "D3"), "detune": 5, "wave": "sine", "cutoff": [300, 1000]},
-    {"type": "melody", "at": ["noi", 6.0], "dur": 22, "gain": 0.12, "notes": melody([(n.replace("F", "F#") if n.startswith("F") else n, b, d) for n, b, d in LEITMOTIF], 46)},
-]
+# ---- montaggio breve (montage.py)
+def portrait(pid):
+    return plate(pid, 1.0, 1.1)
+RECUT = {
+    # solo la metà alta della pietra: sotto ci sono le etichette ottocentesche del museo
+    "pietra": {"h_zoom": [[0.0, 2.0, "linear"], [1.0, 2.15, "linear"]], "h_px": [[0.0, -0.15, "linear"], [1.0, -0.15, "linear"]], "h_py": [[0.0, -0.4, "linear"], [1.0, -0.4, "linear"]]},
+}

@@ -215,39 +215,4 @@ BEATS = [
                    cam(1.0, [0, 3, -3]), look(1.0, [0, 4, 40]), {"fade": [[0.0, 1, "linear"], [0.12, 0, "inOutSine"], [0.85, 0, "linear"], [1.0, 1, "inSine"]]})},
 ]
 
-AUDIO = [
-    {"type": "drone", "at": ["titolo5", 0.0], "dur": 25, "gain": 0.12, "attack": 5, "release": 4,
-     "freqs": chord("D2", "A2", "D3"), "detune": 5, "wave": "sine", "cutoff": [300, 600]},
-    {"type": "noise_swell", "at": ["titolo5", 0.0], "dur": 40, "gain": 0.06, "attack": 5, "release": 5, "cutoff": [800, 1200]},
-    {"type": "pad", "at": ["cambriano", 0.0], "dur": 32, "gain": 0.1, "attack": 5, "release": 6,
-     "freqs": chord("D3", "A3", "E4", "A4"), "cutoff": 2400},
-    {"type": "sparkle", "at": ["cambriano", 2.0], "dur": 14, "gain": 0.04, "density": 4, "scale": chord("D5", "E5", "A5", "B5", "D6")},
-    {"type": "pulse", "at": ["predatori", 3.0], "dur": 10, "gain": 0.09, "freq": chord("D2")[0], "bpm": [50, 72]},
-    {"type": "noise_swell", "at": ["prime_piante", 0.0], "dur": 14, "gain": 0.06, "attack": 4, "release": 3, "cutoff": [1200, 2200]},
-    {"type": "pad", "at": ["prime_piante", 0.5], "dur": 14, "gain": 0.09, "attack": 4, "release": 4,
-     "freqs": chord("D3", "A3", "D4", "F#4"), "cutoff": 2600},
-    {"type": "drone", "at": ["pesci", 0.0], "dur": 16, "gain": 0.12, "attack": 3, "release": 3,
-     "freqs": chord("D2", "A2", "C3"), "detune": 7, "wave": "sawtooth", "cutoff": [500, 900]},
-    {"type": "melody", "at": ["tiktaalik", 1.5], "gain": 0.15, "notes": LEIT, "cutoff": 2600},
-    {"type": "pad", "at": ["tiktaalik", 0.0], "dur": 16, "gain": 0.1, "attack": 4, "release": 5,
-     "freqs": chord("D3", "A3", "D4", "F4", "A4"), "cutoff": 2600},
-    {"type": "noise_swell", "at": ["foreste", 0.0], "dur": 30, "gain": 0.08, "attack": 4, "release": 4, "cutoff": [600, 900]},
-    {"type": "pad", "at": ["foreste", 0.0], "dur": 30, "gain": 0.1, "attack": 5, "release": 6,
-     "freqs": chord("D3", "G3", "A3", "D4", "E4"), "cutoff": 2000},
-    {"type": "crackle", "at": ["meganeura", 1.0], "dur": 12, "gain": 0.05, "density": [10, 25, 10]},
-    {"type": "drone", "at": ["pangea", 0.0], "dur": 14, "gain": 0.1, "attack": 4, "release": 3,
-     "freqs": chord("D2", "A2", "D3"), "detune": 4, "wave": "sine", "cutoff": [400, 700]},
-    {"type": "noise_swell", "at": ["permiano", 0.0], "dur": 14, "gain": 0.09, "attack": 3, "release": 3, "cutoff": [1500, 800]},
-    {"type": "pad", "at": ["permiano", 1.0], "dur": 13, "gain": 0.08, "attack": 4, "release": 4,
-     "freqs": chord("D3", "A3", "C4", "E4"), "cutoff": 1800},
-    {"type": "drone", "at": ["grande_morte", 0.0], "dur": 30, "gain": 0.15, "attack": 4, "release": 6,
-     "freqs": chord("D1", "A1", "D2", "D#2"), "detune": 14, "wave": "sawtooth", "cutoff": [300, 160]},
-    {"type": "boom", "at": ["grande_morte", 3.0], "dur": 6, "gain": 0.4, "f0": 55, "f1": 22},
-    {"type": "boom", "at": ["grande_morte", 7.5], "dur": 6, "gain": 0.35, "f0": 50, "f1": 22},
-    {"type": "noise_swell", "at": ["grande_morte", 2.0], "dur": 28, "gain": 0.12, "attack": 6, "release": 5, "cutoff": [400, 250]},
-    {"type": "melody", "at": ["fine5", 4.0], "gain": 0.09, "notes": LEIT[:3], "cutoff": 1600},
-]
 
-for _c in AUDIO:
-    if _c["type"] == "melody":
-        _c["dur"] = round(max(n[1] + n[2] for n in _c["notes"]) + 3.0, 2)

@@ -149,21 +149,3 @@ BEATS = [
                    cam(1.0, [SX + 0.3, 0.7, SZ + 0.6]), fades(0.1, 0.9))},
 ]
 
-AUDIO = [
-    {"type": "drone", "at": ["titolo8", 0.0], "dur": 24, "gain": 0.11, "attack": 5, "release": 5,
-     "freqs": chord("D2", "A2", "E3"), "detune": 6, "wave": "sine", "cutoff": [220, 700]},
-    {"type": "pad", "at": ["rinascita", 1.0], "dur": 24, "gain": 0.09, "attack": 5, "release": 5,
-     "freqs": chord("D3", "A3", "F#4", "A4"), "cutoff": 2400},
-    {"type": "sparkle", "at": ["serra", 1.0], "dur": 12, "gain": 0.04, "density": 3,
-     "scale": chord("D5", "E5", "F#5", "A5", "B5", "D6")},
-    {"type": "drone", "at": ["balene", 0.0], "dur": 17, "gain": 0.13, "attack": 4, "release": 4,
-     "freqs": chord("D2", "A2", "C3"), "detune": 9, "wave": "sine", "cutoff": [350, 200]},
-    {"type": "pad", "at": ["giganti_nuovi", 0.0], "dur": 15, "gain": 0.09, "attack": 3, "release": 4,
-     "freqs": chord("G2", "D3", "B3", "D4"), "cutoff": 2200},
-    {"type": "noise_swell", "at": ["ghiacci", 0.0], "dur": 16, "gain": 0.12, "attack": 6, "release": 5, "cutoff": [500, 1600]},
-    {"type": "pad", "at": ["ghiacci", 1.0], "dur": 15, "gain": 0.07, "attack": 5, "release": 5,
-     "freqs": chord("A2", "E3", "C4", "B4"), "cutoff": 1800},
-    {"type": "pulse", "at": ["in_piedi", 1.0], "dur": 13, "gain": 0.1, "freq": hz("D2"), "bpm": [44, 66]},
-    {"type": "pad", "at": ["in_piedi", 4.0], "dur": 12, "gain": 0.11, "attack": 4, "release": 6,
-     "freqs": chord("D3", "A3", "D4", "F#4", "A4"), "cutoff": 3400},
-]

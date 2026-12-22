@@ -55,7 +55,9 @@ export class Timeline {
   state(t) {
     const loc = this.locate(t);
     const s = Object.assign({}, loc.beat.base);
-    for (const [k, frames] of Object.entries(loc.beat.tracks)) s[k] = evalFrames(frames, loc.p);
+    // 'win': si mostra solo una parte del movimento, alla velocità originale (non vale per dissolvenze e titoli)
+    const w = loc.beat.win, pw = w ? w[0] + (w[1] - w[0]) * loc.p : loc.p;
+    for (const [k, frames] of Object.entries(loc.beat.tracks)) s[k] = evalFrames(frames, k === 'fade' || k === 'title' ? loc.p : pw);
     s.jitter_phase = this.integral('jitter_speed', t);
     return { s, loc };
   }
