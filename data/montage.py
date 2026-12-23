@@ -104,7 +104,7 @@ M = {
  "erectus_cammina": S(7, "w", "Homo erectus", None, "Gambe lunghe, passo come il nostro.", at=0.3),
  "erectus_volto": S(6, title="Il ragazzo del Turkana", sci="Homo erectus · ricostruzione", text="Morì giovane, vicino a un lago."),
  "fuoco": S(7, "w", "Il fuoco", None, "Cuoce, scalda, protegge. E allunga il giorno."),
- "fiume": S(16, title="Torniamo subito", text="Detto circa 780.000 anni fa. Le donne li aspettano ancora."),
+ "fiume": S(20, title="Torniamo subito", text="Detto circa 780.000 anni fa. Le donne li aspettano ancora."),
  "fuori_africa": S(10, title="Fuori dall'Africa", text="A piedi, una generazione dopo l'altra, fino in capo al mondo."),
  "neander": S(5, title="Neanderthal", sci="Homo neanderthalensis · ricostruzione", text="Lo abbiamo incontrato.", new="altri_umani", plate="neander", date="fino a ~40.000 anni fa, Europa e Asia"),
  "flores": S(5, title="L'uomo di Flores", sci="Homo floresiensis · ricostruzione", text="Alto circa un metro.", new="altri_umani", plate="flores", date="~100.000–60.000 anni fa, Indonesia"),

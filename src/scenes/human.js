@@ -110,7 +110,7 @@ export class HumanScene {
     G.userData.stand = (name, u, k) => { G.userData.pose(name, u); legs.forEach((o) => o.quaternion.slerp(I, k)); if (G.userData.hips) { G.userData.hips.position.y += (G.userData.restY - G.userData.hips.position.y) * k; G.userData.hips.quaternion.slerp(I, k * 0.6); } G.userData.head?.quaternion.copy(headRest).multiply(gz); };
     G.userData.bones = {}; rig.traverse((o) => { if (o.isBone) G.userData.bones[o.name] = o; });
     // passo che si ferma: k = 0 cammina, k = 1 in piedi
-    G.userData.walkStill = (name, u, k) => { G.userData.pose(name, u); legs.forEach((o) => o.quaternion.slerp(I, k)); const h = G.userData.hips; if (h) { h.position.y += (G.userData.restY - h.position.y) * k; h.quaternion.slerp(I, k * 0.6); } G.userData.head?.quaternion.copy(headRest); };
+    G.userData.walkStill = (name, u, k) => { if (cur) { cur.stop(); cur.play(); } G.userData.pose(name, u); legs.forEach((o) => o.quaternion.slerp(I, k)); const h = G.userData.hips; if (h) { h.position.y += (G.userData.restY - h.position.y) * k; h.quaternion.slerp(I, k * 0.6); } G.userData.head?.quaternion.copy(headRest); };
     G.userData.phase = i * 0.37;
     this.sets[0].add(G); return G;
   }
@@ -259,8 +259,8 @@ export class HumanScene {
     // Homo erectus: in cammino oppure attorno al fuoco
     const hc = this.cfg.homo, F = this.cfg.camp, camp = s.h_camp > 0.5, riv = s.h_riv > 0.5;
     this.river.group.visible = riv; this.grass.visible = !riv; this.cast.forEach((g) => { g.visible = false; });
-    const sh = this.sun.shadow.camera, half = riv ? 12 : 7; if (sh.right !== half) { Object.assign(sh, { left: -half, right: half, top: riv ? 10 : 6, bottom: riv ? -10 : -6 }); sh.updateProjectionMatrix(); }
-    if (riv) { this.sun.position.set(-1, 0.6, -5).addScaledVector(sd, 30); this.sun.target.position.set(-1, 0.6, -5); this.river.wU.uDens.value = S.fog.density; actRiver(this.river, this.cast, hc.scale, hc.cycle_m, s.h_rt, t); }
+    const sh = this.sun.shadow.camera, half = riv ? 16 : 7; if (sh.right !== half) { Object.assign(sh, { left: -half, right: half, top: riv ? 10 : 6, bottom: riv ? -10 : -6 }); sh.updateProjectionMatrix(); }
+    if (riv) { this.sun.position.set(1.5, 0.6, -5).addScaledVector(sd, 30); this.sun.target.position.set(1.5, 0.6, -5); this.river.wU.uDens.value = S.fog.density; actRiver(this.river, this.cast, hc.scale, hc.cycle_m, s.h_rt, t); }
     this.homos.forEach((g, k) => {
       g.visible = !riv && (camp || s.h_homo > 0.5); if (!g.visible) return;
       if (camp) { const [an, d, sz, u] = F.people[k], q = an * Math.PI / 180, x = F.at[0] + Math.cos(q) * d, z = F.at[1] + Math.sin(q) * d; g.scale.setScalar(hc.scale * sz); g.position.set(x, 0, z); g.rotation.y = Math.atan2(F.at[0] - x, F.at[1] - z) + Math.sin(t * 0.21 + k) * 0.05; g.userData.stand('Walk', u + Math.sin(t * 0.5 + k * 2) * 0.012, F.stand); return; }

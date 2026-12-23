@@ -11,7 +11,7 @@ const vn = (x, y, z) => { const i = Math.floor(x), j = Math.floor(y), k = Math.f
   return l(l(l(hs(i, j, k), hs(i + 1, j, k), u), l(hs(i, j + 1, k), hs(i + 1, j + 1, k), u), v), l(l(hs(i, j, k + 1), hs(i + 1, j, k + 1), u), l(hs(i, j + 1, k + 1), hs(i + 1, j + 1, k + 1), u), v), w); };
 const fb = (x, y, z) => 0.55 * vn(x, y, z) + 0.28 * vn(x * 2.1, y * 2.1, z * 2.1) + 0.17 * vn(x * 4.3, y * 4.3, z * 4.3);
 
-export const riverX = (z) => 4.3 + 0.9 * Math.sin(z * 0.17 + 1.1);
+export const riverX = (z) => 9.4 + 0.9 * Math.sin(z * 0.17 + 1.1);
 const MOUTH = { x: -4.3, rx: 1.45, ry: 2.35 }, WALL = -6.8;
 
 function rockMaterial() {
@@ -72,7 +72,7 @@ export class RiverSet {
     for (let i = 0; i < 90; i++) { const x = -15 + r() * 15, z = -6.4 + r() * 1.3 - Math.pow(ss(-3, -0.4, x), 2) * 2.5; if (Math.abs(x - MOUTH.x) < 1.7) continue; put(x, z, 0.06 + Math.pow(r(), 3) * 0.3); }
     // sassi delle rive
     for (let i = 0; i < 420; i++) { const z = 6 - Math.pow(r(), 1.4) * 40, side = r() < 0.5 ? -1 : 1, x = riverX(z) + side * (2.05 + (r() - 0.35) * 0.55); put(x, z, 0.05 + Math.pow(r(), 3) * 0.24, -0.03); }
-    put(3.0, -0.8, 0.42); put(2.6, -7.6, 0.55); put(5.9, -4.0, 0.36, -0.08); put(4.9, -10.5, 0.5, -0.1);
+    put(8.1, -0.8, 0.42); put(7.6, -8.2, 0.55); put(11.0, -4.0, 0.36, -0.08); put(10.0, -10.5, 0.5, -0.1); put(2.4, -8.4, 0.45); put(3.1, -1.6, 0.16);
     // acqua
     const NZ = 500, p = [], u = [], ix = [];
     for (let j = 0; j <= NZ; j++) { const z = 12 - 150 * Math.pow(j / NZ, 1.5), x = riverX(z), w = 2.3 + 0.35 * Math.sin(z * 0.31);
@@ -96,7 +96,7 @@ export class RiverSet {
     // erba: quella della savana, tolta dal fiume, dalla grotta e rada sul sentiero
     const M = new THREE.Matrix4(), col = new THREE.Color(), P = V(0, 0, 0), keep = [];
     for (let i = 0; i < grass.count; i++) { grass.getMatrixAt(i, M); P.setFromMatrixPosition(M);
-      if (Math.abs(P.x - riverX(P.z)) < 2.55 || (P.x < -0.3 && P.z < -5.7) || (P.x > -5.5 && P.x < 2.6 && P.z < -2.4 && P.z > -7 && r() < 0.8) || (P.z > -1.5 && r() < 0.5)) continue;
+      if (Math.abs(P.x - riverX(P.z)) < 2.55 || (P.x < -0.3 && P.z < -5.7) || (P.x > -5.5 && P.x < 7.2 && P.z < -2.4 && P.z > -7 && r() < 0.8) || (P.z > -1.5 && r() < 0.5)) continue;
       grass.getColorAt(i, col); keep.push([M.clone(), col.clone()]); }
     for (let i = 0; i < 700; i++) { const z = 3 - r() * 30, side = r() < 0.5 ? -1 : 1, x = riverX(z) + side * (2.4 + r() * 0.35); if (side < 0 && z > -6.5 && z < -2.5) continue;
       o.position.set(x, 0, z); o.rotation.set(0, r() * 6.3, 0); o.scale.set(1.3, 0.55 + r() * 0.5, 1.3); o.updateMatrix(); keep.push([o.matrix.clone(), new THREE.Color().setHSL(0.19, 0.4, 0.22 + r() * 0.1)]); }
@@ -131,8 +131,8 @@ function along(P, d) {
 }
 // 0,1 uomini; 2,3 donne
 const CAST = [
-  { t0: 0.8, v: 1.3, face: 1.25, path: path([[-4.2, -8.2], [-4.1, -5.9], [-2.6, -4.6], [0.2, -3.6], [2.0, -3.3]]), sz: 1.0 },
-  { t0: 1.9, v: 1.3, face: 1.45, path: path([[-4.6, -8.8], [-4.3, -6.1], [-2.8, -5.4], [0.0, -5.6], [1.75, -5.7]]), sz: 0.96 },
+  { t0: 0.8, v: 1.3, face: 1.25, path: path([[-4.2, -8.2], [-4.1, -5.9], [-2.6, -4.6], [1.5, -3.9], [6.95, -3.6]]), sz: 1.0 },
+  { t0: 1.9, v: 1.3, face: 1.45, path: path([[-4.6, -8.8], [-4.3, -6.1], [-2.8, -5.4], [1.5, -6.0], [6.6, -6.2]]), sz: 0.96 },
   { t0: 2.4, v: 0.85, face: 0.95, path: path([[-4.6, -9.6], [-4.7, -6.9], [-5.35, -5.35]]), sz: 0.95 },
   { t0: 3.6, v: 0.85, face: 0.75, path: path([[-4.0, -10.0], [-3.9, -7.0], [-3.05, -5.75]]), sz: 0.92 },
 ];

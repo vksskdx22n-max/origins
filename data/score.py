@@ -99,7 +99,7 @@ FX = [
  ("arrivo", 0.3, {"type": "riser", "dur": 5, "gain": 0.1, "f0": 80, "f1": 700, "q": 4}), ("impatto", 0.07, sfx("asteroide", 0.75, 9, 1.6)),
  ("prime_ore", 0.0, burn(8, 0.1, [8, 26, 10])), ("tsunami", 0.0, swell(8, 0.16, [300, 2400], 5, 2)),
  ("balene", 0.0, swell(9, 0.035, [500, 800])), ("ghiacci", 0.0, swell(9, 0.06, [600, 1400])),
- ("fiume", 0.0, swell(16, 0.05, [900, 1300])), ("antenato", 0.0, swell(7, 0.03, [700, 1200])), ("fuoco", 0.0, burn(7, 0.16, [6, 12, 6])), ("arte", 0.0, burn(8, 0.05, [3, 6, 3])),
+ ("fiume", 0.0, swell(20, 0.05, [900, 1300])), ("antenato", 0.0, swell(7, 0.03, [700, 1200])), ("fuoco", 0.0, burn(7, 0.16, [6, 12, 6])), ("arte", 0.0, burn(8, 0.05, [3, 6, 3])),
 ]
 
 def compose(cid, beats, total):
