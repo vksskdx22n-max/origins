@@ -43,13 +43,15 @@ MODELS = {
         "max_tris": 70000, "tex": 1024,
     },
     "tiktaalik": {
-        "species": "Tiktaalik roseae", "title": "Tiktaalik posed sculpted", "author": "RickStikkelorum",
-        "url": "https://sketchfab.com/3d-models/tiktaalik-posed-sculpted-76f5ef700ffc431e966d85f4bc18512e",
+        # coccodrillo di oggi al posto di Tiktaalik (scelta di Ennio): dichiarato nel testo a schermo
+        "species": "Crocodylus niloticus (al posto di Tiktaalik)", "title": "Nile Crocodile (Crocodylus niloticus) Animated", "author": "Animal Animator",
+        "url": "https://sketchfab.com/3d-models/e1c06a4e9d7044a1a72f4e5933b1a5a2",
         "license": CC_BY, "chapters": ["c5"],
-        "forward": "+z", "up": "+y", "yaw_deg": 0, "fit_scale": 1.1,
-        "anim": "swim", "swim": {"amp": 0.03, "freq": 0.22, "waves": 0.8, "head": 0.1},
-        "max_tris": 40000, "tex": 1024,
+        "forward": "+z", "up": "+y", "yaw_deg": 0, "fit_scale": 1.0,
+        "anim": "rigged", "clip": "Swim", "swim": {"freq": 1.0}, "material": {"color_mul": [1.6, 1.6, 1.6]},
+        "max_tris": 60000, "tex": 2048,
     },
+
     "dimetrodon": {
         "species": "Dimetrodon", "title": "Dimetrodon", "author": "cp4096",
         "url": "https://sketchfab.com/3d-models/dimetrodon-3ac7c6aada5e4c03849f9544bbc1afed",

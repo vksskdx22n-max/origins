@@ -33,6 +33,8 @@ LEIT = melody(LEITMOTIF, 60)
 SCENE = {
     "seed": 5150,
     # caccia del Dunkleosteus (scena "pesci"): t in secondi dall'inizio della scena, percorso [t, x, y, z]
+    "croc": {"t0": 400.0, "length": 3.4, "start": [-0.5, -17.6], "dir": [0.2, 1.0], "swim_y": -0.55, "swim_speed": 0.75,
+             "walk_at": 2.6, "stop_at": 7.6, "walk_rate": 1.6, "sole": 0.04, "blend": 0.7, "duty": 0.7, "walk_speed": 0.6, "gape_from": 1.0},
     "hunt": {"t0": 300.0, "length": 8.6,
              "path": [[0.0, -8.5, 5.0, -10.0], [2.0, -5.8, 5.1, -4.5], [3.8, -2.6, 5.2, -0.4], [5.4, 0.6, 5.2, 1.0], [6.8, 3.8, 5.4, 0.6], [8.6, 8.6, 5.7, -2.5]],
              "swim_rate": 0.9, "attack_at": 3.9, "blend": 0.35,
@@ -140,7 +142,7 @@ BEATS = [
      "date": "~375 milioni di anni fa: Tiktaalik", "certainty": "misurato",
      "caption": {"title": "Un pesce con le braccia",
                  "text": "Nelle acque basse dei delta, un pesce dalla testa piatta si solleva sulle pinne robuste e respira l'aria. Dentro quelle pinne ci sono già le ossa di un braccio, di un gomito, di un polso. Le nostre."},
-     "deep": "Tiktaalik roseae, scoperto nel 2004 sull'isola di Ellesmere in Canada, visse circa 375 milioni di anni fa. È un pesce con branchie e scaglie, ma con testa piatta, collo mobile e pinne pettorali che contengono omero, radio e ulna: un intermedio tra i pesci a pinne lobate e i primi tetrapodi, comparsi circa 365 milioni di anni fa.",
+     "deep": "Tiktaalik roseae, scoperto nel 2004 sull'isola di Ellesmere in Canada, visse circa 375 milioni di anni fa. È un pesce con branchie e scaglie, ma con testa piatta, collo mobile e pinne pettorali che contengono omero, radio e ulna: un intermedio tra i pesci a pinne lobate e i primi tetrapodi, comparsi circa 365 milioni di anni fa. Nella scena è rappresentato da un coccodrillo del Nilo di oggi, solo per dare l'idea: non è un antenato né un parente stretto di Tiktaalik.",
      "sources": ["daeschler2006"],
      # ripresa di tre quarti dal lato: l'animale emerge in acqua bassa con la parte anteriore fuori, sulle pinne
      "keys": merge(cut([4.2, 0.9, -17.2], [0.4, 0.15, -19.6]),

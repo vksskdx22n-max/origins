@@ -1,5 +1,6 @@
 // Capitolo 5 — Paleozoico: mare cambriano e devoniano, terraferma (prime piante, Tiktaalik, foreste del
 // Carbonifero, Meganeura, deserto permiano), Pangea ed estinzione di fine Permiano.
+import { Croc } from '../croc.js';
 import { Hunt } from '../hunt.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -208,7 +209,7 @@ export class PaleoScene {
     }
     this.plants = mergeByMaterial(cks); S.add(this.plants);
     // Tiktaalik
-    this.tik = creature('tiktaalik', () => CR.tiktaalik()); this.tik.scale.setScalar(0.85); S.add(this.tik);
+    this.tik = creature('tiktaalik', () => CR.tiktaalik()); S.add(this.tik); this.croc = new Croc(this.cfg.croc, this.tik, this.hAt);
     // foresta del Carbonifero
     const trees = [];
     for (let i = 0; i < L.trees; i++) { const x = (r() - 0.5) * 140, z = 4 + Math.pow(r(), 0.8) * 120; if (Math.abs(x) < 3 && z < 14) continue; const t = place(CR.lycopsid(20 + r() * 14, r), x, z, 0.3); trees.push(t); }
@@ -312,9 +313,7 @@ export class PaleoScene {
       this.tik.visible = s.q_tik > 0.01;
       if (this.tik.visible) {
         // in acqua bassa il ventre resta appena sotto la superficie (y = 0): testa e torace emergono
-        const z = s.q_tik_z, y = Math.max(this.hAt(0.5, z), -0.07);
-        this.tik.position.set(0.5, y, z); this.tik.rotation.set(-0.2 + Math.sin(t * 1.4) * 0.03, 0, 0);
-        this.tik.userData.animate(t, 1);
+        this.croc.update(t - this.cfg.croc.t0);
       }
       this.forest.visible = s.q_forest > 0.01;
       this.flies.forEach((f, i) => {
