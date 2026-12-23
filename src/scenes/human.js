@@ -106,11 +106,11 @@ export class HumanScene {
     // in piedi: gambe quasi distese (posa di riposo), braccia e busto dalla camminata
     const legs = []; rig.traverse((o) => { if (/^(UpLeg|Leg|Foot|Toe)_[LR]$/.test(o.name)) legs.push(o); if (o.name === 'Hips') G.userData.hips = o; if (o.name === 'Head') G.userData.head = o; });
     const gz = new THREE.Quaternion().setFromAxisAngle(V(1, 0, 0), this.cfg.camp.gaze);
-    G.userData.restY = G.userData.hips?.position.y; const I = new THREE.Quaternion();
-    G.userData.stand = (name, u, k) => { G.userData.pose(name, u); legs.forEach((o) => o.quaternion.slerp(I, k)); if (G.userData.hips) { G.userData.hips.position.y += (G.userData.restY - G.userData.hips.position.y) * k; G.userData.hips.quaternion.slerp(I, k * 0.6); } G.userData.head?.quaternion.multiply(gz); };
+    G.userData.restY = G.userData.hips?.position.y; const I = new THREE.Quaternion(), headRest = G.userData.head?.quaternion.clone();
+    G.userData.stand = (name, u, k) => { G.userData.pose(name, u); legs.forEach((o) => o.quaternion.slerp(I, k)); if (G.userData.hips) { G.userData.hips.position.y += (G.userData.restY - G.userData.hips.position.y) * k; G.userData.hips.quaternion.slerp(I, k * 0.6); } G.userData.head?.quaternion.copy(headRest).multiply(gz); };
     G.userData.bones = {}; rig.traverse((o) => { if (o.isBone) G.userData.bones[o.name] = o; });
     // passo che si ferma: k = 0 cammina, k = 1 in piedi
-    G.userData.walkStill = (name, u, k) => { G.userData.pose(name, u); legs.forEach((o) => o.quaternion.slerp(I, k)); const h = G.userData.hips; if (h) { h.position.y += (G.userData.restY - h.position.y) * k; h.quaternion.slerp(I, k * 0.6); } };
+    G.userData.walkStill = (name, u, k) => { G.userData.pose(name, u); legs.forEach((o) => o.quaternion.slerp(I, k)); const h = G.userData.hips; if (h) { h.position.y += (G.userData.restY - h.position.y) * k; h.quaternion.slerp(I, k * 0.6); } G.userData.head?.quaternion.copy(headRest); };
     G.userData.phase = i * 0.37;
     this.sets[0].add(G); return G;
   }

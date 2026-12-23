@@ -177,12 +177,10 @@ export function actRiver(set, actors, scaleH, cycle, T, t) {
       // mani sui fianchi
       aim(g, B.Arm_L, B.ForeArm_L, [0.62, -0.75, -0.18], k); aim(g, B.ForeArm_L, B.Hand_L, [-0.72, -0.66, 0.16], k);
       aim(g, B.Arm_R, B.ForeArm_R, [-0.62, -0.75, -0.18], k); aim(g, B.ForeArm_R, B.Hand_R, [0.72, -0.66, 0.16], k);
-      B.Head?.rotateY(0.12 * sway * k);
     } else {
       // l'altra accenna un richiamo con il braccio, poi lo lascia cadere
       const w = ss(arr + 0.5, arr + 1.1, T) * (1 - ss(arr + 3.6, arr + 4.3, T));
       aim(g, B.Arm_R, B.ForeArm_R, [-0.75, 0.25, 0.3], w); aim(g, B.ForeArm_R, B.Hand_R, [-0.15 + 0.35 * Math.sin(t * 7), 1, 0.2], w);
-      B.Head?.rotateY(-0.1 * sway * k);
     }
   });
   set.wU.uHitK.value = hitK;
