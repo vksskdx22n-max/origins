@@ -69,14 +69,16 @@ const tmp = path.resolve(`build/frames_v${version}`);
 if (!args.resume) fs.rmSync(tmp, { recursive: true, force: true });
 fs.mkdirSync(tmp, { recursive: true });
 
-// audio offline
-console.log('Render audio offline…');
-const len = await page.evaluate(() => window.ORIGINS.renderAudio());
+// audio: gli stessi file della pagina, messi in fila con ffmpeg
+const tracks = await page.evaluate(() => window.ORIGINS.soundtrack());
 const wavPath = path.join(tmp, 'audio.wav');
-const fd = fs.openSync(wavPath, 'w');
-const CH = 4 * 1024 * 1024;
-for (let o = 0; o < len; o += CH) fs.writeSync(fd, Buffer.from(await page.evaluate((a, b) => window.ORIGINS.audioChunk(a, b), o, CH), 'base64'));
-fs.closeSync(fd);
+await new Promise((res, rej) => {
+  const inputs = tracks.flatMap((t) => ['-i', path.join(path.dirname(html), t.file)]);
+  const delayed = tracks.map((t, i) => `[${i}]adelay=${Math.round(t.start * 1000)}:all=1[a${i}]`).join(';');
+  const mix = `${tracks.map((_, i) => `[a${i}]`).join('')}amix=inputs=${tracks.length}:normalize=0,volume=${tracks[0].gain}`;
+  const ff = spawn('ffmpeg', ['-v', 'error', '-y', ...inputs, '-filter_complex', `${delayed};${mix}`, wavPath], { stdio: 'inherit' });
+  ff.on('exit', (c) => (c === 0 ? res() : rej(new Error('ffmpeg ' + c))));
+});
 
 console.log(`Render video: ${frames} frame ${W}x${H} @${FPS}fps, preset ${preset}`);
 const t0 = Date.now();

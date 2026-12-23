@@ -8,7 +8,7 @@ import json, math, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-VERSION = "0.28"
+VERSION = "0.29"
 ROOT = Path(__file__).resolve().parent.parent
 
 # ---------------------------------------------------------------- utilità
@@ -301,10 +301,6 @@ DEFAULTS.update(ch9_human.DEFAULTS)
 SOURCES.update(ch8_cenozoic.SOURCES)
 SOURCES.update(ch9_human.SOURCES)
 
-AUDIO_MASTER = {"gain": 0.8, "reverb_seconds": 3.2, "reverb_decay": 3.0, "reverb_mix": 0.3,
-                "compressor": {"threshold": -18, "ratio": 3.5, "attack": 0.02, "release": 0.4}, "limiter": {"threshold": -5, "knee": 0, "ratio": 20, "attack": 0.002, "release": 0.15},
-                "seed": 777}
-
 # ---------------------------------------------------------------- piano del film
 CHAPTERS_PLAN = [
     {"id": "c1", "n": 1, "title": "La prima luce", "subtitle": "Il Big Bang", "status": "ready"},
@@ -379,7 +375,7 @@ def compile_chapter(beats, ch_id):
         snapshot.update(ob.pop("_pre"))
         ob["base"] = dict(snapshot)
         snapshot.update(ob.pop("_end"))
-    return out_beats, score.compose(ch_id, out_beats, t), round(t, 3)
+    return out_beats, round(t, 3)
 
 READY = {
     "c1": {"beats": CH1_BEATS, "scene": "bigbang", "scene_cfg": None},
@@ -400,8 +396,8 @@ def build():
         r = READY.get(c["id"])
         if r and c["status"] == "ready":
             extra = {"plate": ch9_human.portrait, "keys": ch9_human.RECUT if c["id"] == "c9" else {}}
-            beats, cues, dur = compile_chapter(montage.apply(r["beats"], score.half_bar(c["id"]), extra), c["id"])
-            cc.update({"duration_s": dur, "scene": r["scene"], "scene_cfg": r["scene_cfg"], "beats": beats, "audio": cues})
+            beats, dur = compile_chapter(montage.apply(r["beats"], score.half_bar(c["id"]), extra), c["id"])
+            cc.update({"duration_s": dur, "scene": r["scene"], "scene_cfg": r["scene_cfg"], "beats": beats})
         else:
             cc["duration_s"] = c["plan_s"]
         chapters.append(cc)
@@ -416,7 +412,7 @@ def build():
         "presets": PRESETS, "defaults": DEFAULTS,
         "palettes": {"temp": TEMP_PALETTE, "cmb": CMB_PALETTE},
         "scene": SCENE, "web": WEB,
-        "audio_master": AUDIO_MASTER,
+        "soundtrack": json.loads((ROOT / "data" / "audio_manifest.json").read_text(encoding="utf-8")),
         "certainty": CERTAINTY, "sources": SOURCES,
         "chapters": chapters,
         "models": model_cfg, "credits": credits,
@@ -432,5 +428,5 @@ if __name__ == "__main__":
     out.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
     for c in data["chapters"]:
         if c["status"] == "ready":
-            print(f"  cap.{c['n']} {c['duration_s']} s, {len(c['beats'])} beat, {len(c['audio'])} cue audio")
+            print(f"  cap.{c['n']} {c['duration_s']} s, {len(c['beats'])} beat")
     print(f"OK {out.name}: film pianificato {data['meta']['total_planned_s']/60:.1f} min, pronto {data['meta']['ready_s']/60:.1f} min")

@@ -1,13 +1,14 @@
 # ORIGINS — Dal Big Bang all'uomo
 
 Documentario animato 3D, interattivo nel browser ed esportabile in MP4, con un'unica sorgente.
-Stile: documentario scientifico con slanci poetici. Sottotitoli in italiano, colonna sonora generativa.
+Stile: documentario scientifico con slanci poetici. Sottotitoli in italiano, colonna sonora orchestrale.
 
 **Stato v0.1** — Milestone M0 (fondamenta) + M1 (Capitolo 1, *La prima luce — Il Big Bang*, 2:59).
 
 ## Architettura (data-driven)
 
 ```
+data/soundtrack.py       genera docs/audio/ (campioni scaricati in build/audio_src)
 data/build_timeline.py   Python: unica fonte di verità (durate, regia, camera, testi, audio, fonti)
         │  genera
         ▼
@@ -19,11 +20,11 @@ src/                     motore JS (Three.js): nessun valore di regia scritto a 
   timeline.js            valutazione deterministica dei parametri (keyframe + easing)
   scenes/bigbang.js      scena 3D cap.1 (particelle, nucleo di elio, CMB, ragnatela cosmica)
   post.js                bloom, nebbia, lampi, grana, vignettatura
-  audio.js               sintesi Web Audio (realtime + offline per l'MP4)
+  audio.js               riproduce i file audio per capitolo, agganciati alla timeline
   ui.js                  sottotitoli, data cosmica, timeline del film, approfondimenti, fonti
 template.html            layout e stile
 build.py                 Python -> esbuild -> docs/origins_vX.html (file unico autonomo)
-render/render_mp4.mjs    render deterministico frame per frame + audio offline + ffmpeg
+render/render_mp4.mjs    render deterministico frame per frame + audio dei capitoli + ffmpeg
 ```
 
 Ogni beat ha un **livello di certezza** visibile a schermo (Misurato / Modello / Ipotesi / Stima)

@@ -81,6 +81,13 @@ export class UI {
       li.append(a, ', ', l, ' (ritagliata e corretta nel colore; stessa licenza)');
       pl.appendChild(li);
     });
+    const al = $('#audio-list');
+    al.appendChild(el('li', null, 'Orchestra: <a href="https://github.com/sgossner/VSCO-2-CE" target="_blank" rel="noopener">VSCO 2 Community Edition</a> (CC0 1.0).'));
+    al.appendChild(el('li', null, 'Ambienti: <a href="https://github.com/karolpiczak/ESC-50" target="_blank" rel="noopener">ESC-50</a> di K. J. Piczak (CC BY-NC 3.0), rimontati. Registrazioni originali da Freesound:'));
+    (this.d.soundtrack.credits || []).forEach((c) => {
+      const li = el('li'); const a = el('a'); a.textContent = `«${c.title}»`; a.href = c.url; a.target = '_blank'; a.rel = 'noopener';
+      li.append(a, ` di ${c.author} (${c.license})`); al.appendChild(li);
+    });
     $('#model-wrap').style.display = (this.d.credits || []).length ? '' : 'none';
     const cl = $('#cert-list');
     Object.entries(this.d.certainty).forEach(([k, c]) => cl.appendChild(el('li', null, `<span class="badge b-${k}">${c.label}</span> ${c.hint}`)));
@@ -152,7 +159,7 @@ export class UI {
     const last = this.tl.chapters[this.tl.chapters.length - 1];
     $('#end-kicker').textContent = next ? `Fine del capitolo ${last.n}` : 'ORIGINS';
     const cr = (this.d.credits || []).map((c) => `${c.species}: ${c.author} (${c.license})`);
-    $('#end-credits').textContent = cr.length ? `Modelli 3D — ${cr.join(' · ')}. Fotografie — ${[...new Set((this.d.photo_credits || []).map((c) => `${c.author} (${c.license})`))].join(' · ')}` : '';
+    $('#end-credits').textContent = cr.length ? `Modelli 3D — ${cr.join(' · ')}. Fotografie — ${[...new Set((this.d.photo_credits || []).map((c) => `${c.author} (${c.license})`))].join(' · ')}. Musica — VSCO 2 CE (CC0) · Ambienti — ESC-50 (CC BY-NC 3.0)` : '';
     $('#endcard').classList.add('open');
   }
 

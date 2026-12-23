@@ -10,7 +10,7 @@ import { ImpactScene } from './scenes/impact.js';
 import { CenozoicScene } from './scenes/cenozoic.js';
 import { HumanScene } from './scenes/human.js';
 import { Post } from './post.js';
-import { AudioEngine, renderOffline } from './audio.js';
+import { AudioEngine } from './audio.js';
 import { UI } from './ui.js';
 import { loadModels, modelInfo } from './models.js';
 import { loadTextures, loadPhotos } from './textures.js';
@@ -132,6 +132,8 @@ function rebuild(keepT) {
 const ui = new UI(data, timeline, handlers, RENDER);
 ui.setLoading(true);
 await Promise.all([loadModels(data), loadTextures(data), loadPhotos(data)]);
+// il primo capitolo audio si scarica prima di abilitare l'avvio
+if (!RENDER) await audio.fetch(timeline.segments[0].chapter.id).catch(() => {});
 ui.setLoading(false);
 build();
 ui.setQualityOptions(Object.keys(data.presets).filter((k) => k !== 'cinema'), presetKey);
@@ -155,17 +157,11 @@ if (!RENDER) {
 }
 
 // ------------------------------------------------------------------ API render MP4
-let wav = null;
 window.ORIGINS = {
   version: data.meta.version,
   debug: () => ({ post, scenes, renderer, modelInfo, camera }),
   duration: timeline.duration,
   frame: (i, fps) => { frameAt(i / fps); return true; },
-  renderAudio: async () => { wav = await renderOffline(data, timeline); return wav.length; },
-  audioChunk: (start, len) => {
-    const sub = wav.subarray(start, start + len);
-    let s = ''; for (let i = 0; i < sub.length; i += 0x8000) s += String.fromCharCode.apply(null, sub.subarray(i, i + 0x8000));
-    return btoa(s);
-  },
+  soundtrack: () => timeline.segments.map((s) => ({ file: data.soundtrack.files[s.chapter.id], start: s.start, gain: data.soundtrack.gain })),
 };
 if (RENDER) { frameAt(0); window.ORIGINS_READY = true; }

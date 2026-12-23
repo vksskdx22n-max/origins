@@ -1,0 +1,275 @@
+{
+ "version": "0.29",
+ "gain": 0.84,
+ "files": {
+  "c1": "audio/v0.29/c1_v0.29.mp3",
+  "c2": "audio/v0.29/c2_v0.29.mp3",
+  "c3": "audio/v0.29/c3_v0.29.mp3",
+  "c4": "audio/v0.29/c4_v0.29.mp3",
+  "c5": "audio/v0.29/c5_v0.29.mp3",
+  "c6": "audio/v0.29/c6_v0.29.mp3",
+  "c7": "audio/v0.29/c7_v0.29.mp3",
+  "c8": "audio/v0.29/c8_v0.29.mp3",
+  "c9": "audio/v0.29/c9_v0.29.mp3"
+ },
+ "credits": [
+  {
+   "title": "saz_birds_hyena.wav",
+   "url": "http://www.freesound.org/people/soundbytez/sounds/100038/",
+   "author": "soundbytez",
+   "license": "CC-BY"
+  },
+  {
+   "title": "Drink Pouring.wav",
+   "url": "http://www.freesound.org/people/antwash/sounds/118559/",
+   "author": "antwash",
+   "license": "CC0"
+  },
+  {
+   "title": "Drop_Fast_Long_02.wav",
+   "url": "http://www.freesound.org/people/mich3d/sounds/12653/",
+   "author": "mich3d",
+   "license": "CC-BY"
+  },
+  {
+   "title": "Drop_Slow_Long_01.wav",
+   "url": "http://www.freesound.org/people/mich3d/sounds/12654/",
+   "author": "mich3d",
+   "license": "CC-BY"
+  },
+  {
+   "title": "Rain And Wind On Glass.flac",
+   "url": "http://www.freesound.org/people/Benboncan/sounds/137296/",
+   "author": "Benboncan",
+   "license": "CC-BY"
+  },
+  {
+   "title": "tree frog.wav",
+   "url": "http://www.freesound.org/people/reinsamba/sounds/15689/",
+   "author": "reinsamba",
+   "license": "CC-BY"
+  },
+  {
+   "title": "water drop-01.aif",
+   "url": "http://www.freesound.org/people/kijjaz/sounds/16746/",
+   "author": "kijjaz",
+   "license": "CC-BY"
+  },
+  {
+   "title": "lg fire5.wav",
+   "url": "http://www.freesound.org/people/lgarrett/sounds/17150/",
+   "author": "lgarrett",
+   "license": "CC-BY"
+  },
+  {
+   "title": "unlocki door to mod rain.wav",
+   "url": "http://www.freesound.org/people/cognito%20perceptu/sounds/17367/",
+   "author": "cognito perceptu",
+   "license": "CC0"
+  },
+  {
+   "title": "fire.mp3",
+   "url": "http://www.freesound.org/people/markfrancombe/sounds/17565/",
+   "author": "markfrancombe",
+   "license": "CC-BY"
+  },
+  {
+   "title": "20060328.fat.fly.flac",
+   "url": "http://www.freesound.org/people/dobroide/sounds/17585/",
+   "author": "dobroide",
+   "license": "CC-BY"
+  },
+  {
+   "title": "Fire_Crackles(No Room).wav",
+   "url": "http://www.freesound.org/people/Krisboruff/sounds/17742/",
+   "author": "Krisboruff",
+   "license": "CC-BY"
+  },
+  {
+   "title": "Foc.WAV",
+   "url": "http://www.freesound.org/people/Everard/sounds/17808/",
+   "author": "Everard",
+   "license": "CC0"
+  },
+  {
+   "title": "Water frogs.wav",
+   "url": "http://www.freesound.org/people/reinsamba/sounds/17970/",
+   "author": "reinsamba",
+   "license": "CC-BY"
+  },
+  {
+   "title": "20060524.fly.flac",
+   "url": "http://www.freesound.org/people/dobroide/sounds/19501/",
+   "author": "dobroide",
+   "license": "CC-BY"
+  },
+  {
+   "title": "Louisiana Rain 1.wav",
+   "url": "http://www.freesound.org/people/uberhuberman/sounds/21189/",
+   "author": "uberhuberman",
+   "license": "CC0"
+  },
+  {
+   "title": "medium heavey rain.wav",
+   "url": "http://www.freesound.org/people/Walter_Odington/sounds/26222/",
+   "author": "Walter_Odington",
+   "license": "CC0"
+  },
+  {
+   "title": "Branding_kort.wav",
+   "url": "http://www.freesound.org/people/HerbertBoland/sounds/28135/",
+   "author": "HerbertBoland",
+   "license": "CC-BY"
+  },
+  {
+   "title": "wind3.wav",
+   "url": "http://www.freesound.org/people/eliasheuninck/sounds/29532/",
+   "author": "eliasheuninck",
+   "license": "CC0"
+  },
+  {
+   "title": "rain.aif",
+   "url": "http://www.freesound.org/people/palem/sounds/29561/",
+   "author": "palem",
+   "license": "CC0"
+  },
+  {
+   "title": "birdsWBD.A.aiff",
+   "url": "http://www.freesound.org/people/hanstimm/sounds/34495/",
+   "author": "hanstimm",
+   "license": "CC-BY-NC"
+  },
+  {
+   "title": "birdsWBD.C.aiff",
+   "url": "http://www.freesound.org/people/hanstimm/sounds/34497/",
+   "author": "hanstimm",
+   "license": "CC-BY-NC"
+  },
+  {
+   "title": "Daintree Rainforrest Birds 1.wav",
+   "url": "http://www.freesound.org/people/digifishmusic/sounds/38559/",
+   "author": "digifishmusic",
+   "license": "CC-BY"
+  },
+  {
+   "title": "Daintree Rainforrest Birds 2.wav",
+   "url": "http://www.freesound.org/people/digifishmusic/sounds/38560/",
+   "author": "digifishmusic",
+   "license": "CC-BY"
+  },
+  {
+   "title": "sea_water_passing_through_pier_hole_01.flac",
+   "url": "http://www.freesound.org/people/aesqe/sounds/39901/",
+   "author": "aesqe",
+   "license": "CC-BY"
+  },
+  {
+   "title": "fire.crackling.mp3",
+   "url": "http://www.freesound.org/people/dobroide/sounds/4211/",
+   "author": "dobroide",
+   "license": "CC-BY"
+  },
+  {
+   "title": "Gentle Sea On Flat Beach.wav",
+   "url": "http://www.freesound.org/people/digifishmusic/sounds/43760/",
+   "author": "digifishmusic",
+   "license": "CC-BY"
+  },
+  {
+   "title": "birds_05.flac",
+   "url": "http://www.freesound.org/people/cajo/sounds/46040/",
+   "author": "cajo",
+   "license": "CC-BY-NC"
+  },
+  {
+   "title": "flys-I.wav",
+   "url": "http://www.freesound.org/people/galeku/sounds/46938/",
+   "author": "galeku",
+   "license": "CC0"
+  },
+  {
+   "title": "Wind 02.flac",
+   "url": "http://www.freesound.org/people/Jovica/sounds/47709/",
+   "author": "Jovica",
+   "license": "CC-BY"
+  },
+  {
+   "title": "Wind 07.flac",
+   "url": "http://www.freesound.org/people/Jovica/sounds/47714/",
+   "author": "Jovica",
+   "license": "CC-BY"
+  },
+  {
+   "title": "rain_session_27sec_2006.wav",
+   "url": "http://www.freesound.org/people/vibe_crc/sounds/50060/",
+   "author": "vibe_crc",
+   "license": "CC0"
+  },
+  {
+   "title": "pouring_water_in_glass2.wav",
+   "url": "http://www.freesound.org/people/vibe_crc/sounds/50625/",
+   "author": "vibe_crc",
+   "license": "CC0"
+  },
+  {
+   "title": "00052 nalewanie wody kubek 2.wav",
+   "url": "http://www.freesound.org/people/Robinhood76/sounds/50688/",
+   "author": "Robinhood76",
+   "license": "CC-BY-NC"
+  },
+  {
+   "title": "20080322.wind.light.wav",
+   "url": "http://www.freesound.org/people/dobroide/sounds/51035/",
+   "author": "dobroide",
+   "license": "CC-BY"
+  },
+  {
+   "title": "20080322.wind.medium.wav",
+   "url": "http://www.freesound.org/people/dobroide/sounds/51036/",
+   "author": "dobroide",
+   "license": "CC-BY"
+  },
+  {
+   "title": "pouring_water_4.wav",
+   "url": "http://www.freesound.org/people/vibe_crc/sounds/51433/",
+   "author": "vibe_crc",
+   "license": "CC0"
+  },
+  {
+   "title": "pouring_water_6.wav",
+   "url": "http://www.freesound.org/people/vibe_crc/sounds/51436/",
+   "author": "vibe_crc",
+   "license": "CC0"
+  },
+  {
+   "title": "rain.ogg",
+   "url": "http://www.freesound.org/people/thammo/sounds/54958/",
+   "author": "thammo",
+   "license": "CC0"
+  },
+  {
+   "title": "Grillons1.WAV",
+   "url": "http://www.freesound.org/people/J%20-%20Luc/sounds/57316/",
+   "author": "J - Luc",
+   "license": "CC-BY"
+  },
+  {
+   "title": "Grillons3.WAV",
+   "url": "http://www.freesound.org/people/J%20-%20Luc/sounds/57318/",
+   "author": "J - Luc",
+   "license": "CC-BY"
+  },
+  {
+   "title": "emmentaler crickets.wav",
+   "url": "http://www.freesound.org/people/Zozzy/sounds/59102/",
+   "author": "Zozzy",
+   "license": "CC0"
+  },
+  {
+   "title": "mediterranean_sea_porticcio.flac",
+   "url": "http://www.freesound.org/people/Corsica_S/sounds/61252/",
+   "author": "Corsica_S",
+   "license": "CC-BY"
+  }
+ ]
+}

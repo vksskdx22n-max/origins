@@ -1,14 +1,9 @@
 """
-Colonna sonora v0.24: per ogni capitolo tempo, accordi, tema e strumenti propri.
-La musica è scritta qui battuta per battuta; il JS (audio.js, cue "notes") si limita a suonarla.
+Materiale musicale: accordi, temi ed energia di ogni scena. L'orchestrazione è in soundtrack.py.
 Energia di una scena: 0 solo arpeggio rado · 1 + archi · 2 + basso e melodia · 3 + percussioni leggere · 4 pieno
 """
-import math, random
-from common import NOTE_INDEX, hz
-
-NAMES = {v: k for k, v in NOTE_INDEX.items()}
+from common import NOTE_INDEX
 def midi(n): return 12 * (int(n[-1]) + 1) + NOTE_INDEX[n[:-1]]
-def f_of(m): return round(440.0 * 2 ** ((m - 69) / 12), 3)
 QUAL = {"": (0, 4, 7), "m": (0, 3, 7), "maj7": (0, 4, 7, 11), "m7": (0, 3, 7, 10), "7": (0, 4, 7, 10), "sus": (0, 5, 7), "add9": (0, 4, 7, 14)}
 def parse(ch):
     bass = None
@@ -82,81 +77,5 @@ CH = {
 }
 def half_bar(cid): return 120.0 / CH[cid]["bpm"]
 
-# effetti: (scena, frazione della scena, cue). Pochi, e solo dove l'immagine li chiede
-def swell(d, g, c, a=1.5, r=2.0): return {"type": "noise_swell", "dur": d, "gain": g, "attack": a, "release": r, "cutoff": c}
-def boom(g, f0=75, f1=28, d=5): return {"type": "boom", "dur": d, "gain": g, "f0": f0, "f1": f1}
-# effetti composti (src/audio.js): "lead" = secondi prima del colpo, che resta all'istante della scena
-def sfx(kind, g, d, lead=0.0): return {"type": "sfx", "kind": kind, "gain": g, "dur": d + lead, "lead": lead}
-def burn(d, g, dens): return {"type": "crackle", "dur": d, "gain": g, "density": dens}
-FX = [
- ("inflazione", 0.03, boom(0.45)), ("inflazione", 0.03, swell(6, 0.18, [7000, 300], 0.05, 5)),
- ("supernova", 0.2, sfx("supernova", 0.8, 8, 1.4)),
- ("magma", 0.0, burn(7, 0.07, [3, 8, 4])), ("impatto_theia", 0.12, sfx("theia", 0.95, 8)),
- ("superficie", 0.0, burn(7, 0.06, [4, 8, 4])), ("pioggia", 0.0, swell(8, 0.09, [5000, 3500], 1.5, 1.5)), ("oceani", 0.0, swell(8, 0.05, [500, 900])),
- ("tappeti", 0.0, swell(14, 0.035, [700, 1100])), ("palla_di_neve", 0.0, swell(7, 0.05, [1800, 1000])),
- ("cambriano", 0.0, swell(16, 0.03, [600, 900])), ("grande_morte", 0.12, boom(0.3)),
- ("mari", 0.0, swell(16, 0.035, [500, 800])), ("cielo", 0.0, swell(8, 0.05, [1500, 2200])),
- ("arrivo", 0.3, {"type": "riser", "dur": 5, "gain": 0.1, "f0": 80, "f1": 700, "q": 4}), ("impatto", 0.07, sfx("asteroide", 0.75, 9, 1.6)),
- ("prime_ore", 0.0, burn(8, 0.1, [8, 26, 10])), ("tsunami", 0.0, swell(8, 0.16, [300, 2400], 5, 2)),
- ("balene", 0.0, swell(9, 0.035, [500, 800])), ("ghiacci", 0.0, swell(9, 0.06, [600, 1400])),
- ("fiume", 0.0, swell(20, 0.05, [900, 1300])), ("antenato", 0.0, swell(7, 0.03, [700, 1200])), ("fuoco", 0.0, burn(7, 0.16, [6, 12, 6])), ("arte", 0.0, burn(8, 0.05, [3, 6, 3])),
-]
-
-def compose(cid, beats, total):
-    C, rng = CH[cid], random.Random(cid)
-    q = 60.0 / C["bpm"]; bar = 4 * q
-    # sezioni: scene consecutive con lo stesso tema ("*" = stesso filo, melodia che prosegue)
-    secs, prev = [], None
-    for b in beats:
-        th, en = C["beats"][b["id"]]
-        name = th.rstrip("*") if th else None
-        if prev and prev["name"] == name: prev["spans"].append((b["start"], b["start"] + b["dur"], en)); prev["end"] = b["start"] + b["dur"]
-        else:
-            prev = {"name": name, "start": b["start"], "end": b["start"] + b["dur"], "spans": [(b["start"], b["start"] + b["dur"], en)]}; secs.append(prev)
-    cues = []
-    def put(inst, t0, notes, gain, send=0.35, pan=0.0):
-        notes = [[f_of(m), round(o, 3), round(max(0.08, d), 3), round(v, 2)] for m, o, d, v in notes]
-        if notes: cues.append({"type": "notes", "inst": inst, "start": round(t0, 3), "dur": round(max(o + d for _, o, d, _ in notes) + 2.5, 3), "gain": gain, "send": send, "pan": pan, "notes": notes})
-    for si, s in enumerate(secs):
-        if not s["name"]: continue
-        prog, theme = THEMES[s["name"]]
-        n = math.ceil((s["end"] - s["start"]) / bar - 1e-6)
-        for i in range(n):
-            t0 = s["start"] + i * bar
-            L = min(bar, s["end"] - t0)                       # l'ultima battuta può essere mezza
-            en = next((e for a, z, e in s["spans"] if a - 1e-3 <= t0 < z - 1e-3), s["spans"][-1][2])
-            last = si == len(secs) - 1 and i == n - 1
-            ch = C["tonic"] if last else prog[i % len(prog)]
-            hum = lambda v: v * (0.86 + 0.28 * rng.random())
-            ring = 2.2 if last else 1.0
-            # archi: accordo legato
-            if en >= 1 or last:
-                put("strings", t0, [(m, 0, L * ring, 0.8) for m in voicing(ch, 55)], 0.05 + 0.008 * en, 0.5)
-            # arpeggio: più fitto quando l'energia sale
-            v = voicing(ch, 60) + [voicing(ch, 60)[0] + 12]
-            pat = [0, 2, 1, 2] if en == 0 else [0, 1, 2, 3, 2, 1, 2, 1] if en <= 2 else [0, 2, 3, 2, 1, 2, 3, 2]
-            step = 4 / len(pat)
-            arp = [(v[p % len(v)], k * step * q, step * q * 1.6, hum(0.95 if k % 4 == 0 else 0.68)) for k, p in enumerate(pat) if k * step * q < L - 0.01]
-            if last: arp = [(m, 0.09 * k, L * 1.5, 0.8) for k, m in enumerate(v)]
-            put(C["arp"], t0, arp, 0.21 if en else 0.25, 0.4, -0.22)
-            # basso
-            if en >= 2 or last:
-                r = 36 + (parse(ch)[2] - 36) % 12
-                bs = [(r, 0, 1.8 * q, 1)] + ([(r + (12 if r < 40 else 7 if en < 4 else 12), 2 * q, 1.6 * q, 0.75)] if L > 2 * q + 0.01 and not last else [])
-                if en >= 4 and L > 3.5 * q: bs.append((r + 7, 3.5 * q, 0.5 * q, 0.6))
-                put("bass", t0, bs, 0.115, 0.08)
-            # melodia
-            if en >= 2 and not last:
-                mel = [(m, o * q, d * q * 0.96, hum(0.9)) for m, o, d in theme[i % len(theme)] if o * q < L - 0.01]
-                mel = [(m, o, min(d, L - o + 0.2), vv) for m, o, d, vv in mel]
-                put(C["lead"], t0, mel, {"flute": 0.19, "horn": 0.17, "kalimba": 0.28, "strings": 0.13}[C["lead"]], 0.45, 0.15)
-                if en >= 4: put(C["second"], t0, [(m + (12 if C["second"] == "strings" else -12), o, d, vv * 0.8) for m, o, d, vv in mel], 0.05, 0.5, -0.1)
-            # percussioni
-            if en >= 3 and not last:
-                bt = [(36, 0, 0.3, 1.0), (36, 2 * q, 0.3, 0.8)] + ([(36, 1.5 * q, 0.3, 0.5), (43, 3 * q, 0.3, 0.7), (43, 3.5 * q, 0.3, 0.55)] if en >= 4 else [])
-                put("drum", t0, [x for x in bt if x[1] < L - 0.01], 0.17 if en >= 4 else 0.115, 0.2)
-                put("shaker", t0, [(60, k * q / 2, 0.06, hum(1.0 if k % 2 else 0.5)) for k in range(8) if k * q / 2 < L - 0.01], 0.05 if en >= 4 else 0.035, 0.1, 0.3)
-    at = {b["id"]: b for b in beats}
-    for bid, p, c in FX:
-        if bid in at: cues.append({**c, "start": round(at[bid]["start"] + p * at[bid]["dur"] - c.get("lead", 0), 3)})
-    return sorted(cues, key=lambda c: c["start"])
+# istante dei colpi sincronizzati, come frazione della scena
+EVENTS = {"inflazione": 0.03, "supernova": 0.2, "impatto_theia": 0.12, "grande_morte": 0.12, "arrivo": 0.25, "impatto": 0.07}
