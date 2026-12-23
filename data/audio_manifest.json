@@ -1,8 +1,8 @@
 {
- "version": "0.30",
+ "version": "0.31",
  "gain": 0.84,
  "files": {
-  "c1": "audio/v0.29/c1_v0.29.mp3",
+  "c1": "audio/v0.31/c1_v0.31.mp3",
   "c2": "audio/v0.29/c2_v0.29.mp3",
   "c3": "audio/v0.30/c3_v0.30.mp3",
   "c4": "audio/v0.29/c4_v0.29.mp3",
@@ -23,6 +23,12 @@
    "title": "20100614thunder7.wav",
    "url": "http://www.freesound.org/people/csengeri/sounds/115521/",
    "author": "csengeri",
+   "license": "CC-BY"
+  },
+  {
+   "title": "fireworks_2009_close.wav",
+   "url": "http://www.freesound.org/people/matucha/sounds/115545/",
+   "author": "matucha",
    "license": "CC-BY"
   },
   {

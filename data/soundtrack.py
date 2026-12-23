@@ -15,12 +15,12 @@ sys.path.insert(0, str(ROOT / "data"))
 import build_timeline as bt  # noqa: E402
 import score  # noqa: E402
 
-AUDIO_VERSION = "0.30"
+AUDIO_VERSION = "0.31"
 MIX_GAIN = 0.84          # guadagno unico del film, fisso: un capitolo rifatto da solo resta allo stesso livello
 SRC = Path(os.environ.get("ORIGINS_SAMPLES", ROOT / "build" / "audio_src"))
 SR, TAIL = 48000, 6.0
 PC = {'C':0,'C#':1,'D':2,'D#':3,'E':4,'F':5,'F#':6,'G':7,'G#':8,'A':9,'A#':10,'B':11}
-ESC_WANT = {'chirping_birds':6,'water_drops':4,'pouring_water':5,'sea_waves':6,'crickets':3,'wind':6,'crackling_fire':6,'rain':6,'frog':3,'insects':4,'thunderstorm':5}
+ESC_WANT = {'chirping_birds':6,'water_drops':4,'pouring_water':5,'sea_waves':6,'crickets':3,'wind':6,'crackling_fire':6,'rain':6,'frog':3,'insects':4,'thunderstorm':5,'fireworks':3}
 
 def fetch_samples():
     """clona solo i file che servono (cloni parziali)"""
@@ -194,6 +194,37 @@ def thunder_hit(mix, t, big):
     mix.hit("BDrumNewhit_v5_rr1_Sum.wav", t, .75, 0, .7, pitch=-4)
     for name, dt, g, rate, pan in THUNDER: thunder(mix, name, t + dt, g * big, rate, pan)
 
+# ---------------------------------------------------------------- Big Bang: esplosione tipo ordigno atomico
+BLAST = ["1-115545-B-48.wav", "1-115545-C-48.wav", "1-23222-B-19.wav", "1-23222-A-19.wav", "1-115521-A-19.wav"]
+
+def big_bang(y, t, total):
+    """schiocco, boato cupo, onda d'urto e coda lunga, su un bus a parte compresso; intanto la musica si abbassa"""
+    m = Mix(total + TAIL)
+    def rec(name, rate):
+        x = load(str(SRC / "esc" / "audio" / name)); x = x / np.abs(x).max()
+        idx = np.arange(0, len(x) - 1, rate)
+        return np.stack([np.interp(idx, np.arange(len(x)), x[:, i]) for i in (0, 1)], 1).astype(np.float32)
+    def put(x, at, g, pan=0.0, att=.005, rel=1.8, lp=None):
+        x = x.copy()
+        if lp: x = sosfilt(butter(2, lp, 'low', fs=SR, output='sos'), x, axis=0).astype(np.float32); x /= np.abs(x).max() + 1e-9
+        a = max(1, int(att * SR)); r = min(int(rel * SR), len(x) - a)
+        x[:a] *= np.linspace(0, 1, a)[:, None]; x[-r:] *= np.linspace(1, 0, r)[:, None]
+        m.add(x, at, g, pan, .45)
+    crack, boom, th1, th2, th3 = BLAST
+    put(rec(crack, .8), t, .8, rel=1)
+    put(rec(boom, .35), t + .02, .9, rel=2, lp=900)
+    for dt, p, g in ((0, -12, 1.0), (.09, -7, .7), (.22, -15, .8)): m.hit("BDrumNewhit_v5_rr1_Sum.wav", t + dt, g, 0, .8, pitch=p)
+    put(rec(th1, .5), t, 1.0, rel=3, lp=1500)
+    put(rec(th2, .4), t + 1.8, .8, -.3, att=.8, rel=4, lp=700)
+    put(rec(th3, .4), t + 3.6, .7, .3, att=1, rel=5, lp=600)
+    m.hit("Timpani/Rolls/Timpani1_Roll_v5_rr1_Sum.wav", t + .1, .7, 0, .7, pitch=-7, maxd=11, fade=8)
+    wind = np.concatenate([rec(Path(f).name, .55) for f in AMB["wind"][:2]]); wind /= np.abs(wind).max()
+    put(wind[:int(8 * SR)], t + .3, .55, att=.9, rel=5, lp=1800)
+    e = np.tanh(m.render(4.5) * 1.7) * .85
+    n = np.arange(len(y)) / SR
+    duck = np.interp(n, [0, t - .8, t - .05, t + 7, t + 11, n[-1]], [1, 1, .2, .2, 1, 1]).astype(np.float32)
+    return y * duck[:, None] + e / MIX_GAIN
+
 # ---------------------------------------------------------------- orchestrazione
 # per capitolo: strumenti solisti in rotazione e accompagnamenti in rotazione (mai due scene di fila uguali)
 COLOR = {
@@ -282,6 +313,8 @@ def chapter(cid, beats, total, is_last):
                 mix.note("harp", m, b["start"] + .5 + k * .12, None, .42, .002, .5, .2, .6)
     if is_last: finale(mix, beats[-1], C["tonic"])
     y = mix.render()
+    for b in beats:
+        if b["id"] == "inflazione": y = big_bang(y, b["start"] + score.EVENTS[b["id"]] * b["dur"], total)
     if is_last:   # chiusura morbida: l'audio finisce in dissolvenza insieme al film
         a, z = int((total - 5.0) * SR), int(total * SR)
         y[a:z] *= (np.clip(np.cos(np.linspace(0, np.pi/2, z - a)), 0, 1) ** 1.5).astype(np.float32)[:, None]; y[z:] = 0
@@ -293,13 +326,7 @@ def chord_hit(mix, t, notes, d, g, inst=("tbn", "horn", "tuba")):
 def events(mix, b):
     """colpi sincronizzati: ogni catastrofe ha un impasto diverso. Istanti in score.EVENTS."""
     at = lambda p: b["start"] + p * b["dur"]
-    if b["id"] == "inflazione":      # Big Bang: piatto che si gonfia, grancassa, tutti
-        t = at(score.EVENTS[b["id"]])
-        mix.hit("BDrumNewhit_v5_rr1_Sum.wav", t, .85, 0, .7); mix.hit("cymbal-crash1_ff_rr1.wav", t, .4, 0, .7, maxd=9)
-        mix.hit("susCymb1-hit_fff_rr1.wav", t, .4, .1, .8, maxd=11, fade=5)
-        chord_hit(mix, t, [50, 57, 38], 4.5, .7)
-        for k, m in enumerate([50, 57, 62, 66, 69, 74, 78, 81, 86, 90]): mix.note("harp", m, t + .1 + k * .06, None, .4, .002, .6, .3, .7)
-    elif b["id"] == "supernova":     # brillante: piatto in crescendo, schianto, violini acuti
+    if b["id"] == "supernova":     # brillante: piatto in crescendo, schianto, violini acuti
         t = at(score.EVENTS[b["id"]])
         mix.hit("susCymb1-cresc-Median_v1.wav", t - 3.2, .22, 0, .6, fade=2, maxd=4.5)
         mix.hit("cymbal-crash1_ff_rr1.wav", t, .65, -.2, .8, pitch=2); mix.hit("Timpani/Timpani5_Hit_v1_rr1_Sum.wav", t, .7, .2, .7)
@@ -333,7 +360,7 @@ def amb_credits():
     """attribuzione di ogni registrazione usata (dal file LICENSE di ESC-50)"""
     lic = subprocess.run(["git", "-C", str(SRC / "esc"), "show", "HEAD:LICENSE"], capture_output=True, text=True, check=True).stdout
     used = {c for v in SCENE_AMB.values() for c, *_ in v}
-    thunders = {n for n, *_ in THUNDER}
+    thunders = {n for n, *_ in THUNDER} | set(BLAST)
     out = {}
     for r in esc_rows():
         if r["category"] not in used and r["filename"] not in thunders: continue
