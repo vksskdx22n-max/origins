@@ -8,7 +8,7 @@ import json, math, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-VERSION = "0.31"
+VERSION = "0.32"
 ROOT = Path(__file__).resolve().parent.parent
 
 # ---------------------------------------------------------------- utilità

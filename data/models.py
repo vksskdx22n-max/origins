@@ -35,12 +35,12 @@ MODELS = {
         "max_tris": 60000, "tex": 1024,
     },
     "dunkleosteus": {
-        "species": "Dunkleosteus", "title": "Dunkleosteus", "author": "Urbilateria",
-        "url": "https://sketchfab.com/3d-models/dunkleosteus-67481ecabaec4575a640404f993d4f1c",
+        "species": "Dunkleosteus", "title": "Dunkleosteus - Animated Armored Fish (4K PBR)", "author": "Mr Abraham",
+        "url": "https://sketchfab.com/3d-models/dunkleosteus-animated-armored-fish-4k-pbr-a8d7f7c4be91452081734d6f4ff736c0",
         "license": CC_BY, "chapters": ["c5"],
-        "forward": "-z", "up": "+y", "yaw_deg": 0, "fit_scale": 1.4,
-        "anim": "swim", "swim": {"amp": 0.07, "freq": 0.5, "waves": 0.9, "head": 0.05},
-        "max_tris": 60000, "tex": 1024,
+        "forward": "+z", "up": "+y", "yaw_deg": 0, "fit_scale": 1.0,
+        "anim": "rigged", "clip": "Swim", "swim": {"freq": 1.0}, "material": {"color_mul": [6.6, 6.8, 7.0], "mul_once": True, "rough": 0.8},
+        "max_tris": 70000, "tex": 1024,
     },
     "tiktaalik": {
         "species": "Tiktaalik roseae", "title": "Tiktaalik posed sculpted", "author": "RickStikkelorum",

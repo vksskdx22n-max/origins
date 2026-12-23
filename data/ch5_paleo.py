@@ -32,6 +32,12 @@ LEIT = melody(LEITMOTIF, 60)
 
 SCENE = {
     "seed": 5150,
+    # caccia del Dunkleosteus (scena "pesci"): t in secondi dall'inizio della scena, percorso [t, x, y, z]
+    "hunt": {"t0": 300.0, "length": 8.6,
+             "path": [[0.0, -8.5, 5.0, -10.0], [2.0, -5.8, 5.1, -4.5], [3.8, -2.6, 5.2, -0.4], [5.4, 0.6, 5.2, 1.0], [6.8, 3.8, 5.4, 0.6], [8.6, 8.6, 5.7, -2.5]],
+             "swim_rate": 0.9, "attack_at": 3.9, "blend": 0.35,
+             "school": {"center": [0.6, 5.1, -2.0], "r": [1.0, 4.2], "height": 2.6},
+             "scatter": {"radius": 4.2, "push": 4.0, "memory": 1.6}},
     "sea": {"floor": 600, "trilobites": 34, "sponges": 46, "school": 320, "motes": 3500, "surface_y": 30,
             "water_c": "#0d3a48", "water_d": "#123a52", "light": "#7ab8b0"},
     "land": {"size": 900, "segments": 200, "shore_z": -18, "slope": 0.06, "trees": 70, "treeferns": 40, "ferns": 140,

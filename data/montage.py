@@ -61,7 +61,7 @@ M = {
  "titolo5": S(5),
  "cambriano": S(8, title="Trilobiti", sci="l'esplosione cambriana", text="In poco tempo il mare si popola di corazze, zampe, occhi.", fade_out=True),
  "predatori": S(8, "w", "Anomalocaris", "il primo grande predatore", "Occhi sporgenti e due appendici uncinate. Comincia la corsa agli armamenti.", at=0.42),
- "pesci": S(8, "w", "Dunkleosteus", "l'età dei pesci", "Una testa corazzata, e lame d'osso al posto dei denti."),
+ "pesci": S(8, title="Dunkleosteus", sci="l'età dei pesci", text="Una testa corazzata, e lame d'osso al posto dei denti."),
  "tiktaalik": S(9, "w", "Tiktaalik", "un pesce con le braccia", "Si solleva sulle pinne. Dentro ci sono già un gomito e un polso: i nostri.", at=0.08),
  "foreste": S(7, title="Le foreste del carbone", text="Alberi alti trenta metri. Sprofondando nel fango diventeranno carbone."),
  "meganeura": S(8, "w", "Meganeura", "una libellula larga settanta centimetri", "Il più grande insetto volante, insieme ai suoi parenti stretti.", at=0.5),
@@ -123,11 +123,13 @@ RECUT = {
     "oceani": {"e_steam": [[0.0, 0.5, "linear"], [0.6, 0.14, "outSine"]], "e_ocean": [[0.0, 0.3, "linear"], [0.45, 1.0, "inOutSine"]], "e_magma": [[0.0, 0.3, "linear"], [0.35, 0.0, "inOutSine"]]},
     "predatori": {**_shot([2.0, 1.8, 6.0], [0.0, 1.6, -2.0], 45), "q_anom": _k(1), **_FADES},
     "tiktaalik": {"fov": _k(29, 26)},
+    "pesci": {"cam_x": _k(0.6, -0.4), "cam_y": _k(4.3, 4.3), "cam_z": _k(12.2, 11.2), "look_x": _k(-1.2, 1.0), "look_y": _k(3.7, 3.9),
+              "look_z": _k(-3.0, -1.5), "fov": _k(48, 46), "drift": _k(0.25)},
     "primi_dinosauri": {"fov": _k(19, 17)},
     "cielo": {**_shot([146, 4.7, -12.5], [163, 8, 2], 40)},
 }
 # istante "di scena" da cui partono gli animali che si muovono in base al tempo: scelto perché siano bene in campo
-SCENE_T0 = {"predatori": 98.9, "cielo": 113.0}
+SCENE_T0 = {"predatori": 98.9, "pesci": 300.0, "cielo": 113.0}
 
 FIXED = ("fade", "title")                                    # tracce in secondi reali, mai "a finestra"
 def _stretch(frames, k):

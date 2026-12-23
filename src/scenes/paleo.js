@@ -1,5 +1,6 @@
 // Capitolo 5 — Paleozoico: mare cambriano e devoniano, terraferma (prime piante, Tiktaalik, foreste del
 // Carbonifero, Meganeura, deserto permiano), Pangea ed estinzione di fine Permiano.
+import { Hunt } from '../hunt.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { mulberry32, inSphere } from '../rng.js';
@@ -154,7 +155,7 @@ export class PaleoScene {
     const ns = this.n(C.school);
     this.school = new THREE.InstancedMesh(CR.fishGeometry(0.6, 0.08), new THREE.MeshStandardMaterial({ color: '#b8c4c4', metalness: 0.4, roughness: 0.35, side: THREE.DoubleSide }), ns);
     this.school.frustumCulled = false;
-    this.schoolData = Array.from({ length: ns }, () => ({ a: r() * Math.PI * 2, r: 3 + r() * 3, y: (r() - 0.5) * 3, w: 0.35 + r() * 0.15, o: [(r() - 0.5) * 2, (r() - 0.5) * 2] }));
+    this.hunt = new Hunt(this.cfg.hunt, this.dunk, r, ns);
     this.devon.add(this.school);
     S.add(this.devon);
     shadowsOn(this.cambrian, true, true); shadowsOn(this.devon, true, true);
@@ -289,18 +290,8 @@ export class PaleoScene {
       }
       this.devon.visible = s.q_devon > 0.01;
       if (this.devon.visible) {
-        const a = t * 0.12;
-        this.dunk.position.set(Math.cos(a) * 6, 4.5 + Math.sin(t * 0.3), Math.sin(a) * 6 - 5);
-        this.dunk.rotation.y = -a; this.dunk.userData.animate(t, 0.5);
-        this.mids.forEach((f) => { const b = t * 0.3 + f.userData.ph; f.position.set(Math.cos(b) * f.userData.rad, f.userData.h, Math.sin(b) * f.userData.rad - 8); f.rotation.y = -b; f.userData.animate(t); });
-        this.schoolData.forEach((f, i) => {
-          const ang = f.a + t * f.w;
-          const x = Math.cos(ang) * f.r + f.o[0] - 3, z = Math.sin(ang) * f.r + f.o[1] - 3, y = 6 + f.y + Math.sin(t + i) * 0.2;
-          this._e.set(0, -ang + Math.sin(t * 8 + i) * 0.15, 0); this._q.setFromEuler(this._e);
-          this._m4.compose(new THREE.Vector3(x, y, z), this._q, new THREE.Vector3(1, 1, 1));
-          this.school.setMatrixAt(i, this._m4);
-        });
-        this.school.instanceMatrix.needsUpdate = true;
+        this.mids.forEach((f) => { const b = t * 0.3 + f.userData.ph; f.position.set(Math.cos(b) * f.userData.rad, f.userData.h, Math.sin(b) * f.userData.rad * 0.5 - 20); f.rotation.y = -b; f.userData.animate(t); });
+        this.hunt.update(t - this.cfg.hunt.t0, this.school);
       }
     }
 

@@ -65,7 +65,8 @@ function fixMaterial(mat, cfg) {
   if (m.vertexColors && !o.keep_vertex_colors) m.vertexColors = false;
   if (o.rough != null) { m.roughness = o.rough; m.roughnessMap = null; }
   if (o.bump_from_map && m.map) { m.bumpMap = m.map; m.bumpScale = o.bump ?? 2; }
-  if (o.color_mul) m.color.multiply(new THREE.Color(...o.color_mul));
+  // mul_once: il materiale è condiviso da più mesh e va schiarito una volta sola
+  if (o.color_mul && !(o.mul_once && m.userData.mul)) { m.color.multiply(new THREE.Color(...o.color_mul)); m.userData.mul = true; }
   if (o.env != null) m.envMapIntensity = o.env;
   if (o.keep_map === false) m.map = null;
   if (o.alpha_test != null) {
@@ -289,9 +290,19 @@ function instance(id, ref, opts = {}) {
     W.userData.clip = (name) => { if (acts[name]) cur = name; };
     W.userData.clipDuration = (name) => acts[name || cur]?.getClip().duration || 1;
     W.userData.clips = Object.keys(acts);
+    // pose miste: [[clip, secondi, peso], ...] per passare da un movimento all'altro senza scatti
+    W.userData.blend = (list) => {
+      Object.values(acts).forEach((x) => { x.enabled = false; x.setEffectiveWeight(1); });
+      list.forEach(([name, time, weight]) => {
+        const a = acts[name]; if (!a || weight <= 0) return;
+        const d = a.getClip().duration;
+        a.enabled = true; a.setEffectiveWeight(weight); a.time = ((time % d) + d) % d;
+      });
+      mixer.update(0);
+    };
     animate = (t, k = 1) => {
       const a = acts[cur]; if (!a) return;
-      Object.values(acts).forEach((x) => { x.enabled = x === a; });
+      Object.values(acts).forEach((x) => { x.enabled = x === a; x.setEffectiveWeight(1); });
       const d = a.getClip().duration;
       a.time = ((t * k * (sw.freq || 1) + ph * d) % d + d) % d;
       mixer.update(0);
