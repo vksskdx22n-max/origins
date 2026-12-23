@@ -77,7 +77,7 @@ CH = {
  "c8": dict(bpm=96, tonic="A", arp="pluck", lead="flute", second="strings", beats=dict(
     titolo8=("rinascita", 0), rinascita=("rinascita*", 2), balene=("rinascita*", 2), giganti_nuovi=("rinascita*", 4), ghiacci=("rinascita*", 3))),
  "c9": dict(bpm=84, tonic="Dadd9", arp="piano", lead="flute", second="strings", beats=dict(
-    titolo9=("noi", 0), antenato=("noi*", 1), laetoli=("noi*", 1), lucy=("noi*", 2), pietra=("noi*", 2), erectus_cammina=("noi*", 3), erectus_volto=("noi*", 2), fuoco=("speranza", 2), fuori_africa=("noi", 4),
+    titolo9=("noi", 0), antenato=("noi*", 1), laetoli=("noi*", 1), lucy=("noi*", 2), pietra=("noi*", 2), erectus_cammina=("noi*", 3), erectus_volto=("noi*", 2), fuoco=("speranza", 2), fiume=("speranza", 2), fuori_africa=("noi", 4),
     neander=("noi", 2), flores=("noi", 2), sapiens=("noi", 3), arte=("speranza*", 2), luci=("noi", 3), due_impronte=("noi", 4), noi=("noi*", 3))),
 }
 def half_bar(cid): return 120.0 / CH[cid]["bpm"]
@@ -99,7 +99,7 @@ FX = [
  ("arrivo", 0.3, {"type": "riser", "dur": 5, "gain": 0.1, "f0": 80, "f1": 700, "q": 4}), ("impatto", 0.07, sfx("asteroide", 0.75, 9, 1.6)),
  ("prime_ore", 0.0, burn(8, 0.1, [8, 26, 10])), ("tsunami", 0.0, swell(8, 0.16, [300, 2400], 5, 2)),
  ("balene", 0.0, swell(9, 0.035, [500, 800])), ("ghiacci", 0.0, swell(9, 0.06, [600, 1400])),
- ("antenato", 0.0, swell(7, 0.03, [700, 1200])), ("fuoco", 0.0, burn(7, 0.16, [6, 12, 6])), ("arte", 0.0, burn(8, 0.05, [3, 6, 3])),
+ ("fiume", 0.0, swell(16, 0.05, [900, 1300])), ("antenato", 0.0, swell(7, 0.03, [700, 1200])), ("fuoco", 0.0, burn(7, 0.16, [6, 12, 6])), ("arte", 0.0, burn(8, 0.05, [3, 6, 3])),
 ]
 
 def compose(cid, beats, total):

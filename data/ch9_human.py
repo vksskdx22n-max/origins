@@ -12,6 +12,7 @@ SOURCES = {
     "masao2016": {"label": "Masao et al. (2016), New footprints from Laetoli provide evidence for marked body size variation in early hominins, eLife 5, e19568", "url": "https://doi.org/10.7554/eLife.19568"},
     "johanson1976": {"label": "Johanson e Taieb (1976), Plio-Pleistocene hominid discoveries in Hadar, Ethiopia, Nature 260, 293", "url": "https://doi.org/10.1038/260293a0"},
     "harmand2015": {"label": "Harmand et al. (2015), 3.3-million-year-old stone tools from Lomekwi 3, West Turkana, Kenya, Nature 521, 310", "url": "https://doi.org/10.1038/nature14464"},
+    "zohar2022": {"label": "Università di Magonza (2022), Hominins were cooking fish about 780,000 years ago (studio di Zohar et al., Nature Ecology & Evolution)", "url": "https://press.uni-mainz.de/hominins-were-cooking-fish-already-in-the-early-paleolithic-period-about-780000-years-ago"},
     "brown1985": {"label": "Brown et al. (1985), Early Homo erectus skeleton from west Lake Turkana, Kenya, Nature 316, 788", "url": "https://doi.org/10.1038/316788a0"},
     "ferring2011": {"label": "Ferring et al. (2011), Earliest human occupations at Dmanisi dated to 1.85-1.78 Ma, PNAS 108, 10432", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3127884"},
     "berna2012": {"label": "Berna et al. (2012), Microstratigraphic evidence of in situ fire in the Acheulean strata of Wonderwerk Cave, PNAS 109, E1215", "url": "https://doi.org/10.1073/pnas.1117620109"},
@@ -74,7 +75,7 @@ SCENE = {
 
 DEFAULTS = {"h_set": 0.0, "h_mood": 0.0, "h_chimp": 0.0, "h_clip": 0.0, "h_x": 0.0, "h_homo": 0.0, "h_camp": 0.0, "h_fire": 0.0,
             "h_plate": 0.0, "h_zoom": 1.0, "h_px": 0.0, "h_py": 0.0, "h_torch": 0.0, "h_gain": 1.0,
-            "h_lat": 10.0, "h_lon": 30.0, "h_route0": 0.0, "h_route1": 0.0, "h_night": 0.0, "h_gvis": 1.0}
+            "h_riv": 0.0, "h_rt": 0.0, "h_lat": 10.0, "h_lon": 30.0, "h_route0": 0.0, "h_route1": 0.0, "h_night": 0.0, "h_gvis": 1.0}
 
 def ramp(p0, p1, v0, v1, e="linear"):
     return [[0.0, v0, "linear"], [p0, v0, "linear"], [p1, v1, e]]
@@ -151,6 +152,13 @@ BEATS = [
      "sources": ["berna2012", "barnham2025"],
      "keys": merge(land(2, h_camp=1, h_fire=1), cut([1.5, 1.0, 2.6], [0.05, 0.62, -5.2]), cam(1.0, [-1.3, 1.1, 1.0], "inOutSine"), look(1.0, [0.0, 0.66, -5.2]),
                    {"bloom_strength": [[0.0, 0.7, "linear"]], "bloom_threshold": [[0.0, 0.45, "linear"]]}, fades())},
+
+    {"id": "fiume", "dur": 16, "date": "una mattina qualunque", "certainty": "ipotesi",
+     "caption": {"title": "Torniamo subito", "text": "Detto circa 780.000 anni fa. Le donne li aspettano ancora."},
+     "deep": "Scena immaginata, con intento ironico. A Gesher Benot Ya'aqov, in Israele, ci sono tracce di pesce cotto di circa 780.000 anni fa. Non sappiamo come venisse catturato: per la canna da pesca a quell'epoca non ci sono prove. Vestiti e figure femminili sono interpretazioni.",
+     "sources": ["zohar2022"],
+     "keys": merge(land(0), k0(h_riv=1, fov=38), {"h_rt": [[0.0, 0.0, "linear"], [1.0, 16.0, "linear"]], "drift": [[0.0, 0.02, "linear"]]},
+                   cut([0.5, 1.75, 4.6], [-0.7, 1.15, -5.4]), cam(1.0, [1.1, 1.65, 3.4], "inOutSine"), look(1.0, [0.05, 1.0, -5.0]), fades(0.06, 0.94))},
 
     {"id": "fuori_africa", "dur": 24, "date": "da ~1,8 milioni di anni fa · da ~60.000 anni fa", "certainty": "modello",
      "caption": {"title": "Fuori dall'Africa",

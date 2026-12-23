@@ -7,6 +7,7 @@ import { modelRaw } from '../models.js';
 import { tex, photo } from '../textures.js';
 import { furChimp, dressHomo } from '../hominid.js';
 import { falling } from './impact.js';
+import { RiverSet, actRiver, hide, reshape, locks } from '../river.js';
 import { NOISE3D } from '../glsl.js';
 
 const C3 = (h) => new THREE.Color(h);
@@ -96,9 +97,9 @@ export class HumanScene {
   }
 
   // ------------------------------------------------------------ personaggi
-  _rig(id, i) {
+  _rig(id, i, tpl) {
     const L = modelRaw(id); if (!L) return null;
-    const rig = SkeletonUtils.clone(L.template), G = new THREE.Group(); G.add(rig);
+    const rig = SkeletonUtils.clone(tpl || L.template), G = new THREE.Group(); G.add(rig);
     const mixer = new THREE.AnimationMixer(rig), acts = Object.fromEntries(L.clips.map((c) => [c.name, mixer.clipAction(c)]));
     let cur = null;
     G.userData.pose = (name, u) => { const a = acts[name]; if (!a) return; if (cur !== a) { cur?.stop(); a.play(); cur = a; } const d = a.getClip().duration; a.time = (((u % 1) + 1) % 1) * d * 0.99999; mixer.update(0); };
@@ -107,6 +108,9 @@ export class HumanScene {
     const gz = new THREE.Quaternion().setFromAxisAngle(V(1, 0, 0), this.cfg.camp.gaze);
     G.userData.restY = G.userData.hips?.position.y; const I = new THREE.Quaternion();
     G.userData.stand = (name, u, k) => { G.userData.pose(name, u); legs.forEach((o) => o.quaternion.slerp(I, k)); if (G.userData.hips) { G.userData.hips.position.y += (G.userData.restY - G.userData.hips.position.y) * k; G.userData.hips.quaternion.slerp(I, k * 0.6); } G.userData.head?.quaternion.multiply(gz); };
+    G.userData.bones = {}; rig.traverse((o) => { if (o.isBone) G.userData.bones[o.name] = o; });
+    // passo che si ferma: k = 0 cammina, k = 1 in piedi
+    G.userData.walkStill = (name, u, k) => { G.userData.pose(name, u); legs.forEach((o) => o.quaternion.slerp(I, k)); const h = G.userData.hips; if (h) { h.position.y += (G.userData.restY - h.position.y) * k; h.quaternion.slerp(I, k * 0.6); } };
     G.userData.phase = i * 0.37;
     this.sets[0].add(G); return G;
   }
@@ -114,9 +118,22 @@ export class HumanScene {
     const c = this.cfg, dens = (o, keys) => Object.assign({}, o, Object.fromEntries(keys.map((k) => [k, this.n(o[k])])));
     const cl = modelRaw('chimp'), hl = modelRaw('homo');
     if (cl && !cl.dressed) { cl.dressed = true; furChimp(cl.template, dens(c.chimp_look, ['body', 'head'])); }
-    if (hl && !hl.dressed) { hl.dressed = true; dressHomo(hl.template, dens(c.homo_look, ['hair', 'down'])); }
+    let fem = null;
+    if (hl && !hl.dressed) {
+      hl.dressed = true; fem = SkeletonUtils.clone(hl.template); const look = dens(c.homo_look, ['hair', 'down']);
+      const bodyOf = (root) => { let b; root.traverse((o) => { if (o.name === 'corpo') b = o; }); return b; };
+      reshape(bodyOf(fem)); dressHomo(hl.template, look); dressHomo(fem, { ...look, female: true, bump: 0.35, hair: look.hair, skin: '#684738', rough: 0.66, down: Math.round(look.down * 0.5) });
+      locks(fem, bodyOf(fem), 17);
+      hl.fem = fem; hl.male = SkeletonUtils.clone(hl.template);
+      hide(bodyOf(hl.male), { y0: 0.7, y1: 0.99, x: 0.22, color: '#3e2b1a', seed: 3 });
+      hide(bodyOf(fem), { y0: 0.6, y1: 1.27, x: 0.19, color: '#4a331f', seed: 8 });
+    }
     this.chimps = c.chimp.off.map((_, i) => this._rig('chimp', i)).filter(Boolean);
     this.homos = c.homo.off.map((_, i) => this._rig('homo', i)).filter(Boolean);
+    // attori della scena del fiume: copie con la pelle addosso
+    this.cast = hl ? [0, 1, 2, 3].map((i) => this._rig('homo', i, i < 2 ? hl.male : hl.fem)).filter(Boolean) : [];
+    this.cast.forEach((g) => { g.visible = false; });
+    this.river = new RiverSet(this.sets[0], this.skyU, this.grass, this.preset);
     if (this.chimps.length) {
       const b = new THREE.Box3(); cl.template.updateMatrixWorld(true);
       cl.template.traverse((o) => { if (o.isSkinnedMesh && /Body|Head/.test(o.material.name)) { o.computeBoundingBox(); b.union(o.boundingBox.clone().applyMatrix4(o.matrixWorld)); } });
@@ -240,9 +257,12 @@ export class HumanScene {
       g.position.set(s.h_x + dx, 0, dz); g.updateMatrixWorld(true); if (clip === 1) g.position.y = -this._low(k) + 0.004; // piede d'appoggio a terra
     });
     // Homo erectus: in cammino oppure attorno al fuoco
-    const hc = this.cfg.homo, F = this.cfg.camp, camp = s.h_camp > 0.5;
+    const hc = this.cfg.homo, F = this.cfg.camp, camp = s.h_camp > 0.5, riv = s.h_riv > 0.5;
+    this.river.group.visible = riv; this.grass.visible = !riv; this.cast.forEach((g) => { g.visible = false; });
+    const sh = this.sun.shadow.camera, half = riv ? 12 : 7; if (sh.right !== half) { Object.assign(sh, { left: -half, right: half, top: riv ? 10 : 6, bottom: riv ? -10 : -6 }); sh.updateProjectionMatrix(); }
+    if (riv) { this.sun.position.set(-1, 0.6, -5).addScaledVector(sd, 30); this.sun.target.position.set(-1, 0.6, -5); this.river.wU.uDens.value = S.fog.density; actRiver(this.river, this.cast, hc.scale, hc.cycle_m, s.h_rt, t); }
     this.homos.forEach((g, k) => {
-      g.visible = camp || s.h_homo > 0.5; if (!g.visible) return;
+      g.visible = !riv && (camp || s.h_homo > 0.5); if (!g.visible) return;
       if (camp) { const [an, d, sz, u] = F.people[k], q = an * Math.PI / 180, x = F.at[0] + Math.cos(q) * d, z = F.at[1] + Math.sin(q) * d; g.scale.setScalar(hc.scale * sz); g.position.set(x, 0, z); g.rotation.y = Math.atan2(F.at[0] - x, F.at[1] - z) + Math.sin(t * 0.21 + k) * 0.05; g.userData.stand('Walk', u + Math.sin(t * 0.5 + k * 2) * 0.012, F.stand); return; }
       const sc = hc.scale * hc.size[k], [dx, dz] = hc.off[k]; g.scale.setScalar(sc); g.rotation.y = Math.PI / 2; g.position.set(s.h_x + dx, 0, dz);
       g.userData.pose('Walk', (s.h_x + dx) / (hc.cycle_m * hc.size[k]) + g.userData.phase);

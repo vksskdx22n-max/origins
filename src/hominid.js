@@ -121,9 +121,10 @@ export function skinMaterial(C) {
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.36,.24,.14), .55*smoothstep(.34,.0,vRest.y)*mix(.5,1.,mot));`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor + (fine-.45)*.35 + vColor.g*.4, .3, 1.);')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-        float hh = fbm(vRest*150.)*.0009 + fbm(vRest*vec3(40.,75.,40.))*.0022 + fbm(vRest*16.)*.004;
+        float hh = (fbm(vRest*150.)*.0009 + fbm(vRest*vec3(40.,75.,40.))*.0022 + fbm(vRest*16.)*.004) * ${(C.bump ?? 1).toFixed(2)};
         normal = bumpN(normal, -vViewPosition, hh, 1.);`);
   };
+  m.customProgramCacheKey = () => 'skin' + (C.bump ?? 1);
   return m;
 }
 
@@ -141,21 +142,21 @@ export function dressHomo(root, C) {
   strands(body, { count: C.hair, seed: 21, tones: C.hair_tones, segs: 3, rule: (p, n, b, r) => {
     if (!/Head|Neck/.test(b) || p.y < H.y - 0.01) return null; const ax = Math.abs(p.x);
     const line = 1.553 - 0.55 * Math.max(0, 0.02 - p.z) - (p.z < 0.0 ? 0.03 : 0) - (p.z < -0.045 ? 0.09 : 0); // attaccatura: alta sulla fronte, scende dietro le orecchie
-    if (p.y < line + (r() - 0.5) * 0.008 || (ax > 0.066 && p.y < 1.535)) return null;
+    if (p.y < line + (r() - 0.5) * 0.008 || (ax > 0.066 && p.y < 1.535 )) return null;
     return { len: 0.0075, w: 0.0004, lift: 0.7, jitter: 3.2, dir: V(p.x, -0.2, -0.6) };
   } });
   // barba, sopracciglia e peluria
   strands(body, { count: C.down, seed: 33, tones: C.down_tones, segs: 2, rule: (p, n, b, r) => {
     const ax = Math.abs(p.x), s = p.x < 0 ? -1 : 1;
     if (/Head/.test(b)) {
-      if (p.y > 1.527 && p.y < 1.538 && ax > 0.012 && ax < 0.05 && p.z > 0.004) return { len: 0.007, w: 0.0003, lift: 0.3, dir: V(s, 0.15, 0) };
+      if (p.y > 1.527 && p.y < 1.538 && ax > 0.012 && ax < 0.05 && p.z > 0.004) return { len: C.female ? 0.005 : 0.007, w: C.female ? 0.00018 : 0.0003, lift: 0.3, dir: V(s, 0.15, 0) };
       const beard = p.y < 1.450 + Math.max(0, 0.05 - p.z) * 0.3 && p.y > 1.405 && p.z > -0.03 && !(ax < 0.030 && p.y > 1.430);
-      return beard && r() < 0.8 ? { len: 0.008, w: 0.0003, lift: 0.4, jitter: 1.8, dir: V(0, -1, 0.1) } : null;
+      return beard && !C.female && r() < 0.8 ? { len: 0.008, w: 0.0003, lift: 0.4, jitter: 1.8, dir: V(0, -1, 0.1) } : null;
     }
     if (/Fingers|Toe|Hand|Foot/.test(b)) return null;
     const pub = p.y < 0.90 && p.y > 0.79 && ax < 0.075 && p.z > -0.09;
     if (pub) return r() < 0.4 ? null : { len: 0.02, w: 0.0004, lift: 0.45, jitter: 1.8, dir: V(0, -1, 0.2) };
-    const chest = n.z > 0.4 && p.y > 0.93 && p.y < 1.33 && ax < 0.10 * (0.4 + 2 * Math.abs(p.y - 1.05));
+    const chest = !C.female && n.z > 0.4 && p.y > 0.93 && p.y < 1.33 && ax < 0.10 * (0.4 + 2 * Math.abs(p.y - 1.05));
     if (r() > (chest ? 0.28 : /Leg|ForeArm/.test(b) ? 0.45 : 0.08)) return null;
     return { len: 0.014, w: 0.00022, lift: 0.18, jitter: 0.8, dir: /Arm/.test(b) ? limb.clone().setX(limb.x * s) : V(0, -1, 0) };
   } });
