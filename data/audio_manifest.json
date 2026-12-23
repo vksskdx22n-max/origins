@@ -1,14 +1,14 @@
 {
- "version": "0.29",
+ "version": "0.30",
  "gain": 0.84,
  "files": {
   "c1": "audio/v0.29/c1_v0.29.mp3",
   "c2": "audio/v0.29/c2_v0.29.mp3",
-  "c3": "audio/v0.29/c3_v0.29.mp3",
+  "c3": "audio/v0.30/c3_v0.30.mp3",
   "c4": "audio/v0.29/c4_v0.29.mp3",
   "c5": "audio/v0.29/c5_v0.29.mp3",
   "c6": "audio/v0.29/c6_v0.29.mp3",
-  "c7": "audio/v0.29/c7_v0.29.mp3",
+  "c7": "audio/v0.30/c7_v0.30.mp3",
   "c8": "audio/v0.29/c8_v0.29.mp3",
   "c9": "audio/v0.29/c9_v0.29.mp3"
  },
@@ -17,6 +17,12 @@
    "title": "saz_birds_hyena.wav",
    "url": "http://www.freesound.org/people/soundbytez/sounds/100038/",
    "author": "soundbytez",
+   "license": "CC-BY"
+  },
+  {
+   "title": "20100614thunder7.wav",
+   "url": "http://www.freesound.org/people/csengeri/sounds/115521/",
+   "author": "csengeri",
    "license": "CC-BY"
   },
   {
@@ -108,6 +114,12 @@
    "url": "http://www.freesound.org/people/uberhuberman/sounds/21189/",
    "author": "uberhuberman",
    "license": "CC0"
+  },
+  {
+   "title": "thunderstorm2.flac",
+   "url": "http://www.freesound.org/people/Erdie/sounds/23222/",
+   "author": "Erdie",
+   "license": "CC-BY"
   },
   {
    "title": "medium heavey rain.wav",

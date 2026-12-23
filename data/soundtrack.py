@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""ORIGINS — colonna sonora v0.29: orchestra campionata + pochi ambienti registrati, resa offline per capitolo.
+"""ORIGINS — colonna sonora: orchestra campionata + pochi ambienti registrati, resa offline per capitolo.
 La partitura nasce dalla timeline (durate e istanti delle scene): stesso orologio delle immagini.
-Uso:  python3 data/soundtrack.py            (campioni in build/audio_src, vedi fetch_samples)
+Uso:  python3 data/soundtrack.py            tutto il film (campioni in build/audio_src, vedi fetch_samples)
+      python3 data/soundtrack.py c3 c7      solo quei capitoli; gli altri restano quelli del manifest
 Campioni: VSCO 2 Community Edition (CC0) · ESC-50 di K. J. Piczak (CC BY-NC 3.0)."""
 import csv, glob, json, math, os, random, re, subprocess, sys, tempfile
 from pathlib import Path
@@ -14,11 +15,12 @@ sys.path.insert(0, str(ROOT / "data"))
 import build_timeline as bt  # noqa: E402
 import score  # noqa: E402
 
-AUDIO_VERSION = "0.29"
+AUDIO_VERSION = "0.30"
+MIX_GAIN = 0.84          # guadagno unico del film, fisso: un capitolo rifatto da solo resta allo stesso livello
 SRC = Path(os.environ.get("ORIGINS_SAMPLES", ROOT / "build" / "audio_src"))
 SR, TAIL = 48000, 6.0
 PC = {'C':0,'C#':1,'D':2,'D#':3,'E':4,'F':5,'F#':6,'G':7,'G#':8,'A':9,'A#':10,'B':11}
-ESC_WANT = {'chirping_birds':6,'water_drops':4,'pouring_water':5,'sea_waves':6,'crickets':3,'wind':6,'crackling_fire':6,'rain':6,'frog':3,'insects':4}
+ESC_WANT = {'chirping_birds':6,'water_drops':4,'pouring_water':5,'sea_waves':6,'crickets':3,'wind':6,'crackling_fire':6,'rain':6,'frog':3,'insects':4,'thunderstorm':5}
 
 def fetch_samples():
     """clona solo i file che servono (cloni parziali)"""
@@ -177,6 +179,21 @@ SCENE_AMB = {
     "fiume": [("pouring_water", .2, .45, 1), ("chirping_birds", .28, -.4, 1)], "arte": [("crackling_fire", .25, -.2, 1)],
 }
 
+def thunder(mix, name, t, g, rate=1.0, pan=0.0):
+    """tuono registrato (ESC-50), rallentato per dargli peso"""
+    x = load(str(SRC / "esc" / "audio" / name)); x = x / np.abs(x).max()
+    idx = np.arange(0, len(x) - 1, rate)
+    x = np.stack([np.interp(idx, np.arange(len(x)), x[:, c]) for c in (0, 1)], 1).astype(np.float32)
+    f = int(1.8 * SR); x[-f:] *= np.linspace(1, 0, f)[:, None]; x[:480] *= np.linspace(0, 1, 480)[:, None]
+    mix.add(x, t, g, pan, .5)
+
+# (file, ritardo dal colpo, volume, velocità, pan)
+THUNDER = [("1-23222-B-19.wav", -.6, .95, .8, 0.0), ("1-115521-A-19.wav", 1.6, .6, .65, .3), ("1-23222-A-19.wav", 3.4, .45, .6, -.3)]
+
+def thunder_hit(mix, t, big):
+    mix.hit("BDrumNewhit_v5_rr1_Sum.wav", t, .75, 0, .7, pitch=-4)
+    for name, dt, g, rate, pan in THUNDER: thunder(mix, name, t + dt, g * big, rate, pan)
+
 # ---------------------------------------------------------------- orchestrazione
 # per capitolo: strumenti solisti in rotazione e accompagnamenti in rotazione (mai due scene di fila uguali)
 COLOR = {
@@ -288,26 +305,16 @@ def events(mix, b):
         mix.hit("cymbal-crash1_ff_rr1.wav", t, .65, -.2, .8, pitch=2); mix.hit("Timpani/Timpani5_Hit_v1_rr1_Sum.wav", t, .7, .2, .7)
         for m in (79, 83, 86): mix.note("vln", m, t, 3.5, .38, .05, 2.5, -.2, .8)
         chord_hit(mix, t, [55, 62, 43], 3.0, .55)
-    elif b["id"] == "impatto_theia": # cupo: gong, due colpi di grancassa, ottoni gravi dissonanti
-        t = at(score.EVENTS[b["id"]])
-        mix.hit("gongHit_fff.wav", t, .7, 0, .8, pitch=-3, maxd=11, fade=4)
-        mix.hit("BDrumNewhit_v5_rr1_Sum.wav", t, .95, 0, .6, pitch=-4); mix.hit("BDrumNewhit_v3_rr1_Sum.wav", t + .55, .6, .2, .7, pitch=-6)
-        chord_hit(mix, t, [40, 46, 28], 4.5, .85)
-        mix.hit("Timpani/Rolls/Timpani1_Roll_v5_rr1_Sum.wav", t + .2, .35, 0, .5, maxd=7, fade=4)
+    elif b["id"] == "impatto_theia": # tuono vero e grancassa
+        thunder_hit(mix, at(score.EVENTS[b["id"]]), 1.0)
     elif b["id"] == "grande_morte":
         t = at(score.EVENTS[b["id"]]); mix.hit("BDrumNewhit_v3_rr1_Sum.wav", t, .55, 0, .8, pitch=-5); mix.hit("gongHit_mf.wav", t, .25, 0, .8, pitch=-5, maxd=9, fade=4)
     elif b["id"] == "arrivo":        # l'asteroide si avvicina: tremolo e rullo che salgono fino al cambio scena
         t = at(score.EVENTS[b["id"]]); d = b["start"] + b["dur"] - t + .5
         for m, g in ((38, .55), (45, .45), (51, .4), (57, .3)): mix.note("trem", m, t, d, g, d * .95, .5, 0, .4)
         mix.hit("Timpani/Rolls/Timpani3_Roll_v3_rr1_Sum.wav", t, .25, 0, .4, fade=.6, maxd=d)
-    elif b["id"] == "impatto":       # un istante di vuoto, poi tutto
-        t = at(score.EVENTS[b["id"]])
-        mix.hit("BDrumNewhit_v5_rr1_Sum.wav", t, 1.0, 0, .7, pitch=-7, maxd=9); mix.hit("gongHit_fff.wav", t, .65, 0, .9, maxd=11, fade=4)
-        mix.hit("cymbal-crash1_ff_rr1.wav", t + .04, .5, .2, .8, pitch=-4, maxd=8)
-        mix.hit("Timpani/Rolls/Timpani1_Roll_v5_rr1_Sum.wav", t + .1, .6, -.1, .6, maxd=8, fade=5)
-        mix.hit("susCymb1-hit_fff_rr1.wav", t + .02, .4, -.15, .8, pitch=-5, maxd=11, fade=6)
-        chord_hit(mix, t + .02, [42, 36, 30], 6.0, .8)
-        for m, g in ((30, .5), (36, .35)): mix.note("trem", m + 12, t + .4, b["start"] + b["dur"] - t - .4, g, .3, 2.0, 0, .5)
+    elif b["id"] == "impatto":       # come Theia, più forte
+        thunder_hit(mix, at(score.EVENTS[b["id"]]), 1.25)
 
 def finale(mix, b, tonic):
     """chiusura: glissando d'arpa verso l'alto sull'accordo di tonica tenuto"""
@@ -326,9 +333,10 @@ def amb_credits():
     """attribuzione di ogni registrazione usata (dal file LICENSE di ESC-50)"""
     lic = subprocess.run(["git", "-C", str(SRC / "esc"), "show", "HEAD:LICENSE"], capture_output=True, text=True, check=True).stdout
     used = {c for v in SCENE_AMB.values() for c, *_ in v}
+    thunders = {n for n, *_ in THUNDER}
     out = {}
     for r in esc_rows():
-        if r["category"] not in used: continue
+        if r["category"] not in used and r["filename"] not in thunders: continue
         stem = r["filename"].rsplit("-", 1)[0]
         m = re.search(r"\[" + re.escape(stem) + r"\.\w+\]:\s*clip derived from (.*?) \((http\S+)\) by (.*?) \[(.*?)\]", lic)
         if not m: sys.exit("Attribuzione mancante: " + r["filename"])
@@ -346,25 +354,24 @@ def main(only=None):
     for r in esc_rows(): AMB.setdefault(r["category"], []).append(str(SRC / "esc" / "audio" / r["filename"]))
     data = bt.build()
     ready = [c for c in data["chapters"] if c["status"] == "ready"]
+    mpath = ROOT / "data" / "audio_manifest.json"
+    old = json.loads(mpath.read_text()) if mpath.exists() else {"files": {}}
     mixes = {}
     for i, c in enumerate(ready):
+        if only and c["id"] not in only: continue
         mixes[c["id"]] = chapter(c["id"], c["beats"], c["duration_s"], i == len(ready) - 1)
         print(" ", c["id"], "reso", flush=True)
-    # un solo guadagno per tutto il film: le dinamiche tra i capitoli restano
-    rms = math.sqrt(sum(float((y**2).sum()) for y in mixes.values()) / sum(y.size for y in mixes.values()))
-    gain = 10 ** (-19 / 20) / rms
     out = ROOT / "docs" / "audio" / f"v{AUDIO_VERSION}"; out.mkdir(parents=True, exist_ok=True)
-    files = {}
+    files = dict(old["files"]) if only else {}
     with tempfile.TemporaryDirectory() as tmp:
         for cid, y in mixes.items():
-            y = soft_clip(y * gain); w = os.path.join(tmp, "x.wav")
+            y = soft_clip(y * MIX_GAIN); w = os.path.join(tmp, "x.wav")
             wavfile.write(w, SR, (y * 32767).astype(np.int16))
             f = out / f"{cid}_v{AUDIO_VERSION}.mp3"
             subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", w, "-b:a", "128k", str(f)], check=True)
             files[cid] = f"audio/v{AUDIO_VERSION}/{f.name}"
             print(f"  {cid}: picco {20*math.log10(np.abs(y).max()):.1f} dB, rms {20*math.log10(math.sqrt(float((y**2).mean()))):.1f} dB, {f.stat().st_size/1e6:.1f} MB")
-    (ROOT / "data" / "audio_manifest.json").write_text(json.dumps({"version": AUDIO_VERSION, "gain": 0.84, "files": files, "credits": amb_credits()}, indent=1, ensure_ascii=False))
-    print("guadagno", round(gain, 2))
+    mpath.write_text(json.dumps({"version": AUDIO_VERSION, "gain": 0.84, "files": files, "credits": amb_credits()}, indent=1, ensure_ascii=False))
 
 if __name__ == "__main__":
-    main()
+    main(set(sys.argv[1:]) or None)
