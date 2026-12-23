@@ -90,6 +90,50 @@ const INSTRUMENTS = {
   shaker(n) { noiseHit(n, 'highpass', 5200, 0.5, 0.9, 0.055); },
 };
 
+// Colpi grandi, ognuno con un timbro suo. n(...) = rumore filtrato, o(...) = oscillatore;
+// t è relativo al colpo (negativo = prima), att = salita, poi discesa esponenziale.
+const SFX = {
+  // risucchio, scoppio secco e brillante, coda di campane: acuto, pochi bassi
+  supernova({ n, o, k, rng }) {
+    n(-1.4, 1.42, 'bandpass', 300, 6000, 1.5, 0.9 * k, 1.37);
+    o(-1.4, 1.42, 'sine', 180, 1400, 0.16 * k, 1.37);
+    n(0, 0.45, 'highpass', 2500, 2500, 0.5, 1.3 * k, 0.004);
+    n(0, 3.5, 'bandpass', 6500, 1800, 0.8, 0.55 * k, 0.02, 0.9);
+    o(0, 0.5, 'sine', 190, 60, 0.45 * k, 0.005);
+    [587, 1175, 1568, 2093, 2794, 3520, 4699].forEach((f, i) => {
+      o(0.02 + i * 0.05, 3 + rng() * 4, 'sine', f, f * 0.995, (0.19 - i * 0.017) * k, 0.008, 0.9);
+      o(0.02 + i * 0.05, 2 + rng() * 3, 'sine', f * 1.007, f, 0.07 * k, 0.008, 0.9);
+    });
+  },
+  // due urti sordi, roccia che si frantuma, lungo attrito: medio-basso, ruvido
+  theia({ n, o, k, rng }) {
+    [[0, 1], [0.38, 0.8]].forEach(([t, a]) => {
+      o(t, 0.9, 'triangle', 115, 42, 1.1 * a * k, 0.006);
+      n(t, 0.35, 'lowpass', 900, 200, 0.7, 1.2 * a * k, 0.004);
+    });
+    for (let i = 0; i < 90; i++) {           // schegge: fitte all'inizio, poi sempre più rade
+      const t = 0.05 + 4.8 * Math.pow(rng(), 1.8), f = 250 + rng() * 1700;
+      n(t, 0.04 + rng() * 0.14, 'bandpass', f, f * 0.6, 4, (0.5 + rng()) * k * (1 - t / 6), 0.003);
+    }
+    n(0.2, 7.5, 'bandpass', 170, 70, 1.4, 1.1 * k, 0.8);
+    o(0.3, 7, 'sawtooth', 46, 31, 0.22 * k, 1.2);
+  },
+  // sibilo in discesa, schianto, mezzo secondo di vuoto, onda d'urto, detriti che ricadono
+  asteroide({ n, o, k, rng }) {
+    o(-1.6, 1.6, 'sine', 3200, 500, 0.2 * k, 1.57, 0.2);
+    n(-1.6, 1.6, 'bandpass', 4500, 700, 6, 0.9 * k, 1.57, 0.2);
+    n(0, 0.16, 'highpass', 900, 900, 0.5, 1.6 * k, 0.002, 0.05);
+    o(0, 0.18, 'square', 160, 50, 0.6 * k, 0.002, 0.05);
+    n(0.68, 8.2, 'lowpass', 2600, 140, 0.7, 1.25 * k, 0.35);
+    o(0.68, 6.5, 'sine', 68, 22, 1.0 * k, 0.12);
+    n(0.9, 7.6, 'lowpass', 800, 160, 0.7, 0.42 * k, 4.6);   // il boato continua mentre il primo colpo cala
+    for (let i = 0; i < 70; i++) {
+      const t = 2.2 + 5.8 * rng(), f = 600 + rng() * 3800;
+      n(t, 0.03 + rng() * 0.11, 'bandpass', f, f * 0.7, 3, (0.6 + rng() * 1.4) * k * Math.min(1, (9 - t) / 4), 0.002);
+    }
+  },
+};
+
 // offset = tempo del film da cui parte la riproduzione; when = tempo del contesto corrispondente
 export function scheduleCues(ctx, mix, cues, offset, when, seedBase) {
   // dopo un salto, gli eventi già trascorsi avrebbero tempi negativi: li si porta a 'adesso'
@@ -173,6 +217,33 @@ function _schedule(ctx, mix, cues, offset, when, seedBase) {
       }
       src.connect(f); f.connect(g); route(g, 0.6);
       startAt(src, s0, rng() * 3); src.stop(s1 + 0.1);
+    }
+
+    else if (c.type === 'sfx') {
+      const hit = c.start + c.lead;
+      const part = (src, head, t, d, peak, att, send) => {
+        const e0 = T(hit + t), g = ctx.createGain(); g.gain.value = 0;
+        g.gain.setValueAtTime(0.0001, e0);
+        g.gain.linearRampToValueAtTime(peak, e0 + att);
+        g.gain.exponentialRampToValueAtTime(0.0001, e0 + d);
+        head.connect(g); route(g, send);
+        startAt(src, e0, src.buffer ? rng() * 3 : 0); src.stop(e0 + d + 0.02);
+      };
+      const ramp = (p, a, b, t, d) => { p.setValueAtTime(a, T(hit + t)); p.exponentialRampToValueAtTime(b, T(hit + t + d)); };
+      SFX[c.kind]({
+        k: c.gain, rng,
+        n: (t, d, type, f0, f1, q, peak, att, send = 0.4) => {
+          if (hit + t + d <= offset) return;
+          const src = ctx.createBufferSource(); src.buffer = mix.noise; src.loop = true;
+          const f = ctx.createBiquadFilter(); f.type = type; f.Q.value = q; ramp(f.frequency, f0, f1, t, d);
+          src.connect(f); part(src, f, t, d, peak, att, send);
+        },
+        o: (t, d, wave, f0, f1, peak, att, send = 0.4) => {
+          if (hit + t + d <= offset) return;
+          const src = ctx.createOscillator(); src.type = wave; ramp(src.frequency, f0, f1, t, d);
+          part(src, src, t, d, peak, att, send);
+        },
+      });
     }
 
     else if (c.type === 'boom') {

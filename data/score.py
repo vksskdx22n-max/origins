@@ -85,16 +85,18 @@ def half_bar(cid): return 120.0 / CH[cid]["bpm"]
 # effetti: (scena, frazione della scena, cue). Pochi, e solo dove l'immagine li chiede
 def swell(d, g, c, a=1.5, r=2.0): return {"type": "noise_swell", "dur": d, "gain": g, "attack": a, "release": r, "cutoff": c}
 def boom(g, f0=75, f1=28, d=5): return {"type": "boom", "dur": d, "gain": g, "f0": f0, "f1": f1}
+# effetti composti (src/audio.js): "lead" = secondi prima del colpo, che resta all'istante della scena
+def sfx(kind, g, d, lead=0.0): return {"type": "sfx", "kind": kind, "gain": g, "dur": d + lead, "lead": lead}
 def burn(d, g, dens): return {"type": "crackle", "dur": d, "gain": g, "density": dens}
 FX = [
  ("inflazione", 0.03, boom(0.45)), ("inflazione", 0.03, swell(6, 0.18, [7000, 300], 0.05, 5)),
- ("supernova", 0.2, boom(0.5)), ("supernova", 0.2, swell(6, 0.18, [7000, 300], 0.05, 5)),
- ("magma", 0.0, burn(7, 0.07, [3, 8, 4])), ("impatto_theia", 0.12, boom(0.6)), ("impatto_theia", 0.12, swell(6, 0.22, [7000, 250], 0.05, 5)),
+ ("supernova", 0.2, sfx("supernova", 0.8, 8, 1.4)),
+ ("magma", 0.0, burn(7, 0.07, [3, 8, 4])), ("impatto_theia", 0.12, sfx("theia", 0.95, 8)),
  ("superficie", 0.0, burn(7, 0.06, [4, 8, 4])), ("pioggia", 0.0, swell(8, 0.09, [5000, 3500], 1.5, 1.5)), ("oceani", 0.0, swell(8, 0.05, [500, 900])),
  ("tappeti", 0.0, swell(14, 0.035, [700, 1100])), ("palla_di_neve", 0.0, swell(7, 0.05, [1800, 1000])),
  ("cambriano", 0.0, swell(16, 0.03, [600, 900])), ("grande_morte", 0.12, boom(0.3)),
  ("mari", 0.0, swell(16, 0.035, [500, 800])), ("cielo", 0.0, swell(8, 0.05, [1500, 2200])),
- ("arrivo", 0.3, {"type": "riser", "dur": 5, "gain": 0.1, "f0": 80, "f1": 700, "q": 4}), ("impatto", 0.07, boom(0.75, 80, 24, 7)), ("impatto", 0.07, swell(8, 0.3, [7000, 250], 0.05, 7)),
+ ("arrivo", 0.3, {"type": "riser", "dur": 5, "gain": 0.1, "f0": 80, "f1": 700, "q": 4}), ("impatto", 0.07, sfx("asteroide", 0.75, 9, 1.6)),
  ("prime_ore", 0.0, burn(8, 0.1, [8, 26, 10])), ("tsunami", 0.0, swell(8, 0.16, [300, 2400], 5, 2)),
  ("balene", 0.0, swell(9, 0.035, [500, 800])), ("ghiacci", 0.0, swell(9, 0.06, [600, 1400])),
  ("antenato", 0.0, swell(7, 0.03, [700, 1200])), ("fuoco", 0.0, burn(7, 0.16, [6, 12, 6])), ("arte", 0.0, burn(8, 0.05, [3, 6, 3])),
@@ -156,5 +158,5 @@ def compose(cid, beats, total):
                 put("shaker", t0, [(60, k * q / 2, 0.06, hum(1.0 if k % 2 else 0.5)) for k in range(8) if k * q / 2 < L - 0.01], 0.05 if en >= 4 else 0.035, 0.1, 0.3)
     at = {b["id"]: b for b in beats}
     for bid, p, c in FX:
-        if bid in at: cues.append({**c, "start": round(at[bid]["start"] + p * at[bid]["dur"], 3)})
+        if bid in at: cues.append({**c, "start": round(at[bid]["start"] + p * at[bid]["dur"] - c.get("lead", 0), 3)})
     return sorted(cues, key=lambda c: c["start"])
