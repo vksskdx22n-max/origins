@@ -138,6 +138,33 @@ def _stretch(frames, k):
     k = min(k, 1.7)
     return [[round(min(0.42, p * k) if p < 0.5 else max(0.58, 1 - (1 - p) * k), 4), v, e] for p, v, e in frames]
 
+# ordine cronologico (v0.38).
+# SWAP: si scambia prima di compilare, così camera e parametri restano continui (cap. 2, senza dissolvenze al nero).
+SWAP = [("reionizzazione", "prime_galassie")]
+# PATCH: ritocchi ai movimenti richiesti dal nuovo ordine (valgono anche per le scene seguenti).
+PATCH = {
+    "prime_galassie": {"sn": [[0.3, 0, "inOutSine"]], "bubble_main": [[0.3, 0, "inOutSine"]],
+                       "cam_x": [[1.0, 120, "inOutSine"]], "cam_y": [[1.0, 90, "inOutSine"]], "cam_z": [[1.0, 300, "inOutSine"]]},
+    "via_lattea": {"bubbles": [[0.2, 0, "inOutSine"]]},
+}
+# ORDER: scene chiuse da dissolvenze, si spostano dopo la compilazione e restano identiche.
+ORDER = {
+    "c6": ["titolo6", "primi_dinosauri", "mammiferi", "giurassico", "mari", "pliosauro", "piume", "fiori", "giganti", "cielo",
+           "cretaceo", "fine6"],
+    "c9": ["titolo9", "antenato", "laetoli", "lucy", "erectus_cammina", "fuori_africa", "pietra", "erectus_volto", "fuoco", "fiume",
+           "sapiens", "flores", "neander", "arte", "luci", "due_impronte", "noi"],
+}
+
+def reorder(beats, ch_id):
+    ids = ORDER.get(ch_id)
+    if not ids: return beats
+    by = {b["id"]: b for b in beats}
+    assert sorted(ids) == sorted(by), f"ORDER {ch_id} non coincide con le scene"
+    out, t = [], 0.0
+    for i in ids:
+        out.append({**by[i], "start": round(t, 3)}); t += by[i]["dur"]
+    return out
+
 def apply(beats, half_bar, extra):
     """restituisce l'elenco completo dei beat: quelli tagliati hanno 'skip': True e servono solo a tramandare lo stato"""
     out, src = [], {b["id"]: b for b in beats}
@@ -145,6 +172,9 @@ def apply(beats, half_bar, extra):
     for b in beats:
         news = [k for k, m in M.items() if m.get("new") == b["id"]]
         order += news or [b["id"]]
+    for x, y in SWAP:
+        if x in order and y in order:
+            i, j = order.index(x), order.index(y); order[i], order[j] = order[j], order[i]
     for bid in order:
         m = M.get(bid)
         b = dict(src[(m or {}).get("new", bid)])
@@ -163,6 +193,7 @@ def apply(beats, half_bar, extra):
             keys["fade"] = [f for f in keys.get("fade", []) if f[0] < 0.5] + [[0.9, 0, "linear"], [1.0, 1, "inSine"]]
         if m.get("dim"):
             keys["fade"] = [[0.0, 1, "linear"], [0.25, m["dim"], "inOutSine"], [0.8, m["dim"], "linear"], [1.0, 0, "inOutSine"]]
+        keys.update({key: [list(f) for f in fr] for key, fr in PATCH.get(bid, {}).items()})
         b.update(id=bid, dur=dur, keys=keys)
         recut = {**RECUT.get(bid, {}), **extra["keys"].get(bid, {})}
         b["local"] = {k: src[m.get("new", bid)]["keys"].get(k, [[0, None]])[-1][1] for k in recut}  # valore da lasciare alle scene dopo

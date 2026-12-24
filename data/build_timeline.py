@@ -8,7 +8,7 @@ import json, math, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-VERSION = "0.37"
+VERSION = "0.38"
 ROOT = Path(__file__).resolve().parent.parent
 
 # ---------------------------------------------------------------- utilità
@@ -397,6 +397,7 @@ def build():
         if r and c["status"] == "ready":
             extra = {"plate": ch9_human.portrait, "keys": ch9_human.RECUT if c["id"] == "c9" else {}}
             beats, dur = compile_chapter(montage.apply(r["beats"], score.half_bar(c["id"]), extra), c["id"])
+            beats = montage.reorder(beats, c["id"])
             cc.update({"duration_s": dur, "scene": r["scene"], "scene_cfg": r["scene_cfg"], "beats": beats})
         else:
             cc["duration_s"] = c["plan_s"]
