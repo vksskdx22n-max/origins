@@ -260,7 +260,7 @@ export class HumanScene {
     const hc = this.cfg.homo, F = this.cfg.camp, camp = s.h_camp > 0.5, riv = s.h_riv > 0.5;
     this.river.group.visible = riv; this.grass.visible = !riv; this.cast.forEach((g) => { g.visible = false; });
     const sh = this.sun.shadow.camera, half = riv ? 16 : 7; if (sh.right !== half) { Object.assign(sh, { left: -half, right: half, top: riv ? 10 : 6, bottom: riv ? -10 : -6 }); sh.updateProjectionMatrix(); }
-    if (riv) { this.sun.position.set(1.5, 0.6, -5).addScaledVector(sd, 30); this.sun.target.position.set(1.5, 0.6, -5); S.fog.density *= 1 - 0.84 * THREE.MathUtils.smoothstep(s.h_rt, 15, 23); this.river.wU.uDens.value = S.fog.density; actRiver(this.river, this.cast, hc.scale, hc.cycle_m, s.h_rt, t); }
+    if (riv) { this.sun.position.set(1.5, 0.6, -5).addScaledVector(sd, 30); this.sun.target.position.set(1.5, 0.6, -5); S.fog.density *= 1 - 0.84 * THREE.MathUtils.smoothstep(s.h_rt, 11, 17); this.river.wU.uDens.value = S.fog.density; actRiver(this.river, this.cast, hc.scale, hc.cycle_m, s.h_rt, t); }
     this.homos.forEach((g, k) => {
       g.visible = !riv && (camp || s.h_homo > 0.5); if (!g.visible) return;
       if (camp) { const [an, d, sz, u] = F.people[k], q = an * Math.PI / 180, x = F.at[0] + Math.cos(q) * d, z = F.at[1] + Math.sin(q) * d; g.scale.setScalar(hc.scale * sz); g.position.set(x, 0, z); g.rotation.y = Math.atan2(F.at[0] - x, F.at[1] - z) + Math.sin(t * 0.21 + k) * 0.05; g.userData.stand('Walk', u + Math.sin(t * 0.5 + k * 2) * 0.012, F.stand); return; }

@@ -226,10 +226,10 @@ function along(P, d) {
 }
 // 0,1 uomini; 2,3 donne
 const CAST = [
-  { t0: 0.8, v: 1.45, face: 1.25, path: path(WAY[0]), sz: 1.0 },
-  { t0: 1.9, v: 1.45, face: 1.45, path: path(WAY[1]), sz: 0.96 },
-  { t0: 2.4, v: 0.85, face: 0.95, path: path([[-4.6, -9.6], [-4.7, -6.9], [-5.35, -5.35]]), sz: 0.95 },
-  { t0: 3.6, v: 0.85, face: 0.75, path: path([[-4.0, -10.0], [-3.9, -7.0], [-3.05, -5.75]]), sz: 0.92 },
+  { t0: 0.8, v: 1.6, face: 1.25, path: path(WAY[0]), sz: 1.0 },
+  { t0: 1.9, v: 1.6, face: 1.45, path: path(WAY[1]), sz: 0.96 },
+  { t0: 1.2, v: 1.2, face: 1.2, path: path([[-4.6, -9.6], [-4.7, -6.9], [-4.95, -5.1]]), sz: 0.95 },
+  { t0: 1.8, v: 1.2, face: 1.3, path: path([[-4.0, -10.0], [-3.9, -7.0], [-3.2, -5.2]]), sz: 0.92 },
 ];
 const qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), pa = V(0, 0, 0), pb = V(0, 0, 0);
 // ruota l'osso perché punti (verso il figlio) nella direzione voluta, data nel riferimento del personaggio
@@ -246,7 +246,7 @@ export function actRiver(set, actors, scaleH, cycle, T, t) {
   actors.forEach((g, i) => {
     const c = CAST[i], B = g.userData.bones, sc = scaleH * c.sz, total = c.path.len, d = Math.min(total, Math.max(0, (T - c.t0) * c.v));
     const arr = c.t0 + total / c.v, k = i < 2 ? 0 : ss(arr - 0.35, arr + 0.55, T), q = along(c.path, d);
-    g.visible = T > c.t0 - 0.05 && (i >= 2 || T < 18);   // a 18 s sono già coperti dagli alberi
+    g.visible = T > c.t0 - 0.05 && (i >= 2 || T < 15.5);   // a 15,5 s sono già coperti dagli alberi
     g.scale.setScalar(sc); g.position.set(q.x, 0, q.z);
     g.rotation.y = q.yaw + Math.atan2(Math.sin(c.face - q.yaw), Math.cos(c.face - q.yaw)) * k;
     g.userData.walkStill('Walk', d / (cycle * c.sz * (c.v < 1 ? 0.85 : 1)) + i * 0.37, k);
@@ -262,14 +262,10 @@ export function actRiver(set, actors, scaleH, cycle, T, t) {
       const tip = R.rod.localToWorld(R.rod.userData.tip.clone());
       R.line.forEach((m) => (m.visible = g.visible));
       set.line(i, tip, V(tip.x + sway * 0.03, tip.y - 0.42, tip.z), 0);
-    } else if (i === 2) {
-      // mani sui fianchi
-      aim(g, B.Arm_L, B.ForeArm_L, [0.62, -0.75, -0.18], k); aim(g, B.ForeArm_L, B.Hand_L, [-0.72, -0.66, 0.16], k);
-      aim(g, B.Arm_R, B.ForeArm_R, [-0.62, -0.75, -0.18], k); aim(g, B.ForeArm_R, B.Hand_R, [0.72, -0.66, 0.16], k);
     } else {
-      // l'altra accenna un richiamo con il braccio, poi lo lascia cadere
-      const w = ss(arr + 0.5, arr + 1.1, T) * (1 - ss(arr + 3.6, arr + 4.3, T));
-      aim(g, B.Arm_R, B.ForeArm_R, [-0.75, 0.25, 0.3], w); aim(g, B.ForeArm_R, B.Hand_R, [-0.15 + 0.35 * Math.sin(t * 7), 1, 0.2], w);
+      // le donne salutano agitando il braccio, poi lo abbassano e restano a guardare
+      const w = ss(arr - 0.9, arr - 0.2, T) * (1 - ss(arr + 4.0, arr + 4.8, T));
+      aim(g, B.Arm_R, B.ForeArm_R, [-0.72, 0.4, 0.3], w); aim(g, B.ForeArm_R, B.Hand_R, [-0.1 + 0.45 * Math.sin(t * 7 + i * 1.7), 1, 0.2], w);
     }
   });
   set.wU.uHitK.value = 0;
