@@ -15,7 +15,7 @@ sys.path.insert(0, str(ROOT / "data"))
 import build_timeline as bt  # noqa: E402
 import score  # noqa: E402
 
-AUDIO_VERSION = "0.38"
+AUDIO_VERSION = "0.39"
 MIX_GAIN = 0.84          # guadagno unico del film, fisso: un capitolo rifatto da solo resta allo stesso livello
 SRC = Path(os.environ.get("ORIGINS_SAMPLES", ROOT / "build" / "audio_src"))
 SR, TAIL = 48000, 6.0

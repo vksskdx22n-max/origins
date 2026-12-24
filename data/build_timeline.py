@@ -8,7 +8,7 @@ import json, math, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-VERSION = "0.38"
+VERSION = "0.39"
 ROOT = Path(__file__).resolve().parent.parent
 
 # ---------------------------------------------------------------- utilità
@@ -402,6 +402,7 @@ def build():
         else:
             cc["duration_s"] = c["plan_s"]
         chapters.append(cc)
+    montage.check_dates(chapters)
     total_plan = sum(c["duration_s"] for c in chapters)
     model_cfg, credits = models.runtime(VERSION)
     tex_cfg, tex_credits = textures.runtime()

@@ -1,16 +1,16 @@
 {
- "version": "0.38",
+ "version": "0.39",
  "gain": 0.84,
  "files": {
   "c1": "audio/v0.31/c1_v0.31.mp3",
-  "c2": "audio/v0.38/c2_v0.38.mp3",
+  "c2": "audio/v0.39/c2_v0.39.mp3",
   "c3": "audio/v0.30/c3_v0.30.mp3",
   "c4": "audio/v0.29/c4_v0.29.mp3",
   "c5": "audio/v0.29/c5_v0.29.mp3",
   "c6": "audio/v0.38/c6_v0.38.mp3",
   "c7": "audio/v0.30/c7_v0.30.mp3",
   "c8": "audio/v0.29/c8_v0.29.mp3",
-  "c9": "audio/v0.38/c9_v0.38.mp3"
+  "c9": "audio/v0.39/c9_v0.39.mp3"
  },
  "credits": [
   {

@@ -195,7 +195,7 @@ export class UI {
       $('#chapter-chip').textContent = `${loc.chapter.n} · ${loc.chapter.title}`;
     }
     $('#caption').style.opacity = op.toFixed(3);
-    $('#datebox').style.opacity = (b.date ? Math.min(1, Math.max(0, x / 0.8)) * Math.min(1, Math.max(0, (b.dur - x) / 0.5)) : 0).toFixed(3);
+    $('#datebox').style.opacity = (b.date || b.certainty ? Math.min(1, Math.max(0, x / 0.8)) * Math.min(1, Math.max(0, (b.dur - x) / 0.5)) : 0).toFixed(3);
     if (!this.render) {
       this.fills.forEach(({ fill, sg }) => {
         fill.style.width = `${Math.min(100, Math.max(0, ((t - sg.start) / (sg.end - sg.start)) * 100))}%`;

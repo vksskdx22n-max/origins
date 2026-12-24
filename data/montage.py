@@ -138,21 +138,62 @@ def _stretch(frames, k):
     k = min(k, 1.7)
     return [[round(min(0.42, p * k) if p < 0.5 else max(0.58, 1 - (1 - p) * k), 4), v, e] for p, v, e in frames]
 
-# ordine cronologico (v0.38).
-# SWAP: si scambia prima di compilare, così camera e parametri restano continui (cap. 2, senza dissolvenze al nero).
-SWAP = [("reionizzazione", "prime_galassie")]
-# PATCH: ritocchi ai movimenti richiesti dal nuovo ordine (valgono anche per le scene seguenti).
-PATCH = {
-    "prime_galassie": {"sn": [[0.3, 0, "inOutSine"]], "bubble_main": [[0.3, 0, "inOutSine"]],
-                       "cam_x": [[1.0, 120, "inOutSine"]], "cam_y": [[1.0, 90, "inOutSine"]], "cam_z": [[1.0, 300, "inOutSine"]]},
-    "via_lattea": {"bubbles": [[0.2, 0, "inOutSine"]]},
+# ---- ordine cronologico e date a schermo (v0.39)
+# id: (inizio in anni fa, etichetta). (None, "") = nessuna data a schermo.
+G, Mi = 1e9, 1e6
+NO = (None, "")
+DATES = {
+    "singolarita": (13.787*G, "13,8 miliardi di anni fa"), "inflazione": NO, "adroni": NO, "nucleosintesi": NO, "ricombinazione": NO, "cmb": NO,
+    "eta_oscure": (13.786*G, "da 13,8 a 13,7 miliardi di anni fa"), "scintilla": (13.69*G, "13,7 miliardi di anni fa"),
+    "prima_stella": (13.69*G, "da 13,7 a 13,6 miliardi di anni fa"), "bolla": (13.69*G, "da 13,7 a 13,6 miliardi di anni fa"), "supernova": NO,
+    "reionizzazione": (13.6*G, "da 13,6 a 12,8 miliardi di anni fa"), "prime_galassie": (13.5*G, "13,5 miliardi di anni fa"),
+    "via_lattea": (13*G, "da 13 miliardi di anni fa a oggi"), "nube": (4.5673*G, "4,567 miliardi di anni fa"),
+    "sole": (4.5673*G, "4,567 miliardi di anni fa"), "disco": NO, "sistema": (4.54*G, "4,54 miliardi di anni fa"),
+    "magma": (4.5*G, "4,5 miliardi di anni fa"), "theia": (4.5*G, "4,5 miliardi di anni fa"), "impatto_theia": (4.5*G, "4,5 miliardi di anni fa"),
+    "anello": NO, "luna": (4.5*G, "4,5 miliardi di anni fa"), "superficie": (4.404*G, "4,4 miliardi di anni fa"),
+    "pioggia": (4.4*G, "da 4,4 a 4,3 miliardi di anni fa"), "oceani": (4.3*G, "4,3 miliardi di anni fa"),
+    "abisso": NO, "chimica": NO, "prima_cellula": (4.2*G, "4,2 miliardi di anni fa"), "tappeti": (3.48*G, "3,48 miliardi di anni fa"),
+    "fotosintesi": (2.4*G, "2,4 miliardi di anni fa"), "ossidazione": (2.4*G, "2,4 miliardi di anni fa"), "eucarioti": (1.8*G, "1,8 miliardi di anni fa"),
+    "palla_di_neve": (720*Mi, "da 720 a 635 milioni di anni fa"), "ediacara": (575*Mi, "575 milioni di anni fa"),
+    "cambriano": (538.8*Mi, "538,8 milioni di anni fa · Cambriano"), "predatori": (508*Mi, "508 milioni di anni fa"),
+    "pesci": (419*Mi, "da 419 a 359 milioni di anni fa · Devoniano"), "tiktaalik": (375*Mi, "375 milioni di anni fa"),
+    "foreste": (359*Mi, "da 359 a 299 milioni di anni fa · Carbonifero"), "meganeura": (300*Mi, "300 milioni di anni fa"),
+    "permiano": (299*Mi, "da 299 a 252 milioni di anni fa · Permiano"), "grande_morte": (251.9*Mi, "251,9 milioni di anni fa"),
+    "primi_dinosauri": (230*Mi, "230 milioni di anni fa · Triassico"), "mammiferi": (205*Mi, "205 milioni di anni fa"),
+    "giurassico": (150*Mi, "150 milioni di anni fa · Giurassico"), "mari": NO, "pliosauro": (150*Mi, "150 milioni di anni fa"),
+    "piume": (150*Mi, "150 milioni di anni fa"), "fiori": (125*Mi, "125 milioni di anni fa"), "giganti": (95*Mi, "95 milioni di anni fa · Patagonia"),
+    "cielo": (86*Mi, "da 86 a 84,5 milioni di anni fa"), "cretaceo": (68*Mi, "68 milioni di anni fa · Cretaceo"), "fine6": (66*Mi, "66 milioni di anni fa"),
+    "ultimo_giorno": (66*Mi, "66 milioni di anni fa · Nord America"), "arrivo": NO, "impatto": NO, "prime_ore": NO, "tsunami": NO, "buio": NO, "traccia": NO,
+    "rinascita": (66*Mi, "da 66 a 65 milioni di anni fa"), "balene": (50*Mi, "da 50 a 40 milioni di anni fa"),
+    "giganti_nuovi": (34*Mi, "da 34 a 23 milioni di anni fa · Asia"), "ghiacci": (2.6*Mi, "da 2,6 milioni a 12.000 anni fa"),
+    "antenato": (7*Mi, "da 7 a 6 milioni di anni fa · Africa"), "laetoli": (3.66*Mi, "3,66 milioni di anni fa · Tanzania"),
+    "lucy": (3.2*Mi, "3,2 milioni di anni fa · Etiopia"), "erectus_cammina": (1.9*Mi, "da 1,9 milioni a 110.000 anni fa"),
+    "fuori_africa": (1.8*Mi, "1,8 milioni di anni fa"), "pietra": (1.76*Mi, "1,76 milioni di anni fa"),
+    "erectus_volto": (1.5*Mi, "1,5 milioni di anni fa · Kenya"), "fuoco": (1*Mi, "1 milione di anni fa"), "fiume": NO,
+    "neander": (400e3, "da 400.000 a 40.000 anni fa"), "sapiens": (300e3, "300.000 anni fa · Marocco"),
+    "flores": (100e3, "da 100.000 a 60.000 anni fa · Indonesia"), "arte": (67800, "67.800 anni fa"),
+    "luci": (11500, "da 11.500 anni fa a oggi"), "due_impronte": (3.66*Mi, "3,66 milioni di anni fa → 20 luglio 1969"), "noi": (0, "oggi"),
 }
+# il tempo "dopo" tolto dall'angolo resta nel pannello di approfondimento
+WHEN = ["inflazione", "adroni", "nucleosintesi", "ricombinazione", "supernova", "anello", "arrivo", "prime_ore", "tsunami", "buio"]
+# soli ritorni indietro ammessi: il cap. 9 riparte dalle origini umane; «Due passi» richiama Laetoli
+BACK = {"antenato", "due_impronte"}
+
+def check_dates(chapters):
+    last, name = float("inf"), "-"
+    for c in chapters:
+        for b in c.get("beats", []):
+            v = DATES.get(b["id"], NO)[0]
+            if v is None: continue
+            if v > last and b["id"] not in BACK: raise SystemExit(f"Data fuori ordine: {b['id']} dopo {name}")
+            last, name = v, b["id"]
+
 # ORDER: scene chiuse da dissolvenze, si spostano dopo la compilazione e restano identiche.
 ORDER = {
     "c6": ["titolo6", "primi_dinosauri", "mammiferi", "giurassico", "mari", "pliosauro", "piume", "fiori", "giganti", "cielo",
            "cretaceo", "fine6"],
     "c9": ["titolo9", "antenato", "laetoli", "lucy", "erectus_cammina", "fuori_africa", "pietra", "erectus_volto", "fuoco", "fiume",
-           "sapiens", "flores", "neander", "arte", "luci", "due_impronte", "noi"],
+           "neander", "sapiens", "flores", "arte", "luci", "due_impronte", "noi"],
 }
 
 def reorder(beats, ch_id):
@@ -172,9 +213,6 @@ def apply(beats, half_bar, extra):
     for b in beats:
         news = [k for k, m in M.items() if m.get("new") == b["id"]]
         order += news or [b["id"]]
-    for x, y in SWAP:
-        if x in order and y in order:
-            i, j = order.index(x), order.index(y); order[i], order[j] = order[j], order[i]
     for bid in order:
         m = M.get(bid)
         b = dict(src[(m or {}).get("new", bid)])
@@ -193,7 +231,6 @@ def apply(beats, half_bar, extra):
             keys["fade"] = [f for f in keys.get("fade", []) if f[0] < 0.5] + [[0.9, 0, "linear"], [1.0, 1, "inSine"]]
         if m.get("dim"):
             keys["fade"] = [[0.0, 1, "linear"], [0.25, m["dim"], "inOutSine"], [0.8, m["dim"], "linear"], [1.0, 0, "inOutSine"]]
-        keys.update({key: [list(f) for f in fr] for key, fr in PATCH.get(bid, {}).items()})
         b.update(id=bid, dur=dur, keys=keys)
         recut = {**RECUT.get(bid, {}), **extra["keys"].get(bid, {})}
         b["local"] = {k: src[m.get("new", bid)]["keys"].get(k, [[0, None]])[-1][1] for k in recut}  # valore da lasciare alle scene dopo
@@ -205,6 +242,8 @@ def apply(beats, half_bar, extra):
             if f in m: b[f] = m[f]
         b["caption"] = {"title": m["title"], "sci": m["sci"], "text": m["text"]} if m["title"] else None
         if not b["caption"] and not b.get("title_card") and bid != "titolo": b["date"], b["certainty"] = "", None
+        if bid in WHEN and b.get("date"): b["deep"] = f"Quando: {src[bid]['date']}. {b.get('deep') or ''}".strip()
+        if bid in DATES: b["date"] = DATES[bid][1]
         b["caption_delay"] = m.get("delay", 0.35)
         out.append(b)
     return out
