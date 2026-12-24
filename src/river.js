@@ -1,4 +1,4 @@
-// Capitolo 9 — «Torniamo subito»: grotta, fiume, due uomini con la canna, due donne sulla soglia. Scena immaginata.
+// Capitolo 9 — «Torniamo subito»: grotta, due uomini con la canna che partono, foresta e fiume lontano, due donne sulla soglia. Scena immaginata.
 import * as THREE from 'three';
 import { mulberry32 } from './rng.js';
 import { strands } from './hominid.js';
@@ -11,7 +11,12 @@ const vn = (x, y, z) => { const i = Math.floor(x), j = Math.floor(y), k = Math.f
   return l(l(l(hs(i, j, k), hs(i + 1, j, k), u), l(hs(i, j + 1, k), hs(i + 1, j + 1, k), u), v), l(l(hs(i, j, k + 1), hs(i + 1, j, k + 1), u), l(hs(i, j + 1, k + 1), hs(i + 1, j + 1, k + 1), u), v), w); };
 const fb = (x, y, z) => 0.55 * vn(x, y, z) + 0.28 * vn(x * 2.1, y * 2.1, z * 2.1) + 0.17 * vn(x * 4.3, y * 4.3, z * 4.3);
 
-export const riverX = (z) => 9.4 + 0.9 * Math.sin(z * 0.17 + 1.1);
+// geografia: coordinate (u, w) = avanti / di lato rispetto alla direzione in cui partono gli uomini
+const O = [0, -5], D = [0.82, -0.572];
+const toXZ = (u, w) => [O[0] + D[0] * u - D[1] * w, O[1] + D[1] * u + D[0] * w];
+const toUW = (x, z) => [(x - O[0]) * D[0] + (z - O[1]) * D[1], -(x - O[0]) * D[1] + (z - O[1]) * D[0]];
+const riverU = (w) => 66 + 8 * Math.sin(w * 0.055 + 0.6) + 3.5 * Math.sin(w * 0.14);
+const riverW = (w) => 8.5 + 1.8 * Math.sin(w * 0.09 + 2);
 const MOUTH = { x: -4.3, rx: 1.45, ry: 2.35 }, WALL = -6.8;
 
 function rockMaterial() {
@@ -59,6 +64,94 @@ function boulderGeo(seed) {
   g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals(); return g;
 }
 
+// ------------------------------------------------------------ foresta di latifoglie (tipo quercia), creata in codice
+function treeProto(seed, leaves, leafSize, bush) {
+  const r = mulberry32(seed), pos = [], nor = [], col = [], c = new THREE.Color();
+  const tri = (a, b, d, n, k) => { for (const v of [a, b, d]) { pos.push(v.x, v.y, v.z); nor.push(n.x, n.y, n.z); col.push(k.r, k.g, k.b); } };
+  const branch = (a, b, ra, rb) => {
+    const ax = b.clone().sub(a).normalize(), s = V(1, 0, 0).cross(ax).lengthSq() > 0.01 ? V(1, 0, 0).cross(ax).normalize() : V(0, 0, 1), t = ax.clone().cross(s);
+    for (let i = 0; i < 6; i++) { const q = [i, i + 1].map((j) => s.clone().multiplyScalar(Math.cos(j * 1.047)).addScaledVector(t, Math.sin(j * 1.047)));
+      const p0 = a.clone().addScaledVector(q[0], ra), p1 = a.clone().addScaledVector(q[1], ra), p2 = b.clone().addScaledVector(q[0], rb), p3 = b.clone().addScaledVector(q[1], rb);
+      c.set('#4b3a2a').multiplyScalar(0.7 + 0.6 * r()); tri(p0, p1, p2, q[0], c); tri(p1, p3, p2, q[1], c); }
+  };
+  // albero alto 1; cespuglio: solo chioma a terra
+  const top = V((r() - 0.5) * 0.08, bush ? 0.2 : 0.42, (r() - 0.5) * 0.08), clumps = [];
+  if (!bush) branch(V(0, -0.02, 0), top, 0.045, 0.028);
+  const nc = bush ? 7 : 13;
+  for (let i = 0; i < nc; i++) {
+    const a = i * 2.4 + r(), d = (bush ? 0.45 : 0.3) * Math.sqrt(r()), y = bush ? 0.2 + 0.5 * r() : 0.5 + 0.38 * r() * (1 - d);
+    const e = V(Math.cos(a) * d, y, Math.sin(a) * d); clumps.push([e, (bush ? 0.28 : 0.17) * (0.75 + 0.5 * r())]);
+    if (!bush && i < 7) branch(top, e, 0.018, 0.005);
+  }
+  for (let i = 0; i < leaves; i++) {
+    const [e, R] = clumps[i % clumps.length], n = V(r() - 0.5, r() - 0.5, r() - 0.5).normalize(), k = 0.55 + 0.45 * Math.pow(r(), 0.4);
+    const p = e.clone().add(V(n.x * R * k, n.y * R * k * 0.75, n.z * R * k));
+    const u = n.clone().cross(V(r() - 0.5, r() - 0.5, r() - 0.5)).normalize(), v = n.clone().cross(u), s = leafSize * (0.7 + 0.6 * r());
+    // più scuro in basso e all'interno: dà volume alla chioma
+    const light = 0.45 + 0.55 * Math.min(1, Math.max(0, (p.y - (bush ? 0 : 0.4)) / 0.55)) + 0.2 * (n.y > 0 ? n.y : 0);
+    c.setHSL(0.2 + 0.07 * r(), 0.42, 0.2).multiplyScalar(light * k);
+    const nn = p.clone().sub(V(0, bush ? 0.2 : 0.6, 0)).normalize().add(V(0, 0.6, 0)).normalize();
+    const q0 = p.clone().addScaledVector(u, -s), q1 = p.clone().addScaledVector(v, s * 0.55), q2 = p.clone().addScaledVector(u, s), q3 = p.clone().addScaledVector(v, -s * 0.55);
+    tri(q0, q1, q2, nn, c); tri(q0, q2, q3, nn, c);
+  }
+  const g = new THREE.BufferGeometry(), A = (k, a) => g.setAttribute(k, new THREE.Float32BufferAttribute(a, 3));
+  A('position', pos); A('normal', nor); A('color', col); return g;
+}
+
+// percorsi dei due uomini: la foresta lascia libero il sentiero
+const WAY = [
+  [[-4.2, -8.2], [-4.1, -5.9], [-2.6, -4.6], [1.5, -4.2], [6.5, -6.4], [11.5, -9.6], [13.2, -13.0], [13.0, -18.0]],
+  [[-4.6, -8.8], [-4.3, -6.1], [-2.8, -5.4], [1.2, -5.5], [5.6, -7.5], [10.4, -10.6], [11.8, -13.8], [11.2, -18.6]],
+];
+const segD = (x, z, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], f = Math.min(1, Math.max(0, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - a[0] - dx * f, z - a[1] - dz * f); };
+const pathD = (x, z) => Math.min(...WAY.flatMap((p) => p.slice(1).map((b, i) => segD(x, z, p[i], b))));
+
+function forest(preset) {
+  const G = new THREE.Group(), r = mulberry32(8123), o = new THREE.Object3D(), c = new THREE.Color();
+  const k = Math.max(0.45, Math.min(1, preset.particle_scale));
+  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, side: THREE.DoubleSide });
+  const near = [[11, 3600, 0.017], [29, 3600, 0.017], [47, 3600, 0.018]].map(([s, n, l]) => treeProto(s, Math.round(n * k), l, false));
+  const far = [[53, 700, 0.038], [71, 700, 0.038], [97, 700, 0.04]].map(([s, n, l]) => treeProto(s, Math.round(n * 1.3 * k), l * 1.15, false));
+  const bush = [treeProto(5, Math.round(900 * k), 0.05, true), treeProto(9, Math.round(900 * k), 0.055, true)];
+  const inst = (protos, list, cast) => protos.forEach((g, i) => {
+    const L = list.filter((_, j) => j % protos.length === i), im = new THREE.InstancedMesh(g, mat, L.length);
+    L.forEach(([x, z, h, wide, rot, tint], j) => { o.position.set(x, 0, z); o.scale.set(h * wide, h, h * wide); o.rotation.set(0, rot, 0); o.updateMatrix(); im.setMatrixAt(j, o.matrix); im.setColorAt(j, c.setRGB(tint, tint, tint * 0.92)); });
+    im.frustumCulled = false; im.castShadow = cast; im.receiveShadow = cast; G.add(im);
+  });
+  const nearT = [], farT = [], nearB = [], farB = [];
+  const item = (x, z, h) => [x, z, h, 0.85 + 0.4 * r(), r() * 6.28, 0.75 + 0.55 * r()];
+  // alberi su griglia sfalsata, dal margine della radura fino al fiume (e oltre, più radi)
+  for (let u = 8; u < 140; u += 3.5) for (let w = -85; w < 85; w += 3.5) {
+    const uu = u + (r() - 0.5) * 2.8, ww = w + (r() - 0.5) * 2.8, [x, z] = toXZ(uu, ww), over = uu - riverU(ww);
+    if (Math.abs(over) < riverW(ww) + 3 || (over > 0 && r() < 0.5)) continue;
+    if (x < 3 && z > -9) continue;                                   // radura e grotta
+    if (uu < 13 && r() < (13 - uu) / 5) continue;                    // margine irregolare
+    const d = pathD(x, z), shut = Math.hypot(x - 12.5, z + 19) < 3;
+    if (d < 2.2 && !shut) continue;
+    const near_ = uu < 30 && Math.abs(ww) < 26;
+    (near_ ? nearT : farT).push(item(x, z, (uu < 16 ? 4.2 : 5.5) + 3.6 * r()));
+  }
+  // quinta di alberi e cespugli che nasconde l'ultimo tratto del sentiero
+  for (const [x, z, h] of [[9.6, -7.0, 4.6], [14.6, -9.4, 5.6], [15.8, -13.5, 6.8], [15.4, -18.0, 7.2], [13.0, -21.0, 6.5], [9.0, -17.5, 6.2], [8.2, -13.2, 5.0]]) nearT.push(item(x, z, h));
+  for (const [x, z, h] of [[9.0, -13.0, 2.6], [9.6, -15.0, 2.9], [10.3, -12.6, 1.5], [14.8, -11.6, 2.2], [15.2, -15.8, 2.6], [12.4, -20.4, 2.8]]) nearB.push(item(x, z, h));
+  // sottobosco
+  for (let i = 0; i < 2600; i++) { const uu = 9 + Math.pow(r(), 1.3) * 62, ww = (r() - 0.5) * (30 + uu * 1.6), [x, z] = toXZ(uu, ww);
+    if (Math.abs(uu - riverU(ww)) < riverW(ww) + 2 || pathD(x, z) < 1.7 || (x < 3 && z > -9)) continue; (uu < 28 ? nearB : farB).push(item(x, z, 0.6 + 1.3 * r())); }
+  // cespugli sulle sponde
+  for (let i = 0; i < 260; i++) { const ww = (r() - 0.5) * 170, side = r() < 0.5 ? -1 : 1, [x, z] = toXZ(riverU(ww) + side * (riverW(ww) + 1.2 + r() * 2.5), ww); farB.push(item(x, z, 0.5 + 1.4 * r())); }
+  inst(near, nearT, true); inst(far, farT, false); inst(bush, nearB, true); inst([bush[1]], farB, false);
+  // suolo scuro sotto gli alberi
+  const g = new THREE.BufferGeometry(), p = [], col = [], idx = [], NU = 70, NW = 80, base = new THREE.Color('#2c2a16');
+  for (let j = 0; j <= NW; j++) for (let i = 0; i <= NU; i++) {
+    const ww = -100 + 200 * j / NW, u0 = 9, u1 = riverU(ww) - riverW(ww) - 3, uu = u0 + (u1 - u0) * i / NU, [x, z] = toXZ(uu, ww);
+    p.push(x, 0.006, z); col.push(base.r, base.g, base.b, 0.88 * ss(9, 17, uu) * (1 - ss(u1 - 5, u1, uu)) * (0.65 + 0.35 * vn(x * 0.3, z * 0.3, 1)));
+    if (i < NU && j < NW) { const a = j * (NU + 1) + i, b = a + NU + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); }
+  }
+  g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 4)); g.setIndex(idx); g.computeVertexNormals();
+  const floor = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, transparent: true, depthWrite: false, roughness: 1, side: THREE.DoubleSide })); floor.receiveShadow = true; G.add(floor);
+  return G;
+}
+
 export class RiverSet {
   constructor(scene, skyU, grass, preset) {
     const r = mulberry32(4471), G = this.group = new THREE.Group(); scene.add(G); G.visible = false;
@@ -71,12 +164,13 @@ export class RiverSet {
     put(-6.25, -6.0, 0.62); put(-2.35, -6.15, 0.5); put(-7.4, -5.7, 0.95); put(-9.3, -5.4, 0.7); put(-1.1, -7.4, 1.1); put(-11.8, -5.8, 1.6);
     for (let i = 0; i < 90; i++) { const x = -15 + r() * 15, z = -6.4 + r() * 1.3 - Math.pow(ss(-3, -0.4, x), 2) * 2.5; if (Math.abs(x - MOUTH.x) < 1.7) continue; put(x, z, 0.06 + Math.pow(r(), 3) * 0.3); }
     // sassi delle rive
-    for (let i = 0; i < 420; i++) { const z = 6 - Math.pow(r(), 1.4) * 40, side = r() < 0.5 ? -1 : 1, x = riverX(z) + side * (2.05 + (r() - 0.35) * 0.55); put(x, z, 0.05 + Math.pow(r(), 3) * 0.24, -0.03); }
-    put(8.1, -0.8, 0.42); put(7.6, -8.2, 0.55); put(11.0, -4.0, 0.36, -0.08); put(10.0, -10.5, 0.5, -0.1); put(2.4, -8.4, 0.45); put(3.1, -1.6, 0.16);
+    for (let i = 0; i < 420; i++) { const w = (r() - 0.5) * 90, side = r() < 0.5 ? -1 : 1, [x, z] = toXZ(riverU(w) + side * (riverW(w) + (r() - 0.35) * 0.9), w); put(x, z, 0.12 + Math.pow(r(), 3) * 0.6, -0.05); }
+    put(3.1, -1.6, 0.16);
+    G.add(forest(preset));
     // acqua
     const NZ = 500, p = [], u = [], ix = [];
-    for (let j = 0; j <= NZ; j++) { const z = 12 - 150 * Math.pow(j / NZ, 1.5), x = riverX(z), w = 2.3 + 0.35 * Math.sin(z * 0.31);
-      p.push(x - w, 0.014, z, x + w, 0.014, z); u.push(0, z, 1, z); if (j < NZ) { const a = j * 2; ix.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }
+    for (let j = 0; j <= NZ; j++) { const w = -170 + 340 * j / NZ, c = riverU(w), h = riverW(w);
+      p.push(...[c - h, c + h].flatMap((q) => { const [x, z] = toXZ(q, w); return [x, 0.03, z]; })); u.push(0, w, 1, w); if (j < NZ) { const a = j * 2; ix.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }
     const wg = new THREE.BufferGeometry(); wg.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); wg.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); wg.setIndex(ix);
     this.wU = { uT: { value: 0 }, uTop: skyU.uTop, uHor: skyU.uHor, uSun: skyU.uSun, uSunC: skyU.uSunC, uFog: { value: scene.fog.color }, uDens: { value: 0.016 }, uHit: { value: [V(0, 0, 0), V(0, 0, 0)] }, uHitK: { value: 0 } };
     const water = new THREE.Mesh(wg, new THREE.ShaderMaterial({ transparent: true, side: THREE.DoubleSide, uniforms: this.wU,
@@ -88,18 +182,19 @@ export class RiverSet {
           vec3 N = normalize(vec3(-(h(q + vec2(e, 0.0)) - h0) / e * 0.045 + ring * 0.12, 1.0, -(h(q + vec2(0.0, e)) - h0) / e * 0.045 + ring * 0.12));
           vec3 E = normalize(cameraPosition - w), R = reflect(-E, N); float F = 0.06 + 0.94 * pow(1.0 - max(dot(E, N), 0.0), 3.5);
           vec3 sky = mix(uHor, uTop, smoothstep(0.0, 0.5, R.y)), deep = vec3(0.012, 0.055, 0.05);
-          vec3 c = mix(deep, sky, clamp(F + 0.12, 0.0, 1.0)) + uSunC * pow(max(dot(R, normalize(uSun)), 0.0), 220.0) * 2.0 + vec3(0.18) * max(ring, 0.0);
+          vec3 c = mix(mix(deep, sky, clamp(F + 0.12, 0.0, 1.0)), vec3(0.075, 0.22, 0.31) + 0.05 * h0, 0.8 * smoothstep(6.0, 24.0, cameraPosition.y)) + uSunC * pow(max(dot(R, normalize(uSun)), 0.0), 220.0) * 2.0 + vec3(0.18) * max(ring, 0.0);
           float edge = smoothstep(0.0, 0.14, u.x) * smoothstep(1.0, 0.86, u.x); c = mix(vec3(0.05, 0.035, 0.02), c, smoothstep(0.0, 0.8, edge));
           float fd = length(cameraPosition - w) * uDens; c = mix(c, uFog, 1.0 - exp(-fd * fd));
           gl_FragColor = vec4(c, mix(0.55, 1.0, edge)); }` }));
     water.frustumCulled = false; G.add(water);
-    // erba: quella della savana, tolta dal fiume, dalla grotta e rada sul sentiero
+    // erba: quella della savana, tolta dalla grotta e rada sul sentiero
     const M = new THREE.Matrix4(), col = new THREE.Color(), P = V(0, 0, 0), keep = [];
     for (let i = 0; i < grass.count; i++) { grass.getMatrixAt(i, M); P.setFromMatrixPosition(M);
-      if (Math.abs(P.x - riverX(P.z)) < 2.55 || (P.x < -0.3 && P.z < -5.7) || (P.x > -5.5 && P.x < 7.2 && P.z < -2.4 && P.z > -7 && r() < 0.8) || (P.z > -1.5 && r() < 0.5)) continue;
+      const [pu, pw] = toUW(P.x, P.z);
+      if (Math.abs(pu - riverU(pw)) < riverW(pw) + 0.6 || (P.x < -0.3 && P.z < -5.7) || (pathD(P.x, P.z) < 0.9 && r() < 0.85) || (P.x > -5.5 && P.x < 7.2 && P.z < -2.4 && P.z > -7 && r() < 0.8) || (P.z > -1.5 && r() < 0.5)) continue;
       grass.getColorAt(i, col); keep.push([M.clone(), col.clone()]); }
-    for (let i = 0; i < 700; i++) { const z = 3 - r() * 30, side = r() < 0.5 ? -1 : 1, x = riverX(z) + side * (2.4 + r() * 0.35); if (side < 0 && z > -6.5 && z < -2.5) continue;
-      o.position.set(x, 0, z); o.rotation.set(0, r() * 6.3, 0); o.scale.set(1.3, 0.55 + r() * 0.5, 1.3); o.updateMatrix(); keep.push([o.matrix.clone(), new THREE.Color().setHSL(0.19, 0.4, 0.22 + r() * 0.1)]); }
+    for (let i = 0; i < 2200; i++) { const w = (r() - 0.5) * 110, side = r() < 0.5 ? -1 : 1, [x, z] = toXZ(riverU(w) + side * (riverW(w) + 0.5 + r() * 2), w);
+      o.position.set(x, 0, z); o.rotation.set(0, r() * 6.3, 0); o.scale.set(3, 0.8 + r() * 0.8, 3); o.updateMatrix(); keep.push([o.matrix.clone(), new THREE.Color().setHSL(0.19, 0.4, 0.22 + r() * 0.1)]); }
     const im = new THREE.InstancedMesh(grass.geometry, grass.material, keep.length); keep.forEach(([m, c], i) => { im.setMatrixAt(i, m); im.setColorAt(i, c); }); im.frustumCulled = false; im.receiveShadow = true; G.add(im);
     // canne: ramo leggermente curvo e lenza di fibra
     const wood = new THREE.MeshStandardMaterial({ color: '#6a4a2c', roughness: 0.9 }), fiber = new THREE.MeshStandardMaterial({ color: '#d8c9a0', roughness: 1, emissive: '#3a3020' });
@@ -131,8 +226,8 @@ function along(P, d) {
 }
 // 0,1 uomini; 2,3 donne
 const CAST = [
-  { t0: 0.8, v: 1.3, face: 1.25, path: path([[-4.2, -8.2], [-4.1, -5.9], [-2.6, -4.6], [1.5, -3.9], [6.95, -3.6]]), sz: 1.0 },
-  { t0: 1.9, v: 1.3, face: 1.45, path: path([[-4.6, -8.8], [-4.3, -6.1], [-2.8, -5.4], [1.5, -6.0], [6.6, -6.2]]), sz: 0.96 },
+  { t0: 0.8, v: 1.45, face: 1.25, path: path(WAY[0]), sz: 1.0 },
+  { t0: 1.9, v: 1.45, face: 1.45, path: path(WAY[1]), sz: 0.96 },
   { t0: 2.4, v: 0.85, face: 0.95, path: path([[-4.6, -9.6], [-4.7, -6.9], [-5.35, -5.35]]), sz: 0.95 },
   { t0: 3.6, v: 0.85, face: 0.75, path: path([[-4.0, -10.0], [-3.9, -7.0], [-3.05, -5.75]]), sz: 0.92 },
 ];
@@ -148,31 +243,24 @@ function aim(G, bone, child, dir, k) {
 
 export function actRiver(set, actors, scaleH, cycle, T, t) {
   set.wU.uT.value = t;
-  let hitK = 0;
   actors.forEach((g, i) => {
     const c = CAST[i], B = g.userData.bones, sc = scaleH * c.sz, total = c.path.len, d = Math.min(total, Math.max(0, (T - c.t0) * c.v));
-    const arr = c.t0 + total / c.v, k = ss(arr - 0.35, arr + 0.55, T), q = along(c.path, d);
-    g.visible = T > c.t0 - 0.05; g.scale.setScalar(sc); g.position.set(q.x, 0, q.z);
+    const arr = c.t0 + total / c.v, k = i < 2 ? 0 : ss(arr - 0.35, arr + 0.55, T), q = along(c.path, d);
+    g.visible = T > c.t0 - 0.05 && (i >= 2 || T < 18); // a 18 s sono già coperti dagli alberi g.scale.setScalar(sc); g.position.set(q.x, 0, q.z);
     g.rotation.y = q.yaw + Math.atan2(Math.sin(c.face - q.yaw), Math.cos(c.face - q.yaw)) * k;
     g.userData.walkStill('Walk', d / (cycle * c.sz * (c.v < 1 ? 0.85 : 1)) + i * 0.37, k);
-    const sway = Math.sin(t * 0.8 + i * 2);
+    const sway = Math.sin(t * 5 + i * 2);
     if (i < 2) {
-      // braccia: in cammino la destra porta la canna, da fermo la tengono entrambe
-      aim(g, B.Arm_R, B.ForeArm_R, [-0.18, -1, 0.12 + 0.3 * k], 1);
-      aim(g, B.ForeArm_R, B.Hand_R, [0.12 + 0.2 * k, 0.25 - 0.15 * k, 1], 1);
-      aim(g, B.Arm_L, B.ForeArm_L, [0.14, -0.9, 0.42], k);
-      aim(g, B.ForeArm_L, B.Hand_L, [-0.75, 0.08, 0.72], k);
+      // in cammino la destra porta la canna, la lenza pende dalla punta
+      aim(g, B.Arm_R, B.ForeArm_R, [-0.18, -1, 0.12], 1);
+      aim(g, B.ForeArm_R, B.Hand_R, [0.12, 0.25, 1], 1);
       g.updateMatrixWorld(true);
       const R = set.rods[i], hand = B.Fingers_R.getWorldPosition(V(0, 0, 0)).lerp(B.Hand_R.getWorldPosition(pa), 0.5);
-      const flick = Math.exp(-Math.pow((T - arr - 1.4) * 2.2, 2));
-      const dir = V(-0.05, 0.85 - 0.45 * k + 0.55 * flick + sway * 0.015 * k, 0.55 + 0.4 * k - 0.6 * flick).normalize().applyQuaternion(g.quaternion);
+      const dir = V(-0.05, 0.85 + sway * 0.012, 0.55).normalize().applyQuaternion(g.quaternion);
       R.rod.visible = g.visible; R.rod.position.copy(hand); R.rod.quaternion.setFromUnitVectors(V(0, 0, 1), dir); R.rod.updateMatrixWorld(true);
-      const tip = R.rod.localToWorld(R.rod.userData.tip.clone()), cast = ss(arr + 1.5, arr + 2.3, T);
-      const water = V(riverX(q.z) - 0.55 + (i ? 0.5 : 0), 0.02, q.z + (i ? -0.35 : 0.45));
-      const hang = V(tip.x, tip.y - 0.42, tip.z);
+      const tip = R.rod.localToWorld(R.rod.userData.tip.clone());
       R.line.forEach((m) => (m.visible = g.visible));
-      set.line(i, tip, hang.lerp(water, cast), 0.22 * cast);
-      set.wU.uHit.value[i].copy(water); hitK = Math.max(hitK, ss(arr + 2.2, arr + 2.6, T));
+      set.line(i, tip, V(tip.x + sway * 0.03, tip.y - 0.42, tip.z), 0);
     } else if (i === 2) {
       // mani sui fianchi
       aim(g, B.Arm_L, B.ForeArm_L, [0.62, -0.75, -0.18], k); aim(g, B.ForeArm_L, B.Hand_L, [-0.72, -0.66, 0.16], k);
@@ -183,7 +271,7 @@ export function actRiver(set, actors, scaleH, cycle, T, t) {
       aim(g, B.Arm_R, B.ForeArm_R, [-0.75, 0.25, 0.3], w); aim(g, B.ForeArm_R, B.Hand_R, [-0.15 + 0.35 * Math.sin(t * 7), 1, 0.2], w);
     }
   });
-  set.wU.uHitK.value = hitK;
+  set.wU.uHitK.value = 0;
 }
 
 // ------------------------------------------------------------ vestiti di pelle: i triangoli del corpo in una fascia, scostati lungo la normale

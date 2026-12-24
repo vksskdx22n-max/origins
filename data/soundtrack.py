@@ -15,7 +15,7 @@ sys.path.insert(0, str(ROOT / "data"))
 import build_timeline as bt  # noqa: E402
 import score  # noqa: E402
 
-AUDIO_VERSION = "0.31"
+AUDIO_VERSION = "0.34"
 MIX_GAIN = 0.84          # guadagno unico del film, fisso: un capitolo rifatto da solo resta allo stesso livello
 SRC = Path(os.environ.get("ORIGINS_SAMPLES", ROOT / "build" / "audio_src"))
 SR, TAIL = 48000, 6.0
@@ -176,7 +176,7 @@ SCENE_AMB = {
     "tsunami": [("sea_waves", .85, 0, .75)], "buio": [("wind", .4, 0, .75)], "rinascita": [("chirping_birds", .25, -.3, 1)],
     "balene": [("sea_waves", .28, 0, .85)], "ghiacci": [("wind", .45, 0, 1)], "antenato": [("chirping_birds", .3, -.3, .95)],
     "laetoli": [("crickets", .1, .3, 1)], "erectus_cammina": [("chirping_birds", .2, .3, .9)], "fuoco": [("crackling_fire", .85, 0, 1), ("crickets", .1, .4, 1)],
-    "fiume": [("pouring_water", .2, .45, 1), ("chirping_birds", .28, -.4, 1)], "arte": [("crackling_fire", .25, -.2, 1)],
+    "fiume": [("pouring_water", .2, .45, 1, .68), ("chirping_birds", .28, -.4, 1)], "arte": [("crackling_fire", .25, -.2, 1)],
 }
 
 def thunder(mix, name, t, g, rate=1.0, pan=0.0):
@@ -248,8 +248,8 @@ def chapter(cid, beats, total, is_last):
     prev_name, bar_no, scene_no = None, 0, 0
     for bi, b in enumerate(beats):
         th, en = C["beats"][b["id"]]
-        for cat, g, pan, rate in SCENE_AMB.get(b["id"], []):
-            ambience(mix, cat, b["start"] - .6, b["start"] + b["dur"] + 1.2, g, pan, rate)
+        for cat, g, pan, rate, *frm in SCENE_AMB.get(b["id"], []):    # quinto valore: entra da quella frazione della scena
+            ambience(mix, cat, b["start"] + (frm[0] * b["dur"] if frm else -.6), b["start"] + b["dur"] + 1.2, g, pan, rate)
         events(mix, b)          # i colpi valgono anche nelle scene senza musica (impatto)
         if not th: prev_name = None; continue
         name = th.rstrip("*"); prog, theme = score.THEMES[name]

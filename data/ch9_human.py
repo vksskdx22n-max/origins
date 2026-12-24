@@ -153,14 +153,16 @@ BEATS = [
      "keys": merge(land(2, h_camp=1, h_fire=1), cut([1.5, 1.0, 2.6], [0.05, 0.62, -5.2]), cam(1.0, [-1.3, 1.1, 1.0], "inOutSine"), look(1.0, [0.0, 0.66, -5.2]),
                    {"bloom_strength": [[0.0, 0.7, "linear"]], "bloom_threshold": [[0.0, 0.45, "linear"]]}, fades())},
 
-    {"id": "fiume", "dur": 20, "date": "una mattina qualunque", "certainty": "ipotesi",
+    {"id": "fiume", "dur": 30, "date": "una mattina qualunque", "certainty": "ipotesi",
      "caption": {"title": "Torniamo subito", "text": "Detto circa 780.000 anni fa. Le donne li aspettano ancora."},
-     "deep": "Scena immaginata, con intento ironico. A Gesher Benot Ya'aqov, in Israele, ci sono tracce di pesce cotto di circa 780.000 anni fa. Non sappiamo come venisse catturato: per la canna da pesca a quell'epoca non ci sono prove. Vestiti e figure femminili sono interpretazioni.",
+     "deep": "Scena immaginata, con intento ironico. A Gesher Benot Ya'aqov, in Israele, ci sono tracce di pesce cotto di circa 780.000 anni fa. Non sappiamo come venisse catturato: per la canna da pesca a quell'epoca non ci sono prove. Vestiti, foresta e figure femminili sono interpretazioni.",
      "sources": ["zohar2022"],
-     "keys": merge(land(0), k0(h_riv=1), {"h_rt": [[0.0, 0.0, "linear"], [1.0, 20.0, "linear"]], "drift": [[0.0, 0.02, "linear"]]},
-                   {"fov": [[0.0, 38, "linear"], [0.12, 38, "linear"], [0.6, 43, "inOutSine"]]},
+     # uscita dalla grotta, ingresso in foresta, salita, panoramica sul fiume
+     "keys": merge(land(0), k0(h_riv=1), {"h_rt": [[0.0, 0.0, "linear"], [1.0, 30.0, "linear"]], "drift": [[0.0, 0.02, "linear"]]},
+                   {"fov": [[0.0, 38, "linear"], [0.52, 36, "inOutSine"], [0.8, 44, "inOutSine"], [1.0, 50, "inOutSine"]]},
                    cut([0.3, 1.75, 4.6], [-1.0, 1.15, -5.4]), cam(0.12, [0.3, 1.75, 4.6]), look(0.12, [-1.0, 1.15, -5.4]),
-                   cam(0.6, [2.4, 2.15, 6.9]), look(0.6, [2.3, 0.95, -5.4]), cam(1.0, [2.7, 2.05, 6.4]), look(1.0, [2.6, 0.95, -5.2]), fades(0.06, 0.94))},
+                   cam(0.34, [-0.6, 2.2, 5.6]), look(0.34, [4.5, 1.0, -7.0]), cam(0.54, [-0.8, 2.6, 5.8]), look(0.54, [10.0, 1.4, -11.0]),
+                   cam(0.78, [-5.0, 30.0, 7.0]), look(0.78, [34.0, 0.0, -30.0]), cam(1.0, [-10.0, 44.0, 11.0]), look(1.0, [50.0, 0.0, -41.0]), fades(0.04, 0.95))},
 
     {"id": "fuori_africa", "dur": 24, "date": "da ~1,8 milioni di anni fa · da ~60.000 anni fa", "certainty": "modello",
      "caption": {"title": "Fuori dall'Africa",
