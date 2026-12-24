@@ -261,7 +261,7 @@ export class MesoScene {
     this.mammal = creature('mammal', () => MZ.earlyMammal()); S.add(this.mammal);
     // occhi che riflettono la luce della luna (tapetum): due punti luminosi sul muso
     const eyeM = new THREE.MeshBasicMaterial({ color: this.cfg.mammal_eye, toneMapped: false });
-    this.mammalEyes = [-1, 1].map((sd) => { const e = new THREE.Mesh(new THREE.SphereGeometry(0.0022, 8, 6), eyeM); e.position.set(sd * 0.0062, 0.0215, 0.056); this.mammal.add(e); return e; });
+    this.mammalEyes = [-1, 1].map((sd) => { const e = new THREE.Mesh(new THREE.SphereGeometry(0.0022, 8, 6), eyeM); e.position.set(sd * 0.0062, 0.0265, 0.056); this.mammal.add(e); return e; });
     const A = this.cfg.argento;
     this.sauros = A.off.map((off, i) => {
       const c = creature('argentinosaurus', () => MZ.sauropod({ len: A.len, hip: A.len * 0.19 }), { phase: i * 0.37 });
@@ -429,15 +429,14 @@ export class MesoScene {
       });
       this.mammal.visible = s.r_mammal > 0.01;
       if (this.mammal.visible) {
-        // fiuta il terreno a scatti, avanzando di pochi centimetri
-        // posizione limitata (il tempo assoluto è grande): va e viene di pochi centimetri, a scatti
-        const [TX, TZ] = this.Z.triassic, k = t * 0.9, sm = k - Math.sin(k * 6.28318) / 6.28318;
+        // avanza piano e si ferma tre volte a fiutare; le zampe seguono la strada percorsa
+        const [TX, TZ] = this.Z.triassic, p = s.r_mammal_p, go = (p - Math.sin(p * 6 * Math.PI) / (6 * Math.PI)) * 0.16;
         // alla fine fugge tra le felci (r_mammal_run 0→1): scatto verso -x, lontano dalla camera
         const run = s.r_mammal_run, dash = run * run * 0.9;
-        const x = TX - 0.04 + Math.sin(sm * 0.45) * 0.07 * (1 - run) - dash, z = TZ + 9.98 - dash * 0.25;
-        this.mammal.position.set(x, this.hAt(x, z) - 0.002 + Math.abs(Math.sin(t * 22)) * 0.006 * run, z);
-        this.mammal.rotation.y = (Math.PI / 2 + 0.35 + Math.sin(t * 0.7) * 0.25) * (1 - run) + (-Math.PI / 2 - 0.25) * run;
-        this.mammal.userData.walk?.(sm * 0.07); this.mammal.userData.animate(t);
+        const x = TX - 0.14 + go - dash, z = TZ + 10.02 - go * 0.36 - dash * 0.25;
+        this.mammal.position.set(x, this.hAt(x, z) - 0.001 + Math.abs(Math.sin(t * 14)) * 0.003 * run, z);
+        this.mammal.rotation.y = (Math.PI / 2 + 0.35 + Math.sin(p * 17) * 0.1) * (1 - run) + (-Math.PI / 2 - 0.25) * run;
+        this.mammal.userData.walk?.(go * 1.06 + dash * 0.25); this.mammal.userData.animate(t);
       }
       this.tracks.visible = s.r_tracks > 0.01; this.tracks.material.opacity = 0.8 * s.r_tracks;
       this.tracks.material.color.copy(M.hor).multiplyScalar(this.cfg.tracks.reflect);
@@ -526,12 +525,15 @@ export class MesoScene {
       });
       this.plio.visible = s.r_plio > 0.01;
       if (this.plio.visible) {
-        const Q = C.plio, k = s.r_plio_p, u = this.plio.userData;
-        this.plio.position.set(...Q.from).lerp(this._v.set(...Q.to), k);
-        this.plio.rotation.set(0, Math.atan2(Q.to[0] - Q.from[0], Q.to[2] - Q.from[2]), 0);
-        // nuoto lento, poi il morso (clip intera a partire da bite_at), poi di nuovo il nuoto
-        const sec = (k - Q.bite_at) * Q.beat_s, bite = u.clipDuration ? u.clipDuration('Attack_Bite') : 1;
-        if (sec >= 0 && sec < bite) { u.clip?.('Attack_Bite'); u.animate(sec); } else { u.clip?.('Swim_Slow'); u.animate(t); }
+        const Q = C.plio, k = s.r_plio_p, u = this.plio.userData, yaw = Math.atan2(Q.to[0] - Q.from[0], Q.to[2] - Q.from[2]);
+        // risale da sotto verso il banco, poi prosegue in quota
+        const dive = (q) => -1.8 * (1 - THREE.MathUtils.smoothstep(q, 0.18, Q.close_at));
+        this.plio.position.set(...Q.from).lerp(this._v.set(...Q.to), k); this.plio.position.y += dive(k);
+        const slope = (dive(k + 0.01) - dive(k - 0.01)) / 0.02 / Math.hypot(Q.to[0] - Q.from[0], Q.to[2] - Q.from[2]);
+        this.plio.rotation.set(-Math.atan(slope), yaw, Math.sin(t * 1.1) * 0.05, 'YXZ');
+        // il morso è calcolato perché le mascelle si chiudano (a mouth_t s dall'inizio della clip) a close_at, dentro il banco
+        const sec = (k - Q.close_at) * Q.beat_s + Q.mouth_t, bite = u.clipDuration ? u.clipDuration('Attack_Bite') : 1;
+        if (sec >= 0 && sec < bite) { u.clip?.('Attack_Bite'); u.animate(sec); } else { u.clip?.('Swim_Fast'); u.animate(t); }
         ip.push(this.plio.position);
       }
       this.ammos.forEach((a) => {
@@ -543,13 +545,29 @@ export class MesoScene {
       });
       // banco: il centro vaga lentamente, i pesci seguono la rotta, si aprono attorno agli ittiosauri vicini
       const [cx, cy, cz] = C.school_c, [wx, wy, wz] = C.school_wander, [ax, ay, az] = C.school_axes;
-      const cen = this._v.set(cx + wx * Math.sin(t * 0.13), cy + wy * Math.sin(t * 0.21), cz + wz * Math.sin(t * 0.09 + 1)).clone();
+      let cen = this._v.set(cx + wx * Math.sin(t * 0.13), cy + wy * Math.sin(t * 0.21), cz + wz * Math.sin(t * 0.09 + 1)).clone();
       let hx = wx * 0.13 * Math.cos(t * 0.13), hz = wz * 0.09 * Math.cos(t * 0.09 + 1); const hl = Math.hypot(hx, hz) || 1; hx /= hl; hz /= hl;
       const yaw = Math.atan2(hx, hz);
+      // con il Pliosaurus il banco sta dove si chiuderanno le mascelle e si apre quando arrivano
+      let mouth = null, burst = 0, ax3 = 0, az3 = 1;
+      if (s.r_plio > 0.01) {
+        const Q = C.plio, k = s.r_plio_p, dx = Q.to[0] - Q.from[0], dz = Q.to[2] - Q.from[2], l = Math.hypot(dx, dz);
+        ax3 = dx / l; az3 = dz / l;
+        mouth = new THREE.Vector3(...Q.from).lerp(new THREE.Vector3(...Q.to), Q.close_at).add(new THREE.Vector3(ax3 * Q.mouth[1], Q.mouth[0], az3 * Q.mouth[1]));
+        cen = mouth.clone().add(new THREE.Vector3(0, Math.sin(t * 0.7) * 0.12, 0));
+        burst = THREE.MathUtils.smoothstep(k, Q.close_at - 0.06, Q.close_at + 0.07);
+      }
       this.schoolData.forEach((f, i) => {
         const [o0, o1, o2] = f.o, fw = o0 * ax + Math.sin(t * f.w + f.ph) * 0.3, up = o1 * ay + Math.sin(t * f.w * 1.3 + f.ph) * 0.15, sd = o2 * az;
         let x = cen.x + hx * fw + hz * sd, y = cen.y + up, z = cen.z + hz * fw - hx * sd;
-        let fy = yaw;
+        let fy = yaw, eaten = false;
+        if (mouth) {
+          const ex = x - mouth.x, ey = y - mouth.y, ez = z - mouth.z, along = ex * ax3 + ez * az3;
+          // componente di lato rispetto alla rotta del predatore: i pesci scartano in fuori
+          const px = ex - ax3 * along, pz = ez - az3 * along, d = Math.hypot(px, ey, pz) || 1, push = burst * 3.2 * Math.exp(-d * 0.45) / d;
+          eaten = burst > 0.5 && Math.hypot(ex, ey, ez) < 0.9;
+          x += px * push; y += ey * push; z += pz * push; fy += burst * Math.atan2(px, pz) * 0.25;
+        }
         ip.forEach((p) => {
           const ex = x - p.x, ey = y - p.y, ez = z - p.z, d = Math.hypot(ex, ey, ez);
           if (d < C.school_flee) { const push = (C.school_flee - d) * 1.1 / (d || 1); x += ex * push; y += ey * push * 0.6; z += ez * push; fy += Math.atan2(ex, ez) * 0.15 * (C.school_flee - d) / C.school_flee; }

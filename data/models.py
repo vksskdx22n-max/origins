@@ -58,7 +58,7 @@ MODELS = {
         "license": CC_BY, "chapters": ["c5"],
         "forward": "+z", "up": "+y", "yaw_deg": 0, "fit_scale": 1.0,
         "anim": "walk", "swim": {"amp": 0.02, "freq": 0.35, "waves": 0.5, "head": 0.3},
-        "walk": {"stride": 0.42, "lift": 0.18},
+        "walk": {"stride": 0.5, "lift": 0.24, "gait": "lateral", "duty": 0.7, "knee": 0.6},
         # texture dipinta a mano: meno saturazione, rilievo della pelle dalla texture, superficie meno lucida
         "material": {"rough": 0.8, "bump_from_map": True, "bump": 1.2, "color_mul": [0.92, 0.88, 0.84]},
         "max_tris": 60000, "tex": 1024,

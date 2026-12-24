@@ -59,7 +59,9 @@ function basilosaurus(len) {
   };
   fin([[0.9, 0.2, 1.7, -0.9], [0.7, -0.9, 0, -0.7]], 0.55, -0.35, 3.4, 0, -0.45);
   fin([[0.9, 0.2, 1.7, -0.9], [0.7, -0.9, 0, -0.7]], -0.55, -0.35, 3.4, Math.PI, -0.45);
-  [-1, 1].forEach((s) => G.add(limb(V(s * 0.45 * k, -0.4 * k, -3.6 * k), V(s * 0.8 * k, -0.9 * k, -4.1 * k), 0.12 * k, 0.04 * k, std('#3a4a50', 0.6))));
+  // zampette posteriori: raccolte in un gruppo che segue l'onda del corpo, altrimenti si staccano
+  const hind = new THREE.Group(); G.add(hind);
+  [-1, 1].forEach((s) => hind.add(limb(V(s * 0.45 * k, -0.4 * k, -3.6 * k), V(s * 0.8 * k, -0.9 * k, -4.1 * k), 0.12 * k, 0.04 * k, std('#3a4a50', 0.6))));
   const tail = new THREE.Group();
   [-1, 1].forEach((s) => { const sh = new THREE.Shape(); sh.moveTo(0, 0.2 * k); sh.quadraticCurveTo(s * 0.9 * k, -0.2 * k, s * 1.5 * k, -1.0 * k); sh.quadraticCurveTo(s * 0.6 * k, -0.7 * k, 0, -0.6 * k);
     const g = new THREE.ExtrudeGeometry(sh, { depth: 0.05 * k, bevelEnabled: false }); g.rotateX(Math.PI / 2); tail.add(new THREE.Mesh(g, std('#26343c', 0.55))); });
@@ -75,7 +77,7 @@ function basilosaurus(len) {
       `transformed.y += sin(position.z * ${(0.55 / k).toFixed(4)} + uSwim * 3.0) * ${amp.toFixed(4)} * pow(clamp((${(6 * k).toFixed(3)} - position.z) / ${(14 * k).toFixed(3)}, 0.0, 1.0), 2.0);\n#include <project_vertex>`);
   };
   m.customProgramCacheKey = () => 'basilo';
-  G.userData.animate = (t) => { uT.value = t; tail.position.y = wave(-7.8 * k, t); tail.rotation.x = Math.cos(-7.8 * k * (0.55 / k) + t * 3.0) * 0.25; };
+  G.userData.animate = (t) => { uT.value = t; hind.position.y = wave(-3.75 * k, t); tail.position.y = wave(-7.8 * k, t); tail.rotation.x = Math.cos(-7.8 * k * (0.55 / k) + t * 3.0) * 0.25; };
   return G;
 }
 
@@ -189,7 +191,7 @@ export class CenozoicScene extends MesoScene {
       const [KX, KZ] = this.Z.cretaceous, x = KX + s.z_mam_x, z = KZ + 7;
       this.mammal.position.set(x, this.hAt(x, z) - 0.002, z); this.mammal.rotation.y = Math.PI / 2;
       this.mammal.scale.setScalar(4);
-      this.mammal.userData.walk?.(s.z_mam_x * 0.25); this.mammal.userData.animate(t);
+      this.mammal.userData.walk?.(s.z_mam_x); this.mammal.userData.animate(t);
       this.mammalEyes.forEach((e) => { e.visible = false; });
     }
     this._herd(this.paras, this.cfg.para, s.z_para, s.z_para_x, s);

@@ -90,7 +90,9 @@ SCENE = {
                              [[-20, 4.0, -12], [20, 4.6, -13], [0.0, 1.0]], [[20, 8.5, -19], [-20, 8.0, -18], [0.3, 1.0]]],
             "ichthy_beat": 1.6,
             # Pliosaurus: attraversa da destra a sinistra (da, a); il morso parte a questa frazione della scena
-            "plio": {"len": 10, "from": [15, 7.2, -8], "to": [-12, 8.0, -1], "bite_at": 0.45, "beat_s": 13},
+            "plio": {"len": 10, "from": [15, 7.2, -8], "to": [-12, 8.0, -1], "beat_s": 13,
+                     # le mascelle si chiudono a mouth_t s dall'inizio della clip, quando l'animale è a close_at; mouth = (quota, distanza) delle fauci dal centro
+                     "close_at": 0.42, "mouth_t": 2.15, "mouth": [-1.0, 6.0]},
             # ammoniti: poche, a mezz'acqua sotto il banco, avanzano a scatti con la conchiglia in avanti (propulsione a getto)
             "ammo_box": [[-10, 1.0, -14], [10, 4.0, 2]], "ammo_pulse": 0.45, "ammo_step": 0.6},
     "planet_colors": {"crust": "#7a6a48", "crust_b": "#a8925e", "lava_a": "#ff5a12", "lava_b": "#ffd27a",
@@ -127,7 +129,7 @@ DEFAULTS = {
     "r_sauro": 0.0, "r_sauro_x": -30.0, "r_hunt": 0.0, "r_hunt_p": 0.0, "r_ichthy": 0.0, "r_ichthy_p": 0.0, "r_ptero": 0.0,
     "r_archae": 0.0, "r_archae_p": 0.0, "r_flowers": 0.0, "r_trike": 0.0, "r_trike_x": -14.0, "r_meteor": 0.0,
     "r_pvis": 0.0, "r_rift": 0.0, "r_camp": 0.0, "r_dust": 0.0, "r_flies": 0.0,
-    "r_plio": 0.0, "r_plio_p": 0.0, "r_tracks": 0.0, "r_coelo_z": 0.0, "r_mammal_run": 0.0, "r_stego": 0.0, "r_stego_x": -30.0,
+    "r_plio": 0.0, "r_plio_p": 0.0, "r_tracks": 0.0, "r_coelo_z": 0.0, "r_mammal_run": 0.0, "r_mammal_p": 0.0, "r_stego": 0.0, "r_stego_x": -30.0,
 }
 
 def cam(p, xyz, ease="inOutSine"):
@@ -190,7 +192,7 @@ BEATS = [
      "sources": ["luo2007"],
      "keys": merge(cut([TX + 0.36, 0.1, TZ + 10.36], [TX - 0.04, 0.05, TZ + 9.98]), only(r_mammal=1, r_flies=1), k0(r_set=0, r_mood=1),
                    {"drift": [[0.0, 0.02, "linear"]], "bloom_threshold": [[0.0, 0.4, "linear"]],
-                    "r_mammal_run": [[0.0, 0, "linear"], [0.72, 0, "linear"], [1.0, 1, "inQuad"]]},
+                    "r_mammal_run": [[0.0, 0, "linear"], [0.72, 0, "linear"], [1.0, 1, "inQuad"]], "r_mammal_p": [[0.0, 0, "linear"], [1.0, 1, "linear"]]},
                    cam(1.0, [TX + 0.28, 0.085, TZ + 10.3]), look(1.0, [TX - 0.05, 0.045, TZ + 9.96]), fades())},
 
     {"id": "pangea_spezza", "dur": 15,

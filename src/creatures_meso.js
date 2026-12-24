@@ -326,9 +326,34 @@ export function earlyMammal() {
   const eyeM = new THREE.MeshStandardMaterial({ color: '#000000', roughness: 0.05, emissive: '#223040', emissiveIntensity: 0.6 });
   [-1, 1].forEach((sx) => { const e = new THREE.Mesh(new THREE.SphereGeometry(0.0022, 10, 8), eyeM); e.position.set(sx * 0.0068, 0.0215, 0.047); G.add(e); });
   [-1, 1].forEach((sx) => { const e = new THREE.Mesh(new THREE.SphereGeometry(0.004, 10, 8), plain('#8a6a5a', 0.9)); e.scale.set(1, 1, 0.3); e.position.set(sx * 0.008, 0.028, 0.036); G.add(e); });
-  const legs = [];
-  [[1, 0.03, 0], [-1, 0.03, Math.PI], [1, -0.03, Math.PI], [-1, -0.03, 0]].forEach(([sx, z, off]) => { const p = leg(m, V(sx * 0.01, 0.014, z), [V(0, 0, 0), V(sx * 0.003, -0.008, 0.002), V(sx * 0.002, -0.014, 0.004)], 0.004, 0.0025); G.add(p); legs.push({ piv: p, off }); });
-  walker(G, legs, { legLen: 0.014, stride: 0.6 });
+  // corpo, coda, occhi e orecchie alzati: sotto restano in vista zampe e piedi
+  G.children.forEach((c) => (c.position.y += 0.005));
+  // zampe articolate con cinque dita: in appoggio il piede resta fermo sul terreno, poi si solleva e avanza
+  const skinToe = plain('#b58a7a', 0.85), up = V(0, 1, 0), DUTY = 0.65, STEP = 0.012;
+  const bone = (r0, r1, mat) => { const x = new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, 1, 8).translate(0, 0.5, 0), mat); G.add(x); return x; };
+  const place = (x, p, q) => { const d = q.clone().sub(p); x.position.copy(p); x.scale.set(1, d.length(), 1); x.quaternion.setFromUnitVectors(up, d.normalize()); };
+  const legs = [[1, 0.03, 0], [-1, 0.03, 0.5], [1, -0.028, 0.75], [-1, -0.028, 0.25]].map(([sx, z, off]) => {
+    const front = z > 0, foot = new THREE.Group(); G.add(foot);
+    for (let i = 0; i < 5; i++) {
+      const a = (i - 2) * 0.42, len = 0.0062 - Math.abs(i - 2) * 0.0007, toe = new THREE.Mesh(new THREE.CylinderGeometry(0.00025, 0.00075, len, 6).translate(0, len / 2, 0), skinToe);
+      toe.quaternion.setFromUnitVectors(up, V(Math.sin(a), -0.04, Math.cos(a)).normalize()); foot.add(toe);
+    }
+    const pad = new THREE.Mesh(new THREE.SphereGeometry(0.0017, 8, 6), skinToe); pad.scale.set(1, 0.6, 1.1); foot.add(pad);
+    foot.scale.setScalar(1.6);
+    return { sx, z, off, front, foot, thigh: bone(0.0052, 0.003, m), shin: bone(0.003, 0.0015, m) };
+  });
+  // dist = strada percorsa in unità del mondo
+  G.userData.walk = (dist) => {
+    const ph = dist / Math.max(1e-6, (STEP / DUTY) * G.scale.x);
+    legs.forEach((L) => {
+      const q = (((ph + L.off) % 1) + 1) % 1, sw = (q - DUTY) / (1 - DUTY);
+      const dz = q < DUTY ? STEP * (0.5 - q / DUTY) : STEP * (-0.5 + sw * sw * (3 - 2 * sw)), dy = q < DUTY ? 0 : 0.0042 * Math.sin(Math.PI * sw);
+      const hip = V(L.sx * 0.01, 0.0205, L.z), end = V(L.sx * 0.021, 0.0012 + dy, L.z + 0.003 + dz);
+      // gomito all'indietro nelle anteriori, ginocchio in avanti nelle posteriori
+      const knee = hip.clone().lerp(end, 0.5).add(V(L.sx * 0.004, 0.0012, L.front ? -0.0055 : 0.006));
+      place(L.thigh, hip, knee); place(L.shin, knee, end); L.foot.position.copy(end);
+    });
+  };
   G.userData.animate = (t) => { body.rotation.x = Math.sin(t * 9) * 0.015; tail.rotation.y = Math.sin(t * 2.3) * 0.2; };
   G.userData.walk(0);
   return G;

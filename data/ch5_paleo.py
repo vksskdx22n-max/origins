@@ -193,7 +193,7 @@ BEATS = [
      "keys": merge(cut([0.5, 3.8, 15.8], [0, 2.7, 9]),
                    {"pset": [[0.0, 1, "linear"]], "q_pvis": [[0.0, 0, "linear"]], "q_mood": [[0.0, 3, "linear"]],
                     "q_green": [[0.0, 0.0, "linear"]], "q_plants": [[0.0, 0, "linear"]], "q_desert": [[0.0, 1, "linear"]],
-                    "q_dime_x": [[0.0, -7, "linear"], [1.0, 5, "linear"]], "bloom_threshold": [[0.0, 0.5, "linear"]],
+                    "q_dime_x": [[0.0, -3.4, "linear"], [1.0, 2.6, "linear"]], "bloom_threshold": [[0.0, 0.5, "linear"]],
                     "drift": [[0.0, 0.3, "linear"]]},
                    cam(1.0, [-1.0, 3.6, 15.0]), look(1.0, [1, 2.6, 9]), fades())},
 

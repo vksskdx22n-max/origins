@@ -326,7 +326,7 @@ export class PaleoScene {
           const sm = k - Math.sin(k * 6.28318) / 6.28318;          // avanza a scatti: veloce, poi quasi fermo
           // la prima pattuglia vicino alla camera (2-4 m: si leggono ali e occhi), la seconda più lontano tra i tronchi
           return i === 0
-            ? new THREE.Vector3(1.4 + Math.sin(sm * 1.7) * 1.3, 3.8 + Math.sin(sm * 2.3) * 0.35, 11 + Math.cos(sm * 1.3) * 1.1)
+            ? new THREE.Vector3(1.45 + Math.sin(sm * 1.7) * 0.45, 3.68 + Math.sin(sm * 2.3) * 0.18, 9.7 + Math.cos(sm * 1.3) * 0.45)
             : new THREE.Vector3(-2 + Math.sin(sm * 1.7) * 5, 5.2 + Math.sin(sm * 2.3) * 0.7, 16 + Math.cos(sm * 1.3) * 4.5);
         };
         const p0 = pos(t), p1 = pos(t + 0.05), d = p1.clone().sub(p0);

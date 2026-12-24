@@ -183,11 +183,11 @@ const WING_MAT = new THREE.ShaderMaterial({
       float crs = line(x * 26.0 + sin(y * 9.0 + x * 5.0) * 0.6, 0.1) * smoothstep(0.02, 0.25, y);  // trasversali
       float edge = smoothstep(0.0, 0.03, y) * smoothstep(1.0, 0.94, y);
       float vein = clamp(lead + lon * 0.8 + crs * 0.45, 0.0, 1.0);
-      vec3 memb = mix(vec3(0.62, 0.56, 0.42), vec3(0.5, 0.46, 0.38), x);
+      vec3 memb = mix(vec3(0.92, 0.9, 0.72), vec3(0.72, 0.78, 0.7), x);
       float fres = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 3.0);
       vec3 irid = 0.5 + 0.5 * cos(6.2831 * (vec3(0.0, 0.33, 0.67) + x * 1.3 + fres));
-      vec3 col = mix(memb + irid * fres * 0.25, vec3(0.16, 0.12, 0.08), vein);
-      float a = (0.2 + fres * 0.3 + vein * 0.6) * edge;
+      vec3 col = mix(memb + irid * (0.12 + fres * 0.3), vec3(0.2, 0.14, 0.08), vein);
+      float a = clamp(0.42 + fres * 0.25 + vein * 0.5, 0.0, 1.0) * edge;
       gl_FragColor = vec4(col, a);
       #include <fog_fragment>
     }`,
@@ -210,7 +210,7 @@ function wingGeo(len, chord, hind) {
 
 export function meganeura() {
   const G = new THREE.Group();
-  const chit = std('#33402a', { rough: 0.35, metalness: 0.2 }), seg = std('#2a3022', { rough: 0.4, metalness: 0.2 });
+  const chit = std('#5c7a36', { rough: 0.35, metalness: 0.2 }), seg = std('#2a3022', { rough: 0.4, metalness: 0.2 });
   const eyeM = std('#3a4a36', { rough: 0.28, metalness: 0.2 }), legM = std('#1e1a14', { rough: 0.5 });
   // testa con occhi composti enormi e quasi contigui
   G.add(mesh(SPH, chit, [0, 0.005, 0.135], null, [0.022, 0.02, 0.018]));
@@ -235,7 +235,7 @@ export function meganeura() {
   });
   // quattro ali: anteriori e posteriori, battito sfasato (le libellule muovono le due coppie indipendentemente)
   const wings = [];
-  const fore = wingGeo(0.33, 0.055, false), hind = wingGeo(0.31, 0.06, true);
+  const fore = wingGeo(0.33, 0.075, false), hind = wingGeo(0.31, 0.082, true);
   const hindMat = WING_MAT.clone(); hindMat.uniforms.uHind.value = 1;
   [[1, 0.095, fore, WING_MAT, 0], [-1, 0.095, fore, WING_MAT, 0], [1, 0.06, hind, hindMat, 1], [-1, 0.06, hind, hindMat, 1]].forEach(([sx, wz, g, mat, h]) => {
     const w = new THREE.Mesh(g, mat); w.renderOrder = 2;
@@ -243,7 +243,7 @@ export function meganeura() {
     G.add(piv); wings.push({ piv, h, sx });
   });
   G.userData.animate = (t, k = 1) => wings.forEach(({ piv, h }) => {
-    const ph = t * 19 * 6.28318 * k + (h ? 1.9 : 0);
+    const ph = t * 11 * 6.28318 * k + (h ? 1.9 : 0);
     piv.rotation.z = Math.sin(ph) * 0.55 + 0.08;                 // battito (sù/giù)
     piv.rotation.x = Math.cos(ph) * 0.25 * (h ? -1 : 1) * 0.6;   // rotazione del profilo (feathering)
   });
