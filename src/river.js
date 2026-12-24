@@ -246,7 +246,8 @@ export function actRiver(set, actors, scaleH, cycle, T, t) {
   actors.forEach((g, i) => {
     const c = CAST[i], B = g.userData.bones, sc = scaleH * c.sz, total = c.path.len, d = Math.min(total, Math.max(0, (T - c.t0) * c.v));
     const arr = c.t0 + total / c.v, k = i < 2 ? 0 : ss(arr - 0.35, arr + 0.55, T), q = along(c.path, d);
-    g.visible = T > c.t0 - 0.05 && (i >= 2 || T < 18); // a 18 s sono già coperti dagli alberi g.scale.setScalar(sc); g.position.set(q.x, 0, q.z);
+    g.visible = T > c.t0 - 0.05 && (i >= 2 || T < 18);   // a 18 s sono già coperti dagli alberi
+    g.scale.setScalar(sc); g.position.set(q.x, 0, q.z);
     g.rotation.y = q.yaw + Math.atan2(Math.sin(c.face - q.yaw), Math.cos(c.face - q.yaw)) * k;
     g.userData.walkStill('Walk', d / (cycle * c.sz * (c.v < 1 ? 0.85 : 1)) + i * 0.37, k);
     const sway = Math.sin(t * 5 + i * 2);
