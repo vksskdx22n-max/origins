@@ -281,3 +281,15 @@ def runtime(version):
 if __name__ == "__main__":
     if "--json" in sys.argv:
         print(json.dumps({k: {kk: vv for kk, vv in v.items()} for k, v in MODELS.items()}, ensure_ascii=False))
+
+
+# modelli usati da ogni capitolo: nel browser si tengono in memoria solo quelli del capitolo in corso
+CHAPTER_MODELS = {
+    "c4": ["charnia"],
+    "c5": ["anomalocaris", "trilobite", "dunkleosteus", "tiktaalik", "dimetrodon"],
+    "c6": ["cycas", "conifer_h", "conifer_m", "fern_s", "fern_p", "stegosaurus", "triceratops", "argentinosaurus",
+           "ichthyosaurus", "pliosaurus", "pteranodon", "archaeopteryx"],
+    "c7": ["tyrannosaurus", "triceratops", "conifer_m", "conifer_h", "fern_s", "fern_p", "cycas"],
+    "c8": ["mammoth", "paraceratherium", "fern_s", "fern_p", "conifer_m", "conifer_h", "ginkgo"],
+    "c9": ["chimp", "homo"],
+}

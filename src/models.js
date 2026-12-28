@@ -9,8 +9,30 @@ import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
 const LIB = {};
 const AXES = { '+x': [1, 0, 0], '-x': [-1, 0, 0], '+y': [0, 1, 0], '-y': [0, -1, 0], '+z': [0, 0, 1], '-z': [0, 0, -1] };
 
-export async function loadModels(data, base = 'assets/models/') {
-  const list = Object.entries(data.models || {}).filter(([, m]) => m.available);
+// modelli richiesti da una scena ma non caricati: segnala un elenco di capitolo incompleto
+export const misses = new Set();
+let available = {};
+const get = (id) => { if (!LIB[id] && available[id]) misses.add(id); return LIB[id]; };
+
+// libera i modelli non in elenco (geometrie, materiali e texture, compresa l'immagine decodificata)
+export function unloadModels(keep = []) {
+  Object.keys(LIB).filter((id) => !keep.includes(id)).forEach((id) => {
+    const L = LIB[id], mats = [], geos = [];
+    L.template?.traverse((o) => { if (o.isMesh) { geos.push(o.geometry); mats.push(o.material); } });
+    (L.parts || []).forEach(({ g, m }) => { geos.push(g); mats.push(m); });
+    (L.plant || []).forEach(({ g }) => geos.push(g));
+    geos.forEach((g) => g.dispose());
+    mats.flat().forEach((m) => {
+      Object.values(m).forEach((v) => { if (v?.isTexture) { v.dispose(); v.source?.data?.close?.(); } });
+      m.dispose();
+    });
+    delete LIB[id];
+  });
+}
+
+export async function loadModels(data, ids = null, base = 'assets/models/') {
+  available = Object.fromEntries(Object.entries(data.models || {}).map(([id, m]) => [id, !!m.available]));
+  const list = Object.entries(data.models || {}).filter(([id, m]) => m.available && !LIB[id] && (!ids || ids.includes(id)));
   if (!list.length) return [];
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const ok = [];
@@ -24,14 +46,14 @@ export async function loadModels(data, base = 'assets/models/') {
   return ok;
 }
 
-export const hasModel = (id) => !!LIB[id];
-export const modelRaw = (id) => LIB[id] || null;
-export const modelTemplate = (id) => LIB[id]?.template;
+export const hasModel = (id) => !!get(id);
+export const modelRaw = (id) => get(id) || null;
+export const modelTemplate = (id) => get(id)?.template;
 
 // pianta: parti (geometria + materiale) con la base al suolo in (0, 0, 0) e altezza 1;
 // la scena le istanzia con InstancedMesh (una per parte)
 export function plantParts(id) {
-  const L = LIB[id];
+  const L = get(id);
   if (!L || !L.parts) return null;
   if (!L.plant) {
     const b = L.box, h = Math.max(1e-6, b.max.y - b.min.y), cx = (b.min.x + b.max.x) / 2, cz = (b.min.z + b.max.z) / 2;
@@ -367,7 +389,7 @@ function instance(id, ref, opts = {}) {
 // creatura: modello reale se disponibile, altrimenti il segnaposto procedurale restituito da fallback()
 export function creature(id, fallback, opts = {}) {
   const fb = fallback();
-  if (!LIB[id]) return fb;
+  if (!get(id)) return fb;
   fb.updateMatrixWorld(true);
   const ref = new THREE.Box3().setFromObject(fb);
   return instance(id, ref, opts);
@@ -375,8 +397,8 @@ export function creature(id, fallback, opts = {}) {
 
 // pianta/organismo sessile: modello alto h con la base nell'origine
 export function sessile(id, h, opts = {}) {
-  if (!LIB[id]) return null;
-  const L = LIB[id];
+  const L = get(id);
+  if (!L) return null;
   const k = h / Math.max(1e-6, L.size.y);
   const ref = new THREE.Box3(new THREE.Vector3(-L.size.x * k / 2, 0, -L.size.z * k / 2), new THREE.Vector3(L.size.x * k / 2, h, L.size.z * k / 2));
   return instance(id, ref, { ...opts, fitAxis: 'y' });

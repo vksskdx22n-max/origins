@@ -150,6 +150,7 @@ export class UI {
   setLoading(on) {
     const b = $('#start'); b.disabled = on; b.textContent = on ? 'Caricamento modelli…' : '▶ Avvia';
   }
+  setChapterLoading(on) { $('#chload').classList.toggle('on', on); }
   hideStart() { $('#startscreen').classList.add('gone'); }
   showEnd() {
     const next = this.d.chapters.find((c) => c.status !== 'ready');

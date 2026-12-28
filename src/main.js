@@ -12,7 +12,7 @@ import { HumanScene } from './scenes/human.js';
 import { Post } from './post.js';
 import { AudioEngine } from './audio.js';
 import { UI } from './ui.js';
-import { loadModels, modelInfo } from './models.js';
+import { loadModels, unloadModels, modelInfo, misses } from './models.js';
 import { loadTextures, loadPhotos } from './textures.js';
 
 const data = JSON.parse(document.getElementById('timeline-data').textContent);
@@ -55,18 +55,62 @@ function build() {
   const [w, h] = size();
   renderer.setSize(w, h, !RENDER);
   if (RENDER) { canvas.style.width = `${w}px`; canvas.style.height = `${h}px`; }
-  // una scena per ogni capitolo pronto
+  // export MP4: tutte le scene subito; nel browser una alla volta (vedi openChapter)
   scenes = {};
-  timeline.chapters.forEach((c) => { scenes[c.id] = sceneFactories[c.scene](data, preset, c.scene_cfg); });
-  post = new Post(renderer, scenes[timeline.chapters[0].id].scene, camera, w * pr, h * pr, preset.bloom_res, !!preset.ao);
+  if (RENDER) timeline.chapters.forEach((c) => { scenes[c.id] = makeScene(c); });
+  else scenes[current.id] = makeScene(current);
+  post = new Post(renderer, Object.values(scenes)[0].scene, camera, w * pr, h * pr, preset.bloom_res, !!preset.ao);
   post.setSize(w, h);
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
 }
 
+const makeScene = (c) => sceneFactories[c.scene](data, preset, c.scene_cfg);
+
+function disposeScene(sc) {
+  sc.scene.traverse((o) => {
+    o.geometry?.dispose();
+    [o.material].flat().forEach((m) => {
+      if (!m) return;
+      Object.values(m).forEach((v) => v?.isTexture && v.dispose());
+      Object.values(m.uniforms || {}).forEach((u) => u.value?.isTexture && u.value.dispose());
+      m.dispose();
+    });
+    if (o.isInstancedMesh) o.dispose();
+    o.skeleton?.dispose();
+    o.shadow?.dispose();
+  });
+  sc.scene.environment?.dispose?.();
+  sc.scene.background?.dispose?.();
+}
+
+// in memoria resta solo il capitolo corrente: scena e modelli del precedente vengono liberati
+let current = timeline.chapters[0], opening = false;
+async function openChapter(c) {
+  opening = true;
+  const wasPlaying = playing, since = performance.now();
+  if (wasPlaying) audio.suspend();
+  ui.setChapterLoading(true);
+  Object.values(scenes).forEach(disposeScene);
+  scenes = {};
+  unloadModels(c.models);
+  current = c;
+  await loadModels(data, c.models);
+  scenes[c.id] = makeScene(c);
+  // l'orologio del film resta fermo durante il caricamento
+  if (wasPlaying) { clockStart += performance.now() - since; audio.resume(); }
+  ui.setChapterLoading(false);
+  opening = false;
+  // scarica in anticipo (senza decodificare) i file del capitolo seguente
+  const next = timeline.chapters[timeline.chapters.indexOf(c) + 1];
+  next?.models.forEach((id) => fetch(`assets/models/${id}.glb?v=${data.meta.version}`).then((r) => r.arrayBuffer()).catch(() => {}));
+  frameAt(currentTime());
+}
+
 const look = new THREE.Vector3();
 function frameAt(t) {
   const { s, loc } = timeline.state(t);
+  if (!scenes[loc.chapter.id]) { if (!opening) openChapter(loc.chapter); return; }
   // camera: posizione + deriva lenta + vibrazione
   const dr = s.drift, d = [Math.sin(t * 0.11) * dr, Math.sin(t * 0.07 + 1) * dr * 0.6, Math.cos(t * 0.09) * dr];
   look.set(s.look_x, s.look_y, s.look_z);
@@ -122,7 +166,8 @@ const handlers = {
 };
 
 function rebuild(keepT) {
-  Object.values(scenes).forEach((sc) => sc.scene.traverse((o) => { o.geometry?.dispose(); o.material?.dispose?.(); }));
+  if (opening) return;
+  Object.values(scenes).forEach(disposeScene);
   build();
   tNow = keepT;
   if (playing) { t0 = tNow; clockStart = performance.now(); }
@@ -131,7 +176,7 @@ function rebuild(keepT) {
 
 const ui = new UI(data, timeline, handlers, RENDER);
 ui.setLoading(true);
-await Promise.all([loadModels(data), loadTextures(data), loadPhotos(data)]);
+await Promise.all([loadModels(data, RENDER ? null : current.models), loadTextures(data), loadPhotos(data)]);
 // il primo capitolo audio si scarica prima di abilitare l'avvio
 if (!RENDER) await audio.fetch(timeline.segments[0].chapter.id).catch(() => {});
 ui.setLoading(false);
@@ -159,7 +204,8 @@ if (!RENDER) {
 // ------------------------------------------------------------------ API render MP4
 window.ORIGINS = {
   version: data.meta.version,
-  debug: () => ({ post, scenes, renderer, modelInfo, camera }),
+  debug: () => ({ post, scenes, renderer, modelInfo, camera, misses: [...misses], opening, chapter: current.id }),
+  seek,
   duration: timeline.duration,
   frame: (i, fps) => { frameAt(i / fps); return true; },
   soundtrack: () => timeline.segments.map((s) => ({ file: data.soundtrack.files[s.chapter.id], start: s.start, gain: data.soundtrack.gain })),

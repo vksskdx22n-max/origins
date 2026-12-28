@@ -75,6 +75,8 @@ export class AudioEngine {
     this.sources.push(src);
     src.onended = () => { this.sources = this.sources.filter((s) => s !== src); };
   }
+  suspend() { this.ctx?.suspend(); }
+  resume() { this.ctx?.resume(); }
   stop() {
     clearInterval(this.timer);
     this.gen++;
