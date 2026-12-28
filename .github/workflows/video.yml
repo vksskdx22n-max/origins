@@ -1,0 +1,58 @@
+# Registra il film in MP4 dividendolo in pezzi paralleli e lo pubblica tra le Release.
+# Per rifarlo: cambiare il numero di versione in render/video_version.txt e fare push.
+name: video
+on:
+  push:
+    branches: [main]
+    paths: [render/video_version.txt]
+permissions:
+  contents: write
+jobs:
+  piano:
+    runs-on: ubuntu-latest
+    outputs:
+      parts: ${{ steps.p.outputs.parts }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          V=$(cat render/video_version.txt)
+          echo "parts=$(python3 -c "import json,math;d=json.load(open('docs/timeline_v$V.json'));print(json.dumps(list(range(math.ceil(sum(c['duration_s'] for c in d['chapters'])/10)))))")" >> "$GITHUB_OUTPUT"
+  pezzo:
+    needs: piano
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        n: ${{ fromJson(needs.piano.outputs.parts) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: |
+          V=$(cat render/video_version.txt)
+          node render/render_mp4.mjs --html docs/origins_v$V.html --w 1280 --h 720 --preset cinema --noaudio \
+            --from $(( ${{ matrix.n }} * 10 )) --to $(( ${{ matrix.n }} * 10 + 10 )) \
+            --out part_$(printf %03d ${{ matrix.n }}).mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: part-${{ matrix.n }}
+          path: part_*.mp4
+          retention-days: 3
+  unione:
+    needs: pezzo
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: parts, pattern: part-*, merge-multiple: true }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core python3-pil
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(cat render/video_version.txt)
+          /usr/bin/python3 render/assemble.py parts docs/timeline_v$V.json origins_v$V.mp4
+          gh release create video-v$V origins_v$V.mp4 --title "ORIGINS v$V, video" --notes "Film in MP4 (1280x720). Uso non commerciale: crediti e licenze in coda al video."

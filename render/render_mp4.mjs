@@ -70,9 +70,9 @@ if (!args.resume) fs.rmSync(tmp, { recursive: true, force: true });
 fs.mkdirSync(tmp, { recursive: true });
 
 // audio: gli stessi file della pagina, messi in fila con ffmpeg
-const tracks = await page.evaluate(() => window.ORIGINS.soundtrack());
+const tracks = args.noaudio ? [] : await page.evaluate(() => window.ORIGINS.soundtrack());
 const wavPath = path.join(tmp, 'audio.wav');
-await new Promise((res, rej) => {
+if (tracks.length) await new Promise((res, rej) => {
   const inputs = tracks.flatMap((t) => ['-i', path.join(path.dirname(html), t.file)]);
   const delayed = tracks.map((t, i) => `[${i}]adelay=${Math.round(t.start * 1000)}:all=1[a${i}]`).join(';');
   const mix = `${tracks.map((_, i) => `[a${i}]`).join('')}amix=inputs=${tracks.length}:normalize=0,volume=${tracks[0].gain}`;
@@ -95,9 +95,9 @@ await browser.close(); server.close();
 console.log('\nEncoding…');
 await new Promise((res, rej) => {
   const ff = spawn('ffmpeg', ['-y', '-framerate', String(FPS), '-i', path.join(tmp, 'f%06d.jpg'),
-    '-ss', String(from), '-t', String(to - from), '-i', wavPath,
+    ...(args.noaudio ? [] : ['-ss', String(from), '-t', String(to - from), '-i', wavPath]),
     '-c:v', 'libx264', '-preset', args.x264 || 'veryfast', '-crf', '20', '-maxrate', '14M', '-bufsize', '28M', '-pix_fmt', 'yuv420p',
-    '-af', 'loudnorm=I=-18:TP=-1.5:LRA=14', '-ar', '48000', '-c:a', 'aac', '-b:a', '256k', '-shortest', '-movflags', '+faststart', out], { stdio: 'inherit' });
+    ...(args.noaudio ? [] : ['-af', 'loudnorm=I=-18:TP=-1.5:LRA=14', '-ar', '48000', '-c:a', 'aac', '-b:a', '256k', '-shortest']), '-movflags', '+faststart', out], { stdio: 'inherit' });
   ff.on('exit', (c) => (c === 0 ? res() : rej(new Error('ffmpeg ' + c))));
 });
 console.log(`OK ${out}`);
