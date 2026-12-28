@@ -12,13 +12,14 @@ import { HumanScene } from './scenes/human.js';
 import { Post } from './post.js';
 import { AudioEngine } from './audio.js';
 import { UI } from './ui.js';
-import { loadModels, unloadModels, modelInfo, misses } from './models.js';
+import { loadModels, unloadModels, modelPath, modelInfo, misses } from './models.js';
 import { loadTextures, loadPhotos } from './textures.js';
 
 const data = JSON.parse(document.getElementById('timeline-data').textContent);
 const params = new URLSearchParams(location.search);
 const RENDER = params.has('render');
-const isMobile = /iPhone|iPad|Android/i.test(navigator.userAgent);
+// iPad si presenta come un Mac: lo distingue lo schermo tattile
+const isMobile = /iPhone|iPad|Android/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 let presetKey = params.get('preset') || (RENDER ? 'cinema' : isMobile ? 'light' : 'high');
 
 const timeline = new Timeline(data);
@@ -86,6 +87,11 @@ function disposeScene(sc) {
 
 // in memoria resta solo il capitolo corrente: scena e modelli del precedente vengono liberati
 let current = timeline.chapters[0], opening = false;
+// traccia per la diagnosi: resta salvata solo se la pagina si chiude in modo anomalo
+const TRACE = 'origins_trace';
+const trace = (v) => { try { v ? localStorage.setItem(TRACE, v) : localStorage.removeItem(TRACE); } catch (e) {} };
+const lastTrace = (() => { try { return localStorage.getItem(TRACE); } catch (e) { return null; } })();
+window.addEventListener('pagehide', () => trace(null));
 async function openChapter(c) {
   opening = true;
   // Il contesto audio non va mai sospeso: su iPhone la riattivazione senza tocco può non avvenire
@@ -100,7 +106,8 @@ async function openChapter(c) {
     scenes = {};
     unloadModels(c.models);
     current = c;
-    await loadModels(data, c.models);
+    trace(`v${data.meta.version}, capitolo ${c.n}, durante il caricamento`);
+    await loadModels(data, c.models, isMobile);
     scenes[c.id] = makeScene(c);
   } catch (e) {
     console.error(e);
@@ -110,9 +117,10 @@ async function openChapter(c) {
   if (restart && playing && clockStart === mark) { tNow = at; t0 = at; clockStart = performance.now(); audio.play(timeline, at); }
   ui.setChapterLoading(false);
   opening = false;
+  trace(`v${data.meta.version}, capitolo ${c.n}, durante la riproduzione`);
   // scarica in anticipo (senza decodificare) i file del capitolo seguente
   const next = timeline.chapters[timeline.chapters.indexOf(c) + 1];
-  next?.models.forEach((id) => fetch(`assets/models/${id}.glb?v=${data.meta.version}`).then((r) => r.arrayBuffer()).catch(() => {}));
+  next?.models.forEach((id) => fetch(`assets/models/${modelPath(data.models[id], id, isMobile)}?v=${data.meta.version}`).then((r) => r.arrayBuffer()).catch(() => {}));
   frameAt(currentTime());
 }
 
@@ -185,13 +193,14 @@ function rebuild(keepT) {
 
 const ui = new UI(data, timeline, handlers, RENDER);
 ui.setLoading(true);
-await Promise.all([loadModels(data, RENDER ? null : current.models), loadTextures(data), loadPhotos(data)]);
+await Promise.all([loadModels(data, RENDER ? null : current.models, isMobile && !RENDER), loadTextures(data), loadPhotos(data)]);
 // il primo capitolo audio si scarica prima di abilitare l'avvio
 if (!RENDER) await audio.fetch(timeline.segments[0].chapter.id).catch(() => {});
 ui.setLoading(false);
 build();
 ui.setQualityOptions(Object.keys(data.presets).filter((k) => k !== 'cinema'), presetKey);
 ui.setMuted(false);
+if (lastTrace && !RENDER) ui.showLastStop(lastTrace);
 
 if (!RENDER) {
   window.addEventListener('resize', () => {

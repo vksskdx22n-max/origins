@@ -30,7 +30,10 @@ export function unloadModels(keep = []) {
   });
 }
 
-export async function loadModels(data, ids = null, base = 'assets/models/') {
+// telefoni e tablet: copia con texture ridotte, se esiste
+export const modelPath = (cfg, id, mobile) => `${mobile && cfg.mobile ? 'mobile/' : ''}${id}.glb`;
+
+export async function loadModels(data, ids = null, mobile = false, base = 'assets/models/') {
   available = Object.fromEntries(Object.entries(data.models || {}).map(([id, m]) => [id, !!m.available]));
   const list = Object.entries(data.models || {}).filter(([id, m]) => m.available && !LIB[id] && (!ids || ids.includes(id)));
   if (!list.length) return [];
@@ -38,7 +41,7 @@ export async function loadModels(data, ids = null, base = 'assets/models/') {
   const ok = [];
   await Promise.all(list.map(async ([id, cfg]) => {
     try {
-      const g = await loader.loadAsync(`${base}${id}.glb?v=${data.meta.version}`);
+      const g = await loader.loadAsync(`${base}${modelPath(cfg, id, mobile)}?v=${data.meta.version}`);
       LIB[id] = prepare(g, cfg);
       ok.push(id);
     } catch (e) { console.warn(`[models] ${id} non caricato, uso il segnaposto`, e); }

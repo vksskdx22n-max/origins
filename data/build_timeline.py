@@ -8,7 +8,7 @@ import json, math, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-VERSION = "0.41"
+VERSION = "0.42"
 ROOT = Path(__file__).resolve().parent.parent
 
 # ---------------------------------------------------------------- utilità
@@ -422,6 +422,8 @@ def build():
         "textures": tex_cfg, "texture_credits": tex_credits,
         "photos": photo_ids, "photo_credits": photo_credits,
     }
+    for mid, m in data["models"].items():
+        m["mobile"] = (ROOT / "docs" / "assets" / "models" / "mobile" / f"{mid}.glb").exists()
     return data
 
 if __name__ == "__main__":
