@@ -88,7 +88,9 @@ export class AudioEngine {
     setTimeout(() => bus.disconnect(), 800);
   }
   time() {
-    return this.ctx ? this.startOffset + (this.ctx.currentTime - this.startCtx) : null;
+    // la musica parte con un piccolo ritardo: nel frattempo il film non deve tornare indietro,
+    // altrimenti sul cambio capitolo rimbalza fra i due capitoli all'infinito
+    return this.ctx ? this.startOffset + Math.max(0, this.ctx.currentTime - this.startCtx) : null;
   }
   setMuted(m) {
     this.muted = m;
