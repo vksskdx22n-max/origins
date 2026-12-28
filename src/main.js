@@ -88,17 +88,26 @@ function disposeScene(sc) {
 let current = timeline.chapters[0], opening = false;
 async function openChapter(c) {
   opening = true;
-  const wasPlaying = playing, since = performance.now();
-  if (wasPlaying) audio.suspend();
-  ui.setChapterLoading(true);
-  Object.values(scenes).forEach(disposeScene);
-  scenes = {};
-  unloadModels(c.models);
-  current = c;
-  await loadModels(data, c.models);
-  scenes[c.id] = makeScene(c);
-  // l'orologio del film resta fermo durante il caricamento
-  if (wasPlaying) { clockStart += performance.now() - since; audio.resume(); }
+  // Il contesto audio non va mai sospeso: su iPhone la riattivazione senza tocco può non avvenire
+  // e l'orologio del film resta fermo. Se il capitolo ha modelli da caricare si ferma la musica
+  // e poi la si fa ripartire dallo stesso istante; altrimenti continua.
+  const restart = playing && c.models.length > 0, at = currentTime();
+  if (restart) audio.stop();
+  const mark = clockStart; // cambia se nel frattempo l'utente sposta il tempo o mette in pausa e riparte
+  try {
+    ui.setChapterLoading(true);
+    Object.values(scenes).forEach(disposeScene);
+    scenes = {};
+    unloadModels(c.models);
+    current = c;
+    await loadModels(data, c.models);
+    scenes[c.id] = makeScene(c);
+  } catch (e) {
+    console.error(e);
+    ui.showChapterError(c.n, e); // resta a schermo: utile per la diagnosi sul telefono
+    return;
+  }
+  if (restart && playing && clockStart === mark) { tNow = at; t0 = at; clockStart = performance.now(); audio.play(timeline, at); }
   ui.setChapterLoading(false);
   opening = false;
   // scarica in anticipo (senza decodificare) i file del capitolo seguente
@@ -191,7 +200,7 @@ if (!RENDER) {
   });
   const loop = () => {
     requestAnimationFrame(loop);
-    if (playing) {
+    if (playing && !opening) {
       tNow = currentTime();
       if (tNow >= timeline.duration) { tNow = timeline.duration - 0.01; pause(); ended = true; ui.showEnd(); }
     }
@@ -204,7 +213,7 @@ if (!RENDER) {
 // ------------------------------------------------------------------ API render MP4
 window.ORIGINS = {
   version: data.meta.version,
-  debug: () => ({ post, scenes, renderer, modelInfo, camera, misses: [...misses], opening, chapter: current.id }),
+  debug: () => ({ post, scenes, renderer, modelInfo, camera, misses: [...misses], opening, chapter: current.id, t: currentTime() }),
   seek,
   duration: timeline.duration,
   frame: (i, fps) => { frameAt(i / fps); return true; },

@@ -151,6 +151,7 @@ export class UI {
     const b = $('#start'); b.disabled = on; b.textContent = on ? 'Caricamento modelli…' : '▶ Avvia';
   }
   setChapterLoading(on) { $('#chload').classList.toggle('on', on); }
+  showChapterError(n, e) { $('#chload').textContent = `Errore nel capitolo ${n}: ${e?.message || e}`; }
   hideStart() { $('#startscreen').classList.add('gone'); }
   showEnd() {
     const next = this.d.chapters.find((c) => c.status !== 'ready');
