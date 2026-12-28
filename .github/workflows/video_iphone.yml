@@ -1,0 +1,27 @@
+# Aggiunge alla Release la copia leggera del video, per telefono.
+# Parte dopo il workflow "video", oppure cambiando render/video_iphone_version.txt.
+name: video-iphone
+on:
+  workflow_run:
+    workflows: [video]
+    types: [completed]
+  push:
+    branches: [main]
+    paths: [render/video_iphone_version.txt]
+permissions:
+  contents: write
+jobs:
+  leggero:
+    if: github.event_name == 'push' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(cat render/video_version.txt)
+          gh release download video-v$V --pattern origins_v$V.mp4
+          ffmpeg -v error -i origins_v$V.mp4 -c:v libx264 -preset fast -crf 23 -maxrate 3500k -bufsize 7000k \
+            -profile:v high -pix_fmt yuv420p -c:a aac -b:a 160k -movflags +faststart origins_v${V}_iphone.mp4
+          gh release upload video-v$V origins_v${V}_iphone.mp4 --clobber
