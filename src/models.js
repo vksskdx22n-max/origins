@@ -33,7 +33,7 @@ export function unloadModels(keep = []) {
 // telefoni e tablet: copia con texture ridotte, se esiste
 export const modelPath = (cfg, id, mobile) => `${mobile && cfg.mobile ? 'mobile/' : ''}${id}.glb`;
 
-export async function loadModels(data, ids = null, mobile = false, base = 'assets/models/') {
+export async function loadModels(data, ids = null, mobile = false, onModel = null, base = 'assets/models/') {
   available = Object.fromEntries(Object.entries(data.models || {}).map(([id, m]) => [id, !!m.available]));
   const list = Object.entries(data.models || {}).filter(([id, m]) => m.available && !LIB[id] && (!ids || ids.includes(id)));
   if (!list.length) return [];
@@ -44,7 +44,8 @@ export async function loadModels(data, ids = null, mobile = false, base = 'asset
       const g = await loader.loadAsync(`${base}${modelPath(cfg, id, mobile)}?v=${data.meta.version}`);
       LIB[id] = prepare(g, cfg);
       ok.push(id);
-    } catch (e) { console.warn(`[models] ${id} non caricato, uso il segnaposto`, e); }
+      onModel?.(id, true);
+    } catch (e) { console.warn(`[models] ${id} non caricato, uso il segnaposto`, e); onModel?.(id, false); }
   }));
   return ok;
 }

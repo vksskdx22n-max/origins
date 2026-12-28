@@ -13,6 +13,7 @@ import { Post } from './post.js';
 import { AudioEngine } from './audio.js';
 import { UI } from './ui.js';
 import { loadModels, unloadModels, modelPath, modelInfo, misses } from './models.js';
+import { createDiag } from './diag.js';
 import { loadTextures, loadPhotos } from './textures.js';
 
 const data = JSON.parse(document.getElementById('timeline-data').textContent);
@@ -87,11 +88,6 @@ function disposeScene(sc) {
 
 // in memoria resta solo il capitolo corrente: scena e modelli del precedente vengono liberati
 let current = timeline.chapters[0], opening = false;
-// traccia per la diagnosi: resta salvata solo se la pagina si chiude in modo anomalo
-const TRACE = 'origins_trace';
-const trace = (v) => { try { v ? localStorage.setItem(TRACE, v) : localStorage.removeItem(TRACE); } catch (e) {} };
-const lastTrace = (() => { try { return localStorage.getItem(TRACE); } catch (e) { return null; } })();
-window.addEventListener('pagehide', () => trace(null));
 async function openChapter(c) {
   opening = true;
   // Il contesto audio non va mai sospeso: su iPhone la riattivazione senza tocco può non avvenire
@@ -106,22 +102,25 @@ async function openChapter(c) {
     scenes = {};
     unloadModels(c.models);
     current = c;
-    trace(`v${data.meta.version}, capitolo ${c.n}, durante il caricamento`);
-    await loadModels(data, c.models, isMobile);
+    diag.event(`carico il capitolo ${c.n}`);
+    await loadModels(data, c.models, isMobile, (id, ok) => diag.event(`${ok ? 'modello' : 'MODELLO MANCANTE'} ${id}`));
+    diag.event('costruisco la scena');
     scenes[c.id] = makeScene(c);
   } catch (e) {
     console.error(e);
+    diag.event(`errore nel capitolo ${c.n}: ${e?.message || e}`);
     ui.showChapterError(c.n, e); // resta a schermo: utile per la diagnosi sul telefono
     return;
   }
   if (restart && playing && clockStart === mark) { tNow = at; t0 = at; clockStart = performance.now(); audio.play(timeline, at); }
   ui.setChapterLoading(false);
   opening = false;
-  trace(`v${data.meta.version}, capitolo ${c.n}, durante la riproduzione`);
+  diag.event(`scena pronta, disegno il primo fotogramma`);
   // scarica in anticipo (senza decodificare) i file del capitolo seguente
   const next = timeline.chapters[timeline.chapters.indexOf(c) + 1];
   next?.models.forEach((id) => fetch(`assets/models/${modelPath(data.models[id], id, isMobile)}?v=${data.meta.version}`).then((r) => r.arrayBuffer()).catch(() => {}));
   frameAt(currentTime());
+  diag.event(`capitolo ${c.n} in scena`);
 }
 
 const look = new THREE.Vector3();
@@ -152,6 +151,10 @@ function frameAt(t) {
 
 // ------------------------------------------------------------------ riproduzione
 const audio = new AudioEngine(data);
+const diag = createDiag(data.meta.version, () => ({
+  t: currentTime(), chapter: current.n, playing, opening, audio: audio.ctx?.state || '-',
+  tex: renderer.info.memory.textures, geo: renderer.info.memory.geometries,
+}));
 let playing = false, t0 = 0, clockStart = 0, tNow = 0, ended = false;
 
 function currentTime() {
@@ -174,7 +177,7 @@ function seek(t) {
 }
 
 const handlers = {
-  start: () => { ui.hideStart(); audio.ensure(); play(); },
+  start: () => { ui.hideStart(); audio.ensure(); diag.start(); audio.ctx.onstatechange = () => diag.event(`audio ${audio.ctx.state}`); play(); },
   toggle: () => (playing ? pause() : play()),
   play, pause, seek,
   time: () => currentTime(),
@@ -200,7 +203,11 @@ ui.setLoading(false);
 build();
 ui.setQualityOptions(Object.keys(data.presets).filter((k) => k !== 'cinema'), presetKey);
 ui.setMuted(false);
-if (lastTrace && !RENDER) ui.showLastStop(lastTrace);
+if (!RENDER) {
+  canvas.addEventListener('webglcontextlost', () => diag.event('CONTESTO GRAFICO PERSO'));
+  canvas.addEventListener('webglcontextrestored', () => diag.event('contesto grafico ripristinato'));
+  diag.showPrevious();
+}
 
 if (!RENDER) {
   window.addEventListener('resize', () => {
@@ -214,6 +221,7 @@ if (!RENDER) {
       if (tNow >= timeline.duration) { tNow = timeline.duration - 0.01; pause(); ended = true; ui.showEnd(); }
     }
     frameAt(tNow);
+    diag.frame();
   };
   frameAt(0);
   loop();
