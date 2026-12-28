@@ -46,7 +46,11 @@ export function createDiag(version, state) {
   return {
     event,
     frame: () => { frames++; },
-    showPrevious: () => { if (previous) show(previous, 'ULTIMA SESSIONE'); },
+    // alla riapertura si mostra solo se la sessione precedente è finita male
+    showPrevious: () => {
+      const has = (w) => previous?.events.some((e) => e.msg.startsWith(w));
+      if (previous && (has('errore') || has('film fermo') || has('CONTESTO') || (!has('pagina chiusa') && !previous.hidden))) show(previous, 'ULTIMA SESSIONE');
+    },
     start() {
       if (box) { box.remove(); box = null; }
       log = { version, start: Date.now(), beat: Date.now(), t: 0, chapter: 1, fps: 0, events: [] };

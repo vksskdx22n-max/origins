@@ -8,7 +8,8 @@ import json, math, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-VERSION = "0.44"
+VERSION = "0.45"
+MOBILE_TEXTURES = False
 ROOT = Path(__file__).resolve().parent.parent
 
 # ---------------------------------------------------------------- utilità
@@ -423,7 +424,8 @@ def build():
         "photos": photo_ids, "photo_credits": photo_credits,
     }
     for mid, m in data["models"].items():
-        m["mobile"] = (ROOT / "docs" / "assets" / "models" / "mobile" / f"{mid}.glb").exists()
+        # copie con texture ridotte per telefoni: spente (mettere MOBILE_TEXTURES = True per riusarle)
+        m["mobile"] = MOBILE_TEXTURES and (ROOT / "docs" / "assets" / "models" / "mobile" / f"{mid}.glb").exists()
     return data
 
 if __name__ == "__main__":
